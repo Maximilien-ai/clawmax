@@ -1,5 +1,9 @@
 # ClawMax
 
+<!-- yarkr:badges:start -->
+[![Indexed on Yarkr](https://api.yarkr.com/functions/v1/api/api/v1/badges/repos/Maximilien-ai/clawmax/version.svg)](https://yarkr.com/arks/maximilien-ai/clawmax)
+<!-- yarkr:badges:end -->
+
 **Multiagent orchestration platform for OpenClaw**
 
 ClawMax provides a web-based platform to manage, monitor, and orchestrate OpenClaw AI agent teams. Deploy team [templates](https://github.com/Maximilien-ai/templates), visualize workflow DAGs, track progress, and coordinate agents across your entire ecosystem.
@@ -1034,3 +1038,37 @@ Special thanks to:
 **Built with ❤️ by the Maximilien.ai ClawMax team**
 
 🦞 **Powered by OpenClaw** | 🚀 **Ready to take for a spin** | 📖 **Well Documented**
+
+<!-- yarkr:install:start -->
+## Install with Yarkr
+
+This repo is indexed on [Yarkr](https://yarkr.com/arks/maximilien-ai/clawmax) as the ark [maximilien-ai/clawmax](https://yarkr.com/arks/maximilien-ai/clawmax), so its skills install into Claude Code, Codex, Cursor and other agent harnesses with one command.
+
+### CLI
+
+Install the whole ark, which Yarkr keeps equal to this repo:
+
+```bash
+npx yarkr-cli sync maximilien-ai/clawmax
+```
+
+Or add individual skills:
+
+```bash
+npx yarkr-cli add skill:maximilien-ai/clawmax/clawmax-mail
+npx yarkr-cli add skill:maximilien-ai/clawmax/clawmax-resend
+npx yarkr-cli add skill:maximilien-ai/clawmax/clawmax-secret-test
+```
+
+No Node.js? `curl -fsSL https://yarkr.com/install.sh | sh` (macOS, Linux) or `irm https://yarkr.com/install.ps1 | iex` (Windows PowerShell) installs `yarkr` as a standalone binary; then type `yarkr` in place of `npx yarkr-cli`.
+
+### MCP
+
+Connect your agent to the ark over MCP:
+
+```bash
+npx yarkr-cli mcp add maximilien-ai/clawmax
+```
+
+Or point any MCP client at `https://api.yarkr.com/functions/v1/api/mcp/o/maximilien-ai/clawmax`.
+<!-- yarkr:install:end -->
