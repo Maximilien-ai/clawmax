@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
-    "@cognee/cognee-openclaw": "2026.10.13"
+    "@cognee/cognee-openclaw": "2026.11.3"
   },
   "overrides": {
     "@cognee/cognee-openclaw": {
