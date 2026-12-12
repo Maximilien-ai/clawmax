@@ -41,7 +41,7 @@ import { getBudgetStatus, loadBudgetConfig, saveBudgetConfig, BudgetConfig } fro
 import { allowSystemKeysForUserExecution, getSystemProviderKeys, getUserDefaultProviderKeys, getBestAvailableModel, getCostEfficientModel, getDashboardDeploymentKind, getDashboardEnvRaw, getDashboardInstanceLabel, getDefaultOllamaBaseUrl, getDefaultOpenAICompatibleBaseUrl, isManagedRuntime, isOllamaUiEnabled, resolveSystemExecutionProviderKeys } from './lib/dashboard-env'
 import { getResolvedMaintenanceBanner } from './lib/cloud-maintenance-status'
 import { getHostAgentStatus } from './lib/host-agent-status'
-import { readWorkspaceIntegrationConfig } from './lib/workspace-integrations'
+import { getResolvedWorkspaceIntegrationConfig } from './lib/workspace-integrations'
 import { resolveOpenClawCliPath } from './lib/openclaw-cli'
 import { buildSystemInfoPayload } from './lib/system-info'
 import { healDashboardManagedOpenClawConfig } from './lib/openclaw-config'
@@ -273,7 +273,7 @@ app.get('/api/auth/config', (_req, res) => {
   const systemKeys = getSystemProviderKeys()
   const userKeys = getUserDefaultProviderKeys()
   const executionKeys = resolveSystemExecutionProviderKeys(rawEnv)
-  const integrationConfig = readWorkspaceIntegrationConfig()
+  const integrationConfig = getResolvedWorkspaceIntegrationConfig()
   const managedRuntime = isManagedRuntime(rawEnv)
   const deploymentKind = getDashboardDeploymentKind(rawEnv)
   const hasHostedExecutionPath = !!(executionKeys.openai || executionKeys.anthropic || executionKeys.gemini || executionKeys.openrouter || executionKeys.xai)
