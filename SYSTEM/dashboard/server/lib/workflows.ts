@@ -1,3 +1,4 @@
+import { describeOpenClawModelRejection } from './openclaw-model-catalog'
 import fs from 'fs'
 import { isPlainPathSegment } from './path-segment'
 import { openClawStatePath } from './openclaw-profile-paths'
@@ -142,6 +143,7 @@ export interface Workflow {
     sensitive?: boolean
   }>
   outputDefinitions?: Array<{
+    required?: boolean
     key: string
     label?: string
     type?: 'markdown' | 'text' | 'json' | 'artifact' | 'handoff'
@@ -393,7 +395,38 @@ export interface WorkflowExecutionParticipant {
   startedAt?: string
   completedAt?: string
   result?: any
+  response?: string
   error?: string
+}
+
+export async function dispatchWorkflowParticipants(
+  workflow: Pick<Workflow, 'executionMode' | 'owner' | 'targeting'>,
+  participants: WorkflowExecutionParticipant[],
+  run: (participant: WorkflowExecutionParticipant, handoff?: string) => Promise<void>,
+): Promise<void> {
+  if (workflow.executionMode !== 'managed') {
+    await Promise.all(participants.map(participant => run(participant)))
+    return
+  }
+  const order = [...new Set([workflow.owner, ...(workflow.targeting.agents || [])])]
+  const rank = (id: string) => {
+    const index = order.indexOf(id)
+    return index < 0 ? order.length : index
+  }
+  let previous: WorkflowExecutionParticipant | undefined
+  for (const participant of [...participants].sort((a, b) => rank(a.agentId) - rank(b.agentId))) {
+    if (previous && previous.status !== 'completed') {
+      participant.status = 'cancelled'
+      participant.completedAt = new Date().toISOString()
+      participant.error = 'Skipped because the preceding managed workflow step did not complete.'
+      continue
+    }
+    const handoff = previous?.response
+      ? `Handoff from ${previous.agentId}:\n${compactWorkflowExecutionContent(previous.response, 12000)}`
+      : undefined
+    await run(participant, handoff)
+    previous = participant
+  }
 }
 
 export interface WorkflowExecution {
@@ -566,6 +599,23 @@ export function deriveWorkflowExecutionOutputs(
       value: chosenResponse.trim(),
     },
   }
+}
+
+export function missingRequiredWorkflowOutputs(
+  workflow: Pick<Workflow, 'outputDefinitions'>,
+  outputs: WorkflowExecution['outputs'],
+  workspaceRoot: string,
+): string[] {
+  return (workflow.outputDefinitions || []).filter(definition => {
+    if (definition.required !== true) return false
+    const output = outputs?.[definition.key]
+    if (!output) return true
+    if (definition.type === 'artifact' || output.artifactPath) {
+      const file = output.artifactPath && resolveWorkspacePath(output.artifactPath, workspaceRoot)
+      return !file || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()
+    }
+    return output.value == null || (typeof output.value === 'string' && !output.value.trim())
+  }).map(definition => definition.key)
 }
 
 // Ids and output keys become file and directory names below WORKFLOWS/; they come from request bodies,
@@ -799,7 +849,7 @@ function buildMockWorkflowResponse(
 
 export function detectParticipantReportedFailure(agentText: string): string | null {
   const text = agentText.trim()
-  if (!text) return null
+  if (!text) return 'Agent returned an empty workflow response.'
 
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean)
   for (const line of lines) {
@@ -2240,7 +2290,7 @@ export function triggerWorkflow(workflowId: string, options?: {
       }
     }
     const compactedWorkflowContent = compactWorkflowExecutionContent(workflow.content || 'Execute workflow')
-    const executionMessage = runtimeContextLines.length > 0
+    const workflowMessage = runtimeContextLines.length > 0
       ? `${compactedWorkflowContent}\n\n---\nWorkspace Integration Defaults:\n${runtimeContextLines.join('\n')}\n---\n`
       : compactedWorkflowContent
 
@@ -2288,6 +2338,16 @@ export function triggerWorkflow(workflowId: string, options?: {
         updateWorkflow(workflowId, { progress } as any)
       }
 
+      const finalizeOutputs = () => {
+        const outputs = deriveWorkflowExecutionOutputs(workflow, execution.participants, execution.outputs)
+        execution.outputs = persistWorkflowExecutionOutputArtifacts(workflowId, outputs, workspaceRoot)
+        const missing = missingRequiredWorkflowOutputs(workflow, execution.outputs, workspaceRoot)
+        if (missing.length) {
+          execution.error = `Missing required workflow outputs: ${missing.join(', ')}`
+          execution.logs.push(execution.error)
+        }
+      }
+
       if (options?.mock) {
         for (const participant of executionParticipants) {
           participant.status = 'running'
@@ -2305,23 +2365,16 @@ export function triggerWorkflow(workflowId: string, options?: {
           persistExecution()
         }
 
-        execution.outputs = deriveWorkflowExecutionOutputs(
-          workflow,
-          execution.participants.map((participant) => ({
-            agentId: participant.agentId,
-            response: (participant as any).response,
-          })),
-          execution.outputs
-        )
-        execution.outputs = persistWorkflowExecutionOutputArtifacts(workflowId, execution.outputs)
-        execution.status = 'completed'
+        finalizeOutputs()
+        execution.status = execution.error ? 'failed' : 'completed'
         execution.completedAt = new Date().toISOString()
-        execution.logs.push(`Workflow completed at ${execution.completedAt} (mock mode)`)
+        execution.logs.push(`Workflow ${execution.status} at ${execution.completedAt} (mock mode)`)
         persistExecution()
         updateWorkflow(workflowId, {
-          status: 'completed',
+          status: execution.error ? 'blocked' : 'completed',
           progress: 100,
         } as any)
+        if (execution.error) return
 
         const { readyToRun } = options?.executionScope === 'single-workflow'
           ? { readyToRun: [] } : completeWorkflow(workflowId)
@@ -2339,7 +2392,8 @@ export function triggerWorkflow(workflowId: string, options?: {
         return
       }
 
-      const runParticipant = async (participant: WorkflowExecutionParticipant) => {
+      const runParticipant = async (participant: WorkflowExecutionParticipant, handoff?: string) => {
+        const executionMessage = handoff ? `${workflowMessage}\n\n${handoff}` : workflowMessage
         try {
           if (isExecutionCancelled(executionId)) {
             participant.status = 'cancelled'
@@ -2358,6 +2412,9 @@ export function triggerWorkflow(workflowId: string, options?: {
           // to the registry and unstoppable by anything, including the "stop this agent" path.
           const agentResponse = await withRegisteredTurn(participant.agentId, (turn) => runExclusiveAgentExecution(participant.agentId, async () => {
             const resolvedAgent = resolveAgentExecutionConfig(participant.agentId)
+            if (resolvedAgent.disabledPinnedRuntime) {
+              throw new Error(`The selected ${resolvedAgent.disabledPinnedRuntime} runtime is disabled. Enable it in BYOK or change the agent runtime before retrying.`)
+            }
             if (resolvedAgent.runtime !== 'openclaw') {
               // Stopped while this step waited for the agent's lock, as the openclaw path checks too.
               if (isExecutionCancelled(executionId)) throw new Error('Workflow execution was cancelled')
@@ -2430,6 +2487,8 @@ export function triggerWorkflow(workflowId: string, options?: {
 
             const openclawCliPath = resolveWorkflowOpenClawCliPath()
             const executeAttempt = async (attemptModel: string | undefined, attemptProvider: typeof resolvedAgent.provider) => {
+              const rejection = describeOpenClawModelRejection([{ model: attemptModel, label: 'workflow model' }])
+              if (rejection) throw new Error(rejection)
               const useOpenAiCompatible = attemptProvider === 'openai-compatible'
               const executionEnv = workflowExecutionEnv({
                 openai: attemptProvider === 'openai' ? options?.byok?.openai : undefined,
@@ -2625,7 +2684,7 @@ export function triggerWorkflow(workflowId: string, options?: {
           const reportedFailure = detectParticipantReportedFailure(agentText)
 
           participant.status = reportedFailure ? 'failed' as any : 'completed' as any
-          ;(participant as any).response = agentText
+          ;participant.response = agentText
           if (reportedFailure) {
             ;(participant as any).error = formatParticipantFailure(reportedFailure)
           }
@@ -2769,7 +2828,7 @@ export function triggerWorkflow(workflowId: string, options?: {
         }
       }
 
-      await Promise.all(executionParticipants.map(runParticipant))
+      await dispatchWorkflowParticipants(workflow, executionParticipants, runParticipant)
 
       if (isExecutionCancelled(executionId)) {
         execution.status = 'cancelled'
@@ -2781,20 +2840,12 @@ export function triggerWorkflow(workflowId: string, options?: {
         return
       }
 
-      execution.outputs = deriveWorkflowExecutionOutputs(
-        workflow,
-        execution.participants.map((participant) => ({
-          agentId: participant.agentId,
-          response: (participant as any).response,
-        })),
-        execution.outputs
-      )
-      execution.outputs = persistWorkflowExecutionOutputArtifacts(workflowId, execution.outputs)
+      finalizeOutputs()
 
       // Mark execution complete
-      execution.status = execution.participants.some(p => p.status === 'failed') ? 'failed' : 'completed'
+      execution.status = execution.error || execution.participants.some(p => p.status === 'failed') ? 'failed' : 'completed'
       execution.completedAt = new Date().toISOString()
-      execution.logs.push(`Workflow completed at ${execution.completedAt}`)
+      execution.logs.push(execution.error || `Workflow ${execution.status} at ${execution.completedAt}`)
       persistExecution()
       updateWorkflow(workflowId, {
         status: execution.status === 'completed' ? 'completed' : 'blocked',
