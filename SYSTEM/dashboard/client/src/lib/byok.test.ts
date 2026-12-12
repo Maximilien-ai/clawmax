@@ -4,7 +4,8 @@
  * Run with: npx ts-node --transpileOnly client/src/lib/byok.test.ts
  */
 
-import { byokForRequest, detectProviderKeyMismatch, getAiGenerationReadiness, hasAiGenerationAccess, hasChatExecutionAccess, hasCogneeConfiguration, isOllamaUiAvailable, refreshModelsWithByok, resolveOllamaBaseUrlForRuntime, resolveOpenAiCompatibleBaseUrlForRuntime, resolveSelectedPartnersForWorkspace, shouldAutoValidateByokOnSave, writeStoredByokKeys } from './byok'
+import strictAssert from 'node:assert/strict'
+import { fetchModelsWithByok, byokForRequest, detectProviderKeyMismatch, getAiGenerationReadiness, hasAiGenerationAccess, hasChatExecutionAccess, hasCogneeConfiguration, isOllamaUiAvailable, refreshModelsWithByok, resolveOllamaBaseUrlForRuntime, resolveOpenAiCompatibleBaseUrlForRuntime, resolveSelectedPartnersForWorkspace, shouldAutoValidateByokOnSave, writeStoredByokKeys } from './byok'
 
 const GREEN = '\x1b[32m'
 const RED = '\x1b[31m'
@@ -52,6 +53,25 @@ function installLocalStorageMock() {
 installLocalStorageMock()
 
 async function main() {
+  await test('model discovery sends each browser credential in the request body, never in the URL, and propagates HTTP failures', async () => {
+    localStorage.clear()
+    writeStoredByokKeys({ openai: 'a&b', anthropic: 'anthropic', geminiApiKey: 'gemini', openrouter: 'router', xai: 'xai', ollamaBaseUrl: 'http://ollama', openaiCompatibleApiKey: 'compatible', openaiCompatibleBaseUrl: 'https://host/v1', openaiCompatibleDefaultModel: 'model' })
+    const originalFetch = globalThis.fetch
+    try {
+      globalThis.fetch = (async (url: any, init?: RequestInit) => {
+        // A URL is written to proxy, server and browser logs; the keys must only travel in the body.
+        strictAssert.equal(String(url), '/api/agents/models/discover')
+        strictAssert.equal(init?.method, 'POST')
+        strictAssert.deepEqual(JSON.parse(String(init?.body)), { openai: 'a&b', anthropic: 'anthropic', gemini: 'gemini', openrouter: 'router', xai: 'xai', ollamaBaseUrl: 'http://ollama', openaiCompatibleApiKey: 'compatible', openaiCompatibleBaseUrl: 'https://host/v1', openaiCompatibleDefaultModel: 'model', showAll: true })
+        return { ok: true, json: async () => ({ models: ['model'], modelsByProvider: {} }) }
+      }) as any
+      strictAssert.deepEqual(await fetchModelsWithByok({ showAll: true }), { models: ['model'], modelsByProvider: {} })
+      globalThis.fetch = (async () => ({ ok: false })) as any
+      await strictAssert.rejects(fetchModelsWithByok(), /Failed to load models/)
+      await strictAssert.rejects(refreshModelsWithByok(), /Failed to refresh models/)
+    } finally { globalThis.fetch = originalFetch; localStorage.clear() }
+  })
+
   console.log(`\n${YELLOW}=== BYOK Helper Test Suite ===${RESET}\n`)
 
   await test('browser-local BYOK key enables AI generation access', () => {

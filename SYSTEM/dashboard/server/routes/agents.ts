@@ -1,3 +1,4 @@
+import type { Request, Response } from 'express'
 import express, { Router } from 'express'
 import { execFileSync, execSync, spawn } from 'child_process'
 import path from 'path'
@@ -661,11 +662,15 @@ router.get('/models', async (req, res) => {
   }
 })
 
-// POST /api/agents/models/refresh — force-clear cache and re-fetch
-router.post('/models/refresh', async (req, res) => {
-  clearModelCache()
+// Credentials belong in JSON bodies, not browser/proxy URL logs.
+async function handleModelDiscovery(req: Request, res: Response) {
   try {
     const body = (req.body || {}) as { openai?: string; anthropic?: string; gemini?: string; openrouter?: string; xai?: string; ollamaBaseUrl?: string; openaiCompatibleApiKey?: string; openaiCompatibleBaseUrl?: string; openaiCompatibleDefaultModel?: string; showAll?: boolean }
+    const fields = ['openai', 'anthropic', 'gemini', 'openrouter', 'xai', 'ollamaBaseUrl', 'openaiCompatibleApiKey', 'openaiCompatibleBaseUrl', 'openaiCompatibleDefaultModel']
+    if (!body || typeof body !== 'object' || Array.isArray(body) || fields.some(field => (body as Record<string, unknown>)[field] !== undefined && typeof (body as Record<string, unknown>)[field] !== 'string')) {
+      res.status(400).json({ error: 'Model provider settings must be strings.' })
+      return
+    }
     const byokKeys = {
       openai: body.openai,
       anthropic: body.anthropic,
@@ -683,9 +688,17 @@ router.post('/models/refresh', async (req, res) => {
     )
     res.json(result)
   } catch (err) {
-    console.error('Model refresh failed:', err)
-    res.status(500).json({ error: 'Failed to refresh models' })
+    console.error('Model discovery failed:', err)
+    res.status(500).json({ error: 'Failed to discover models' })
   }
+}
+
+router.post('/models/discover', handleModelDiscovery)
+
+// Explicit refresh retains the existing cache-clear behavior.
+router.post('/models/refresh', async (req, res) => {
+  clearModelCache()
+  await handleModelDiscovery(req, res)
 })
 
 // POST /api/agents/provision — spawn setup.sh and stream output via SSE

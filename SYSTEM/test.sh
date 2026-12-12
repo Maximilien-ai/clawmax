@@ -1086,6 +1086,13 @@ else
 fi
 
 echo ""
+if npx ts-node --transpileOnly server/routes/model-discovery-http.test.ts > /tmp/clawmax-model-discovery-http.out 2>&1; then
+  pass "Model discovery HTTP credential and deployment-default tests"
+else
+  cat /tmp/clawmax-model-discovery-http.out
+  fail "Model discovery HTTP credential and deployment-default tests"
+fi
+
 echo -e "${YELLOW}→ Running Model discovery unit tests...${NC}"
 npx ts-node --transpileOnly server/lib/model-discovery.test.ts > /tmp/clawmax-model-discovery.out 2>&1 || true
 if grep -q "All tests passed" /tmp/clawmax-model-discovery.out; then

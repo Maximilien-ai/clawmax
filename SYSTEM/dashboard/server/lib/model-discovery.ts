@@ -4,6 +4,7 @@
  */
 import { getDefaultOllamaBaseUrl, getSystemProviderKeys, getUserDefaultProviderKeys, type ProviderKeys } from './dashboard-env'
 import { readWorkspaceIntegrationConfig } from './workspace-integrations'
+import { createHmac, randomBytes } from 'node:crypto'
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 
@@ -29,6 +30,11 @@ interface CacheEntry {
 }
 
 const cache: Record<string, CacheEntry> = {}
+const cacheSalt = randomBytes(32)
+function providerCacheKey(provider: string, apiKey = '', endpoint = ''): string {
+  return `${provider}:${createHmac('sha256', cacheSalt).update(provider).update('\0').update(endpoint).update('\0').update(apiKey.trim()).digest('hex')}`
+}
+
 
 function getCached(provider: string): string[] | null {
   const entry = cache[provider]
@@ -50,7 +56,7 @@ export function clearModelCache() {
 }
 
 export function getPreferredAnthropicModel(): string {
-  const cached = getCached('anthropic') || []
+  const cached = getCached(providerCacheKey('anthropic', resolveApiKey('anthropic') || '')) || []
   const preferred = [...cached, ...FALLBACK_ANTHROPIC].find((model) => model.startsWith('anthropic/claude-'))
   return preferred || 'anthropic/claude-3-5-sonnet-20241022'
 }
@@ -163,7 +169,8 @@ function isOpenAICompatibleChatModel(id: string): boolean {
 // ── API fetchers ───────────────────────────────────────────────────────────────
 
 async function fetchOpenAIModels(apiKey: string): Promise<string[]> {
-  const cached = getCached('openai')
+  const cacheKey = providerCacheKey('openai', apiKey)
+  const cached = getCached(cacheKey)
   if (cached) return cached
 
   try {
@@ -183,7 +190,7 @@ async function fetchOpenAIModels(apiKey: string): Promise<string[]> {
       .map(id => `openai/${id}`)
 
     if (models.length === 0) return FALLBACK_OPENAI
-    setCache('openai', models)
+    setCache(cacheKey, models)
     return models
   } catch (err) {
     console.warn('Failed to fetch OpenAI models, using fallback:', (err as Error).message)
@@ -192,7 +199,8 @@ async function fetchOpenAIModels(apiKey: string): Promise<string[]> {
 }
 
 async function fetchAnthropicModels(apiKey: string): Promise<string[]> {
-  const cached = getCached('anthropic')
+  const cacheKey = providerCacheKey('anthropic', apiKey)
+  const cached = getCached(cacheKey)
   if (cached) return cached
 
   try {
@@ -215,7 +223,7 @@ async function fetchAnthropicModels(apiKey: string): Promise<string[]> {
       .map(id => `anthropic/${id}`)
 
     if (models.length === 0) return FALLBACK_ANTHROPIC
-    setCache('anthropic', models)
+    setCache(cacheKey, models)
     return models
   } catch (err) {
     console.warn('Failed to fetch Anthropic models, using fallback:', (err as Error).message)
@@ -224,7 +232,8 @@ async function fetchAnthropicModels(apiKey: string): Promise<string[]> {
 }
 
 async function fetchGeminiModels(apiKey: string): Promise<string[]> {
-  const cached = getCached('gemini')
+  const cacheKey = providerCacheKey('gemini', apiKey)
+  const cached = getCached(cacheKey)
   if (cached) return cached
 
   try {
@@ -243,7 +252,7 @@ async function fetchGeminiModels(apiKey: string): Promise<string[]> {
       .map((id) => `google/${id}`)
 
     if (models.length === 0) return FALLBACK_GEMINI
-    setCache('gemini', models)
+    setCache(cacheKey, models)
     return models
   } catch (err) {
     console.warn('Failed to fetch Gemini models, using fallback:', (err as Error).message)
@@ -252,7 +261,8 @@ async function fetchGeminiModels(apiKey: string): Promise<string[]> {
 }
 
 async function fetchOpenRouterModels(apiKey: string): Promise<string[]> {
-  const cached = getCached('openrouter')
+  const cacheKey = providerCacheKey('openrouter', apiKey)
+  const cached = getCached(cacheKey)
   if (cached) return cached
 
   try {
@@ -272,7 +282,7 @@ async function fetchOpenRouterModels(apiKey: string): Promise<string[]> {
       .sort()
       .map((id) => `openrouter/${id}`)
     const resolved = Array.from(new Set([...FALLBACK_OPENROUTER, ...models]))
-    setCache('openrouter', resolved)
+    setCache(cacheKey, resolved)
     return resolved
   } catch (err) {
     console.warn('Failed to fetch OpenRouter models, using fallback:', (err as Error).message)
@@ -281,7 +291,8 @@ async function fetchOpenRouterModels(apiKey: string): Promise<string[]> {
 }
 
 async function fetchXaiModels(apiKey: string): Promise<string[]> {
-  const cached = getCached('xai')
+  const cacheKey = providerCacheKey('xai', apiKey)
+  const cached = getCached(cacheKey)
   if (cached) return cached
 
   try {
@@ -301,7 +312,7 @@ async function fetchXaiModels(apiKey: string): Promise<string[]> {
       .map((id) => `xai/${id}`)
     const runtimeCompatible = discovered.filter((model) => FALLBACK_XAI.includes(model))
     const resolved = Array.from(new Set([...FALLBACK_XAI, ...runtimeCompatible]))
-    setCache('xai', resolved)
+    setCache(cacheKey, resolved)
     return resolved
   } catch (err) {
     console.warn('Failed to fetch xAI models, using fallback:', (err as Error).message)
@@ -342,7 +353,7 @@ async function fetchOllamaModels(baseUrl: string): Promise<string[]> {
 async function fetchOpenAICompatibleModels(baseUrl: string, apiKey?: string): Promise<string[]> {
   const normalizedBaseUrl = (baseUrl.trim() || '').replace(/\/+$/, '')
   if (!normalizedBaseUrl) return []
-  const cacheKey = `openai-compatible:${normalizedBaseUrl}`
+  const cacheKey = providerCacheKey('openai-compatible', apiKey || '', normalizedBaseUrl)
   const cached = getCached(cacheKey)
   if (cached) return cached
 
@@ -502,19 +513,19 @@ export function getAvailableModelsCached(rawEnv?: Record<string, string>): strin
   const userKeys = getUserDefaultProviderKeys(rawEnv)
 
   if (anthropicKey) {
-    models.push(...(getCached('anthropic') || FALLBACK_ANTHROPIC))
+    models.push(...(getCached(providerCacheKey('anthropic', anthropicKey || '')) || FALLBACK_ANTHROPIC))
   }
   if (openaiKey) {
-    models.push(...(getCached('openai') || FALLBACK_OPENAI))
+    models.push(...(getCached(providerCacheKey('openai', openaiKey || '')) || FALLBACK_OPENAI))
   }
   if (geminiKey) {
-    models.push(...(getCached('gemini') || FALLBACK_GEMINI))
+    models.push(...(getCached(providerCacheKey('gemini', geminiKey || '')) || FALLBACK_GEMINI))
   }
   if (openrouterKey) {
-    models.push(...(getCached('openrouter') || FALLBACK_OPENROUTER))
+    models.push(...(getCached(providerCacheKey('openrouter', openrouterKey || '')) || FALLBACK_OPENROUTER))
   }
   if (xaiKey) {
-    models.push(...(getCached('xai') || FALLBACK_XAI))
+    models.push(...(getCached(providerCacheKey('xai', xaiKey || '')) || FALLBACK_XAI))
   }
 
   const localDefaults: string[] = []
