@@ -663,7 +663,7 @@ router.get('/models', async (req, res) => {
 })
 
 // Credentials belong in JSON bodies, not browser/proxy URL logs.
-async function handleModelDiscovery(req: Request, res: Response) {
+async function handleModelDiscovery(req: Request, res: Response, failureMessage = 'Failed to discover models') {
   try {
     const body = (req.body || {}) as { openai?: string; anthropic?: string; gemini?: string; openrouter?: string; xai?: string; ollamaBaseUrl?: string; openaiCompatibleApiKey?: string; openaiCompatibleBaseUrl?: string; openaiCompatibleDefaultModel?: string; showAll?: boolean }
     const fields = ['openai', 'anthropic', 'gemini', 'openrouter', 'xai', 'ollamaBaseUrl', 'openaiCompatibleApiKey', 'openaiCompatibleBaseUrl', 'openaiCompatibleDefaultModel']
@@ -689,16 +689,18 @@ async function handleModelDiscovery(req: Request, res: Response) {
     res.json(result)
   } catch (err) {
     console.error('Model discovery failed:', err)
-    res.status(500).json({ error: 'Failed to discover models' })
+    res.status(500).json({ error: failureMessage })
   }
 }
 
-router.post('/models/discover', handleModelDiscovery)
+router.post('/models/discover', async (req, res) => {
+  await handleModelDiscovery(req, res)
+})
 
 // Explicit refresh retains the existing cache-clear behavior.
 router.post('/models/refresh', async (req, res) => {
   clearModelCache()
-  await handleModelDiscovery(req, res)
+  await handleModelDiscovery(req, res, 'Failed to refresh models')
 })
 
 // POST /api/agents/provision — spawn setup.sh and stream output via SSE

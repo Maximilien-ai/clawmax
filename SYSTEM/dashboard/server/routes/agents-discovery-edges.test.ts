@@ -187,6 +187,21 @@ async function run() {
     })
   })
 
+  await test('POST discovery returns a safe discovery error without clearing the cache', async () => {
+    let cleared = 0
+    await withOverrides(modelDiscoveryModulePath, {
+      clearModelCache: () => { cleared += 1 },
+      discoverModels: async () => { throw new Error('synthetic private provider detail') },
+    }, async () => {
+      const handler = getRouteHandler('post', '/models/discover')
+      const res = makeRes()
+      await handler(makeReq({ body: {} }), res)
+      assert.strictEqual(cleared, 0)
+      assert.strictEqual(res.statusCode, 500)
+      assert.strictEqual(res.jsonBody?.error, 'Failed to discover models')
+    })
+  })
+
   await test('models refresh returns a 500 after clearing cache when discovery throws', async () => {
     let cleared = 0
     await withOverrides(modelDiscoveryModulePath, {
