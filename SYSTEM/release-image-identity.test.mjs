@@ -1,0 +1,37 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { preflight, verify, COGNEE4, PROTECTED } from './release-image-identity.mjs'
+const digest = 'sha256:' + '1'.repeat(64)
+function options() {
+  const refs = new Map([['1.9.9', { digest }], ['1.9.10-test-cognee4', { digest: COGNEE4 }]])
+  return { refs, input: { version: '1.9.11', packageVersion: '1.9.11', lockVersion: '1.9.11', lockRootVersion: '1.9.11', source: 'a'.repeat(40), publishLatest: 'false', inspect: async ref => refs.get(ref) || null } }
+}
+test('preflight records existing tags and absence without exposing credentials', async () => {
+  const { input } = options(); const result = await preflight(input)
+  assert.deepEqual(Object.keys(result.protectedTags), PROTECTED)
+  assert.equal(result.protectedTags['1.9.10'], null)
+  assert.equal(result.protectedTags['1.9.10-test-cognee4'], COGNEE4)
+})
+test('reject every existing target and refuse latest/default promotion', async () => {
+  for (const ref of ['1.9.11', '1.9.11-amd64', '1.9.11-arm64', 'sha-'+ 'a'.repeat(12)]) {
+    const { input, refs } = options(); refs.set(ref, { digest }); await assert.rejects(preflight(input), /Refusing to replace/)
+  }
+  await assert.rejects(preflight({ ...options().input, publishLatest: 'true' }), /not authorized/)
+})
+test('reject mismatched versions, missing rollback and changed Cognee bytes', async () => {
+  for (const field of ['version', 'packageVersion', 'lockVersion', 'lockRootVersion']) await assert.rejects(preflight({ ...options().input, [field]: '1.9.10' }), /versions/)
+  const { input, refs } = options(); refs.delete('1.9.9'); await assert.rejects(preflight(input), /rollback identity/)
+  refs.set('1.9.10-test-cognee4', { digest }); await assert.rejects(preflight(input), /Cognee4/)
+})
+test('registry failure is not treated as an absent tag', async () => {
+  await assert.rejects(preflight({ ...options().input, inspect: async () => { throw new Error('HTTP 403') } }), /HTTP 403/)
+})
+test('verify requires both platforms, matching aliases and unchanged old tags', async () => {
+  const { input, refs } = options(); const before = await preflight(input)
+  const arm = 'sha256:'+'2'.repeat(64)
+  refs.set('1.9.11', { digest, manifest: { manifests: [ { digest, platform: { os: 'linux', architecture: 'amd64' } }, { digest: arm, platform: { os: 'linux', architecture: 'arm64' } } ] } })
+  refs.set('1.9.11-amd64', { digest }); refs.set('1.9.11-arm64', { digest: arm })
+  assert.equal((await verify(before, input.inspect)).protectedTagsUnchanged, true)
+  refs.set('1.9.11-arm64', { digest }); await assert.rejects(verify(before, input.inspect), /mismatch/)
+  refs.set('latest', { digest }); await assert.rejects(verify(before, input.inspect), /Protected tag changed/)
+})

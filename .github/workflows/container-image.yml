@@ -24,8 +24,35 @@ permissions:
 env:
   IMAGE_NAME: ghcr.io/maximilien-ai/clawmax-dashboard
 
+concurrency:
+  group: official-image-${{ inputs.release_version }}
+  cancel-in-progress: false
+
 jobs:
+  release-preflight:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - name: Check immutable maintenance release identity
+        if: inputs.release_version == '1.9.11'
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          PUBLISH_LATEST: ${{ inputs.publish_latest }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test SYSTEM/release-image-identity.test.mjs
+          node SYSTEM/release-image-identity.mjs preflight release-registry-baseline.json
+      - uses: actions/upload-artifact@v4
+        if: inputs.release_version == '1.9.11'
+        with:
+          name: release-registry-baseline
+          path: release-registry-baseline.json
+          if-no-files-found: error
+
   build:
+    needs: release-preflight
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -114,8 +141,12 @@ jobs:
             org.opencontainers.image.title=ClawMax Dashboard
             org.opencontainers.image.description=ClawMax dashboard runtime with bundled OpenClaw
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ steps.source.outputs.sha }}
             org.opencontainers.image.version=${{ steps.vars.outputs.version }}
+
+      - name: Verify inactive Cognee bundle
+        if: inputs.release_version == '1.9.11'
+        run: docker run --rm --platform "${{ matrix.platform }}" --entrypoint node "${IMAGE_NAME}:${{ steps.vars.outputs.version }}-${{ matrix.arch_tag }}" /opt/clawmax-cognee/smoke.cjs
 
       - name: Verify packaged dashboard version in image
         shell: bash
@@ -292,6 +323,20 @@ jobs:
           verify_image "${image}:${semver}" "linux/arm64" "${semver}" "${version}"
           verify_image "${image}:${semver}-arm64" "linux/arm64" "${semver}" "${version}"
           verify_image "${image}:${semver}-amd64" "linux/amd64" "${semver}" "${version}"
+
+      - uses: actions/download-artifact@v4
+        if: inputs.release_version == '1.9.11'
+        with:
+          name: release-registry-baseline
+      - name: Verify published platforms and protected tags
+        if: inputs.release_version == '1.9.11'
+        run: node SYSTEM/release-image-identity.mjs verify release-registry-baseline.json
+      - uses: actions/upload-artifact@v4
+        if: inputs.release_version == '1.9.11'
+        with:
+          name: release-registry-evidence
+          path: release-registry-baseline-verified.json
+          if-no-files-found: error
 
       - name: Install OCI inspection tool
         run: sudo apt-get update -qq && sudo apt-get install -y skopeo
