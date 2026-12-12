@@ -1,4 +1,5 @@
 import { createInterface } from 'readline'
+import { legacyChatFileBelongsToWorkspace, workspaceOwnsChatArchive } from '../lib/chat-workspace-ownership'
 import express, { Router } from 'express'
 import { execFileSync, execSync, spawn } from 'child_process'
 import path from 'path'
@@ -8,7 +9,7 @@ import os from 'os'
 import { streamZipExport } from '../lib/zip-export'
 import { hasNativeChatSession, hasNativeChatStore, readNativeChatTranscript, readPersistedChatTranscript } from '../lib/native-chat-history'
 import { listAgents, getActiveAgentLifecycleGeneration, getAgentActivity, getNextAgentId, findFreePort, getAgentImpact, deleteAgent, cloneAgentFiles, getAgentGatewayConfig, parseGroups, parseIdentity, getWorkspacePath, getAgentsDir, ensureManagedAgentWorkspaceFiles } from '../lib/workspace'
-import { defaultDashboardChatSeed, rememberDashboardConversationSession, forgetEndedDashboardConversation, readDashboardChatConversations, resumeDashboardConversation, setEndedDashboardConversationTitle, startNewDashboardConversation, type EndedDashboardConversation } from '../lib/dashboard-chat-conversations'
+import { legacyDashboardChatSeed, defaultDashboardChatSeed, rememberDashboardConversationSession, forgetEndedDashboardConversation, readDashboardChatConversations, resumeDashboardConversation, setEndedDashboardConversationTitle, startNewDashboardConversation, type EndedDashboardConversation } from '../lib/dashboard-chat-conversations'
 import { generateAgentFiles, generateAgentMeta, generateArchiveTitle, withGenerationAttribution, withGenerationRuntimePin } from '../lib/ai-generator'
 import { importAgentFromTemplate } from '../lib/templates'
 import { getConfiguredGatewayPort, getGatewayClient, isGatewayConfigured, isGatewayRunning, probeGatewayResponsive } from '../lib/gateway-rpc'
@@ -56,7 +57,7 @@ import { normalizeChatMessage } from '../lib/chat-normalization'
 import { materializeDashboardAgentList, writeDashboardManagedOpenClawConfig } from '../lib/openclaw-config'
 import { hasReadyOpenClawNativeAgentStore, runExclusiveAgentExecution } from '../lib/agent-execution'
 import { cancelTurnsForAgent, listActiveTurns, withRegisteredTurn } from '../lib/agent-turns'
-import { scopeSessionIdToModel, scopeStoredDashboardSessionId, resolveLegacyDashboardChatSessionId, resolveAgentExecutionConfig, resolvePersistedAgentSessionId } from '../lib/agent-execution'
+import { scopeSessionIdToModel, scopeStoredDashboardSessionId, resolveAgentExecutionConfig, resolvePersistedAgentSessionId } from '../lib/agent-execution'
 import { resolveDefaultAgentModel, warmDefaultAgentModelEndpoint } from '../lib/agent-default-model'
 import { getAuthenticatedSession } from '../lib/github-auth'
 import { getRequestDashboardInstanceId, traceAgentChat } from '../lib/opik'
@@ -483,7 +484,7 @@ function getAgentSessionsDir(agentId: string, homeDir?: string): string {
 }
 
 function getAgentDashboardSessionKey(agentId: string): string {
-  return `agent:${agentId}:dashboard-chat`
+  return defaultDashboardChatSeed(agentId)
 }
 
 function rejectBusyConversationChange(id: string, res: express.Response): boolean {
@@ -501,28 +502,40 @@ function resolveAgentChatSessionId(agentId: string, homeDir?: string): string | 
   if (conversations.activeSeed !== defaultDashboardChatSeed(agentId)) return scopeStoredDashboardSessionId(agentId, conversations.activeSeed, resolvedAgent.model, homeDir)
   const sessionKey = getAgentDashboardSessionKey(agentId)
   const preferredSessionId = scopeStoredDashboardSessionId(agentId, sessionKey, resolvedAgent.model, homeDir)
-  const persisted = resolvePersistedAgentSessionId(agentId, sessionKey, preferredSessionId, homeDir)
+  let persisted = resolvePersistedAgentSessionId(agentId, sessionKey, preferredSessionId, homeDir)
+  // Old semantic keys are global to an agent name. Only recover a JSONL transcript
+  // whose runtime header establishes this workspace, then durably pin that exact session.
+  const legacyKey = legacyDashboardChatSeed(agentId)
+  const legacyPreferred = scopeStoredDashboardSessionId(agentId, legacyKey, resolvedAgent.model, homeDir)
+  const legacy = resolvePersistedAgentSessionId(agentId, legacyKey, legacyPreferred, homeDir)
+  if (persisted === preferredSessionId && legacy && legacyChatFileBelongsToWorkspace(path.join(getAgentSessionsDir(agentId, homeDir), `${legacy}.jsonl`), agentId)) {
+    if (!hasNativeChatSession(agentId, preferredSessionId, homeDir)
+      && !fs.existsSync(path.join(getAgentSessionsDir(agentId, homeDir), `${preferredSessionId}.jsonl`))
+      && resolvedAgent.model) {
+      rememberDashboardConversationSession(agentId, conversations, legacy, resolvedAgent.model)
+      persisted = legacy
+    }
+  }
   if (persisted && /[^a-zA-Z0-9_-]/.test(persisted)) throw new Error('Invalid stored session id')
   // claude/droid chats never write openclaw's sessions.json index, so their "current session"
   // pointer is the newest runtime transcript. Prefer the store that matches the agent's runtime
   // so switching runtimes shows that runtime's conversation, with the other store as fallback.
   const latestTranscript = getLatestRuntimeTranscriptSessionId(agentId)
+  if (latestTranscript && persisted === preferredSessionId
+    && !hasNativeChatSession(agentId, preferredSessionId, homeDir)
+    && !fs.existsSync(path.join(getAgentSessionsDir(agentId, homeDir), `${preferredSessionId}.jsonl`))
+    && readRuntimeTranscript(agentId, preferredSessionId).length === 0 && resolvedAgent.model) {
+    // Unlike the global OpenClaw index, this store lives inside the selected workspace.
+    rememberDashboardConversationSession(agentId, conversations, latestTranscript, resolvedAgent.model)
+    return latestTranscript
+  }
   if (resolvedAgent.runtime && resolvedAgent.runtime !== 'openclaw') {
     return latestTranscript || persisted || null
   }
-  // Pre-receipt builds used an identity-timestamp seed. Recover only its exact
-  // native session; broad prefix/newest-session guesses can revive a cleared or
-  // unrelated conversation. A durable pin makes the next turn use what we show.
-  if (!conversations.activeSessionId && conversations.ended.length === 0
-    && hasNativeChatStore(agentId, homeDir)
-    && (!persisted || !fs.existsSync(path.join(getAgentSessionsDir(agentId, homeDir), `${path.basename(persisted)}.jsonl`)))
-    && (!persisted || !hasNativeChatSession(agentId, persisted, homeDir))) {
-    const legacy = resolveLegacyDashboardChatSessionId(agentId, resolvedAgent.workspace, resolvedAgent.model, homeDir)
-    if (legacy && resolvedAgent.model) {
-      rememberDashboardConversationSession(agentId, conversations, legacy, resolvedAgent.model)
-      return legacy
-    }
-  }
+  // Unscoped native contexts have no verifiable workspace owner here. In particular,
+  // copied identity mtimes cannot authorize reading another workspace's transcript.
+  // Keep the runtime store untouched; only an exact scoped context or durable local
+  // conversation record may select native history.
   return persisted || latestTranscript || null
 }
 
@@ -3828,7 +3841,7 @@ router.get('/:id/chat/archives', async (req, res) => {
 
     const archivedEntries = fs.existsSync(archiveDir)
       ? fs.readdirSync(archiveDir)
-      .filter(isArchiveSessionFile)
+      .filter(filename => isArchiveSessionFile(filename) && workspaceOwnsChatArchive(id, archiveDir, filename))
       .map(filename => {
         const fullPath = path.join(archiveDir, filename)
         const timestamp = parseArchiveTimestamp(filename, fullPath)
@@ -3968,6 +3981,9 @@ router.get('/:id/chat/archives/:filename', async (req, res) => {
       if (!sessionId) {
         return res.status(400).json({ error: 'Invalid current conversation id' })
       }
+      if (sessionId !== resolveAgentChatSessionId(id)) {
+        return res.status(404).json({ error: 'Conversation not found in this workspace' })
+      }
       // Must match the archives-list entry, which counts messages from both stores — reading only
       // openclaw's JSONL here would show an empty transcript for a claude/droid-only current chat.
       return res.json({ messages: readMergedChatSessionMessages(id, sessionId) })
@@ -3980,6 +3996,9 @@ router.get('/:id/chat/archives/:filename', async (req, res) => {
       return res.json({ messages: readMergedChatSessionMessages(id, endedSessionId) })
     }
 
+    if (!workspaceOwnsChatArchive(id, archiveDir, filename)) {
+      return res.status(404).json({ error: 'Archive not found in this workspace' })
+    }
     const filePath = path.join(archiveDir, filename)
 
     if (!fs.existsSync(filePath)) {
@@ -4030,6 +4049,9 @@ router.post('/:id/chat/archives/:filename/restore', async (req, res) => {
 
     const sessionsDir = getAgentSessionsDir(id)
     const archiveDir = path.join(sessionsDir, 'archive')
+    if (!workspaceOwnsChatArchive(id, archiveDir, filename)) {
+      return res.status(404).json({ error: 'Archive not found in this workspace' })
+    }
     const filePath = path.join(archiveDir, filename)
     const titlesPath = path.join(archiveDir, '.titles.json')
 
@@ -4105,6 +4127,9 @@ router.delete('/:id/chat/archives/:filename', async (req, res) => {
     }
     const HOME = process.env.HOME || ''
     const archiveDir = path.join(getAgentSessionsDir(id), 'archive')
+    if (!workspaceOwnsChatArchive(id, archiveDir, filename)) {
+      return res.status(404).json({ error: 'Archive not found in this workspace' })
+    }
     const filePath = path.join(archiveDir, filename)
 
     // Security: ensure filename doesn't contain path traversal

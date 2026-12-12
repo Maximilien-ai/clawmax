@@ -1898,6 +1898,14 @@ else
   fail "Dashboard conversation persistence tests"
 fi
 
+echo -e "${YELLOW}→ Running Workspace chat isolation regression tests...${NC}"
+if npx ts-node --transpileOnly server/routes/chat-workspace-isolation.test.ts > /tmp/clawmax-chat-workspace-isolation.out 2>&1; then
+  pass "Workspace chat isolation regression tests"
+else
+  cat /tmp/clawmax-chat-workspace-isolation.out
+  fail "Workspace chat isolation regression tests"
+fi
+
 echo -e "${YELLOW}→ Running Workspace doc navigation helper unit tests...${NC}"
 npx ts-node --transpileOnly client/src/lib/workspaceDocNavigation.test.ts > /tmp/clawmax-workspace-doc-navigation.out 2>&1 || true
 if grep -q "workspaceDocNavigation.test.ts:" /tmp/clawmax-workspace-doc-navigation.out; then

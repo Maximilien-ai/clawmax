@@ -13,7 +13,7 @@ import { resolveUserExecutionProviderKeys } from '../lib/dashboard-env'
 import { warmDefaultAgentModelEndpoint } from '../lib/agent-default-model'
 import { hasWorkspaceManagedPartnerSecrets, readWorkspaceIntegrationConfig } from '../lib/workspace-integrations'
 import { userExecutionEnv } from '../lib/safe-env'
-import { defaultDashboardChatSeed, readDashboardChatConversations, rememberDashboardConversationSession, type DashboardChatConversations } from '../lib/dashboard-chat-conversations'
+import { workspaceDashboardSessionPrefix, legacyDashboardChatSeed, defaultDashboardChatSeed, readDashboardChatConversations, rememberDashboardConversationSession, type DashboardChatConversations } from '../lib/dashboard-chat-conversations'
 import { recoverRejectedGatewayChat } from '../lib/gateway-chat-recovery'
 import { checkBudgetBlock } from '../lib/budget'
 import { createStreamingWarningFilter, normalizeChatMessage, stripBenignChatRuntimeWarnings } from '../lib/chat-normalization'
@@ -796,7 +796,7 @@ function persistDashboardChatSession(agentId: string, sessionId: string) {
   try {
     const nativeStorePath = path.join(openClawStatePath(), 'agents', path.basename(agentId), 'agent', 'openclaw-agent.sqlite')
     if (hasReadyOpenClawNativeAgentStore(nativeStorePath)) return
-    const sessionKey = `agent:${agentId}:dashboard-chat`
+    const sessionKey = defaultDashboardChatSeed(agentId)
     const resolvedSessionId = resolvePersistedAgentSessionId(agentId, sessionKey, sessionId) || sessionId
     const sessionsDir = path.join(openClawStatePath(), 'agents', path.basename(agentId), 'sessions')
     const sessionsPath = path.join(sessionsDir, 'sessions.json')
@@ -936,6 +936,9 @@ export async function executeAgentChat(req: Request, res: Response, transport?: 
   if (!message || typeof message !== 'string') {
     return reject(400, 'message is required')
   }
+  if (typeof sessionId === 'string' && /^ws-[a-f0-9]{16}-/.test(sessionId) && !sessionId.startsWith(workspaceDashboardSessionPrefix())) {
+    return reject(409, 'The workspace changed. Reopen this agent chat before sending another message.')
+  }
   // Managed actions can bypass the agent queue. Reject before readiness,
   // credential capabilities, session creation, or any action dispatch.
   try { assertTemplateRuntimeAdmitted(id) } catch {
@@ -964,7 +967,7 @@ export async function executeAgentChat(req: Request, res: Response, transport?: 
   // tab, or before a reload, never receives another turn.
   let dashboardConversation: DashboardChatConversations | undefined
   try {
-    dashboardConversation = sessionId === defaultDashboardChatSeed(id) ? readDashboardChatConversations(id) : undefined
+    dashboardConversation = (sessionId === legacyDashboardChatSeed(id) || sessionId === defaultDashboardChatSeed(id)) ? readDashboardChatConversations(id) : undefined
   } catch (err) {
     return reject(500, err instanceof Error ? err.message : String(err))
   }
@@ -1031,7 +1034,7 @@ export async function executeAgentChat(req: Request, res: Response, transport?: 
     if (!transport) { try { res.write(': keepalive\n\n') } catch {} }
   }, 2000)
   const chatStartedAt = Date.now()
-  const dashboardSessionKey = `agent:${id}:dashboard-chat`
+  const dashboardSessionKey = defaultDashboardChatSeed(id)
   let currentSessionId = resumedSessionId || (serverOwnedSeed
     ? scopeStoredDashboardSessionId(id, sessionSeed, resolvedAgent.model)
     : scopeSessionIdToModel(sessionSeed, resolvedAgent.model))
@@ -1572,11 +1575,12 @@ export async function executeAgentChat(req: Request, res: Response, transport?: 
           console.warn(`[Chat Route] Recovering agent ${id} with a fresh chat session after an OpenClaw session conflict`)
         },
       }).then((attemptResult) => {
-        if (dashboardConversation && attemptResult.completionText && !attemptResult.incompleteReason && (chatSessionRetryAttempt > 0 || attemptResult.model !== resolvedAgent.model)) {
-          if (!attemptResult.sessionId) throw new Error('The recovered reply did not identify its conversation. Refresh chat before sending again.')
+        if (dashboardConversation && attemptResult.completionText && !attemptResult.incompleteReason && (!dashboardConversation.activeSessionId || chatSessionRetryAttempt > 0 || attemptResult.model !== resolvedAgent.model)) {
+          const completedSessionId = attemptResult.sessionId || currentSessionId
+          if (!completedSessionId) throw new Error('The reply did not identify its conversation. Refresh chat before sending again.')
           const conversationModel = resolvedAgent.model || attemptResult.model
           if (!conversationModel) throw new Error('The recovered reply did not identify its model. Refresh chat before sending again.')
-          rememberDashboardConversationSession(id, dashboardConversation, attemptResult.sessionId, conversationModel)
+          rememberDashboardConversationSession(id, dashboardConversation, completedSessionId, conversationModel)
         }
         clearInterval(keepalive)
         if (attemptResult.incompleteReason) {

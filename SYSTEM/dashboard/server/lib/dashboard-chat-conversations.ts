@@ -1,6 +1,6 @@
 import fs from 'fs'
 import path from 'path'
-import { randomBytes } from 'crypto'
+import { createHash, randomBytes } from 'crypto'
 import { getWorkspacePath } from './workspace'
 
 /**
@@ -32,9 +32,21 @@ export interface DashboardChatConversations {
   ended: EndedDashboardConversation[]
 }
 
-/** The seed the browser sends for "the dashboard chat with this agent", and the first conversation's. */
-export function defaultDashboardChatSeed(agentId: string): string {
+/** The browser compatibility key names the chat; the server binds its actual seed to the workspace. */
+export function legacyDashboardChatSeed(agentId: string): string {
   return `agent:${agentId}:dashboard-chat`
+}
+
+export function workspaceDashboardSessionPrefix(): string {
+  let workspace = path.resolve(getWorkspacePath())
+  try { workspace = fs.realpathSync(workspace) } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
+  }
+  return `ws-${createHash('sha256').update(workspace).digest('hex').slice(0, 16)}-`
+}
+
+export function defaultDashboardChatSeed(agentId: string): string {
+  return `${workspaceDashboardSessionPrefix()}${legacyDashboardChatSeed(agentId)}`
 }
 
 // Session ids end up in file paths (`<id>.jsonl`). The ones this module writes come from the runtime

@@ -490,6 +490,10 @@ export function resolvePersistedAgentSessionId(
 ): string | undefined {
   if (!agentId || homeDir === '') return preferredSessionId
 
+  // Workspace-bound dashboard sessions are exact contexts. Falling back to a semantic
+  // agent-name index or the newest file can select another workspace's conversation.
+  if (preferredSessionId?.startsWith('ws-')) return preferredSessionId
+
   // The session a turn ran, when the runtime has it. A key migrated from the legacy dashboard-chat
   // index keeps pointing at the conversation it held then, which is no longer this one once the chat
   // was cleared (or the model changed).

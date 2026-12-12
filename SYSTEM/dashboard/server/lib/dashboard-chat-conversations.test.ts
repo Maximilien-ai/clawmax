@@ -58,9 +58,13 @@ try {
   })
   test('the same agent id in another workspace cannot read this record', () => {
     const original = process.env.CLAWMAX_TEST_WORKSPACE
+    const originalSeed = defaultDashboardChatSeed('agent')
     process.env.CLAWMAX_TEST_WORKSPACE = path.join(root, 'two')
     fs.mkdirSync(process.env.CLAWMAX_TEST_WORKSPACE)
-    try { assert.deepEqual(readDashboardChatConversations('agent'), { activeSeed: defaultDashboardChatSeed('agent'), ended: [] }) }
+    try {
+      assert.notEqual(defaultDashboardChatSeed('agent'), originalSeed, 'First conversations must be distinct before either workspace has a record')
+      assert.deepEqual(readDashboardChatConversations('agent'), { activeSeed: defaultDashboardChatSeed('agent'), ended: [] })
+    }
     finally { process.env.CLAWMAX_TEST_WORKSPACE = original }
   })
   test('Continue pins its exact context and removing History never replaces the current context', () => {
