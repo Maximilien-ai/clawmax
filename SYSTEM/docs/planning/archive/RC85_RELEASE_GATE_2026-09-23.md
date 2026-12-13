@@ -74,5 +74,5 @@ but that detail is not confirmed.
   implicitly included by the focused fixes above.
 
 Retain the existing deployment blockers and public Template execution limitation
-in [Known Issues](../KNOWN_ISSUES.md). No RC85 image should be described as ready
+in [Known Issues](../../KNOWN_ISSUES.md). No RC85 image should be described as ready
 until its matching combined-image validation and smoke jobs have passed.

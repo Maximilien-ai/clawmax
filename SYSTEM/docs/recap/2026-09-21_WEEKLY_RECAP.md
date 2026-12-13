@@ -22,7 +22,7 @@ RC86–RC88 changes or clear the cloud/on-prem and tester gates.
   gateway shutdown/reload, native profile and plugin handling, and test-runtime
   isolation. RC85 recorded 485 passing validation checks, 77.19% branch
   coverage, and passing public/combined amd64 and arm64 image gates. See the
-  [RC85 gate](../planning/RC85_RELEASE_GATE_2026-09-23.md).
+  [RC85 gate](../planning/archive/RC85_RELEASE_GATE_2026-09-23.md).
 - **Template and plugin usability.** Added authenticated CLI Template and Group
   discovery/chat paths, staged portable Template lifecycle and Skill packaging,
   OpenClaw runtime plugin inventory/controls, and clearer readiness, Logs, and

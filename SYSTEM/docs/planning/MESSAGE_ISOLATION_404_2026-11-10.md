@@ -1,7 +1,7 @@
 # Message isolation #404 — November 10
 
 **Closed November 11:** PR #417 merged as `0de68dae`; #404 and its linked
-feedback are addressed. The [November 11 receipt](RC98_ACCEPTANCE_2026-11-11.md#completed-prior-batch)
+feedback are addressed. The [November 11 receipt](archive/RC98_ACCEPTANCE_2026-11-11.md#completed-prior-batch)
 records the resolution reply and requested email. Pending statements below are
 historical source checkpoints, not the current issue disposition.
 
@@ -11,7 +11,7 @@ Status: owner accepted November 11. CodeQL analysis and aggregate gates pass on
 `602347c5`, with zero open PR-ref alerts after remediation and documented CSRF
 false-positive dispositions. Current-head full CI and the final local full rerun
 remain separate verification gates. RC98 has not been cut or deployed.
-See the [security checkpoint](RC98_ACCEPTANCE_2026-11-10.md#pr-417-remote-evidence--november-11)
+See the [security checkpoint](archive/RC98_ACCEPTANCE_2026-11-10.md#pr-417-remote-evidence--november-11)
 for exact results, links and disposition evidence. Earlier verification below
 identifies its original source rather than silently applying to later changes.
 
@@ -94,7 +94,7 @@ not relaxed.
 
 ## Acceptance, rollout and feedback
 
-The [owner checklist](RC98_ACCEPTANCE_2026-11-10.md) records both short human
+The [owner checklist](archive/RC98_ACCEPTANCE_2026-11-10.md) records both short human
 judgments accepted November 11: clarity when switching seeded chats and clarity
 of the recovery notice. Owner reply: “LGTM accept 404.” No repeat check is needed.
 [PR #417](https://github.com/Maximilien-ai/clawmax/pull/417) awaits current-head

@@ -4,7 +4,7 @@ This directory contains presentation materials for ClawMax demos, workshops, lau
 
 Related backup media:
 - [Demo Videos](../DEMO_VIDEOS.md)
-- local video files in [`../videos/`](../videos/)
+- local video files in [`../videos/`](../videos)
 
 ## Latest Presentation
 

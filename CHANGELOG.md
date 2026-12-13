@@ -1,5 +1,12 @@
 # Changelog
 
+Current release status (December 13, 2026): stable recommendation remains v1.9.9;
+RC103 combines the RC102 batch with workspace chat isolation and remains blocked
+on security/CI and acceptance. The separate 1.9.11 image build passed without
+establishing stable promotion. [Evidence and open gates](SYSTEM/docs/planning/DOC_AUDIT_2026-12-13.md).
+Dated development entries below describe their original checkpoints.
+
+
 All notable changes to ClawMax are documented here.
 
 ## [Unreleased]
@@ -9,7 +16,7 @@ All notable changes to ClawMax are documented here.
 - Recover verifiable older native chat sessions with durable exact continuation and preserve mixed-store precedence without rewriting runtime transcripts.
 - Update compatible dependencies, retain incompatible tracing pins, and reduce routine Dependabot proposals through monthly grouped maintenance while preserving security alerts/fixes.
 - Merge Node 24.22.3 security alignment and coordinated React/DOM/type updates in #434/#435 after green CI/security checks. Add two focused independent event checks for RC98 in Review.
-- Close eleven completed issue reports with evidence. Public/private RC98 images and installed acceptance remain pending; see the [progress checklist](SYSTEM/docs/planning/RC98_PROGRESS_2026-11-16.md).
+- Close eleven completed issue reports with evidence. Public/private RC98 images and installed acceptance remain pending; see the [progress checklist](SYSTEM/docs/planning/archive/RC98_PROGRESS_2026-11-16.md).
 
 ### RC95 source preview (October 27, 2026)
 - Replace the remaining emoji in Documents empty state and agent group management with the shared outline icons.
@@ -20,7 +27,7 @@ All notable changes to ClawMax are documented here.
 - Preserve the saved new-agent default through AI generation even when discovery omits it; wait for defaults before Generate. Show confirmed runtime model incompatibilities in config, reject the reproduced unsupported o3 snapshot on the pinned runtime, and keep repairs explicit.
 - Integrate Daniyar PRs #219, #252, #258, #268 and #270: chat formatting/copy, authenticated long context, required workflow inputs, config keyboard access, and bounded sign-in startup recovery.
 - Integrate new PRs #320–#327: local-origin handling, bounded API startup readiness, Gateway diagnostics, conservative model/runtime compatibility, Anthropic validation, template categories, viewport-safe menus and the final tour step. Custom model configurations remain selectable.
-- Include clean-source VM testing, consistent Node prerequisites and isolated native dev previews with source-specific version labels. See the [RC95 acceptance and remaining holds](SYSTEM/docs/planning/RC95_PREVIEW_ACCEPTANCE_2026-10-27.md). No RC95 images or stable promotion yet.
+- Include clean-source VM testing, consistent Node prerequisites and isolated native dev previews with source-specific version labels. See the [RC95 acceptance and remaining holds](SYSTEM/docs/planning/archive/RC95_PREVIEW_ACCEPTANCE_2026-10-27.md). No RC95 images or stable promotion yet.
 
 ### Current 2.0 development (October 12, 2026)
 - Discover current OpenAI, Anthropic, and xAI prompt models from each provider catalog when checking credentials, try up to three suitable models before reporting limited validation, and stop depending on retired fixed model IDs.
@@ -32,13 +39,13 @@ All notable changes to ClawMax are documented here.
 - Open Agents after successful template application while keeping failed-apply inputs intact.
 - Support older native chat stores without bypassing modern active-branch/index safeguards.
 - Treat empty optional tools files and legacy placeholder tags consistently; reject model saves blocked by explicit runtime policy before changing configuration.
-- Expand error-path and persistence tests toward a 77% branch-coverage gate. Final validation and images remain pending; see the [RC85 release gate](SYSTEM/docs/planning/RC85_RELEASE_GATE_2026-09-23.md).
+- Expand error-path and persistence tests toward a 77% branch-coverage gate. Final validation and images remain pending; see the [RC85 release gate](SYSTEM/docs/planning/archive/RC85_RELEASE_GATE_2026-09-23.md).
 
 ### RC83 preparation
 - Canonicalize isolated runtime paths for native SQLite session admission, keep test workspace/profile state disposable, and separate unit-test environment overrides from live execution.
 - Expand branch coverage for provider validation, metering isolation/merges, generated workflow normalization and Builder catalog/fallback handling: the complete integration/validation run passed 485/485 checks with 75.59% branch coverage.
 - Make Builder routing tests independent of the active workspace and reject partial-success test runs with nonzero exit status.
-- RC82 public and matching combined images passed their engineering checks; installed-instance rollout and broader acceptance remain separate gates. See the [RC83 checkpoint](SYSTEM/docs/planning/RC83_COVERAGE_AND_RUNTIME_2026-09-22.md).
+- RC82 public and matching combined images passed their engineering checks; installed-instance rollout and broader acceptance remain separate gates. See the [RC83 checkpoint](SYSTEM/docs/planning/archive/RC83_COVERAGE_AND_RUNTIME_2026-09-22.md).
 
 ### RC81 runtime foundation (retained history)
 - Pin development, CI, and images to OpenClaw `2026.9.5` on Node `24.19.0`, with the upstream Codex integration runtime `0.154.0`.

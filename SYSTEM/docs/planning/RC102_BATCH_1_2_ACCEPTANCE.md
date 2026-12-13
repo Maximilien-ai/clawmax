@@ -1,5 +1,8 @@
 # RC102 workflow and agent acceptance
 
+December 13: use the [current audit](DOC_AUDIT_2026-12-13.md) and [consolidated owner checklist](RC102_OWNER_ACCEPTANCE_FULL_2026-12-12.md). Dated checks and counts below retain their original source scope.
+
+
 Development source `837a5d9b`. Open the [isolated dev dashboard](http://localhost:35129/workflows). This workspace has two test agents and the **RC102 managed handoff** workflow. Configure a development provider in BYOK before running live turns.
 
 ## One acceptance pass
@@ -70,3 +73,18 @@ Verified Factory's macOS arm64 Droid 0.247.0 binary against its published SHA-25
 ### Delegated runtime evidence (#439)
 
 The pinned OpenClaw 2026.9.7 Gateway sessions.create model suite passed all 13 cases, including refusal of a disabled fixture harness and admission of an enabled one. Dashboard chat and workflow summaries now preserve the model, required harness and operator remedy for that specific native refusal. TypeScript and 37 focused Dashboard checks passed. An actual delegation from a parent turn with persisted child failure evidence remains pending.
+
+## Historical RC102 publication receipt
+
+
+Both images use tag `2.0.0-test-rc102` for linux/amd64 and linux/arm64. GCP pull verification passed for both platforms in us-east1 and us-west1.
+
+| Image | Immutable reference | Evidence |
+| --- | --- | --- |
+| Dashboard | `ghcr.io/maximilien-ai/clawmax-dashboard@sha256:b64db82f99ca5c435742879ab8896d4d524db87d37e99b8bbcce227a7e8f7cd5` | [Build](https://github.com/Maximilien-ai/clawmax/actions/runs/45866539740), [GCP mirror](https://github.com/Maximilien-ai/clawmax/actions/runs/45874094630) |
+| Combined | `ghcr.io/maximilien-ai/clawmax-plugins@sha256:3757d39d9939040cfd0d372645bd9af04296a9474d1b76eeed34a37d2e2f4136` | [Build](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/45874203639), [GCP mirror](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/45875907559) |
+
+The private source is `eb9af8eb05988a7c5ed307e7aff3788a81107fab`. The [native packaged recovery and lifecycle run](https://github.com/Maximilien-ai/clawmax/actions/runs/45874013691) used validation source `da7177e9` against the public RC102 image on both architectures. Private-clone rollback and owner acceptance remain pending.
+
+
+The current combined walkthrough is the [December 12 owner checklist](RC102_OWNER_ACCEPTANCE_FULL_2026-12-12.md). These images predate the RC103 workspace-isolation fix.

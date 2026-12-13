@@ -1,5 +1,8 @@
 # RC102 issue reduction checklist
 
+December 13: use the [current audit](DOC_AUDIT_2026-12-13.md) and [consolidated owner checklist](RC102_OWNER_ACCEPTANCE_FULL_2026-12-12.md). Dated checks and counts below retain their original source scope.
+
+
 Baseline on November 24, 2026: 90 open issues, including 28 high and 41 medium. Closing 18 of the 69 high/medium issues reduces that backlog by 26.1%. A 25% reduction across all 90 would require 23 net closures. Report new and reopened issues separately.
 
 Count a closure once, after engineering verification and user acceptance. Record the change, tests, acceptance and feedback disposition against the issue.

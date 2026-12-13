@@ -16,7 +16,7 @@ evidence and limitations. Stable remains v1.9.9; RC98 has not been cut.
    **merged** as `2f62920a` after required CI, transport and CodeQL checks passed.
 2. [#297 — upload-artifact v7 and scoped CI](https://github.com/Maximilien-ai/clawmax/pull/297):
    **merged** as `5ebca2ad`. All producers retain named zipped evidence. The
-   [impact-based CI policy](../CI_TEST_SCOPE.md) keeps the required test/audit and
+   [impact-based CI policy](../../CI_TEST_SCOPE.md) keeps the required test/audit and
    selects full Dashboard validation for application/dependency/runtime/shared or
    unknown changes. Final selector, artifact and CodeQL checks passed; the required
    focused job took **33 seconds**, with Dashboard tests correctly skipped.
@@ -111,7 +111,7 @@ lock entries unchanged. Node 24.19.0 satisfies the stricter yargs requirement;
 the project's declared Node >=22.19.0 range remains compatible.
 [Upstream c8 release notes](https://github.com/bcoe/c8/releases/tag/v12.0.0).
 
-[Five coverage contracts](../../coverage-tool.test.mjs) pass against both installed
+[Five coverage contracts](../../../coverage-tool.test.mjs) pass against both installed
 c8 11.0.0 and 12.0.0: Bash/nested Node collection, text/JSON/HTML reporters,
 unexecuted-file inclusion, preserved failure exit code 7, failing branch thresholds
 and TypeScript source maps. The suite is registered as a distinct required test.
@@ -139,7 +139,7 @@ asked broadly for an opaque code. Its original random code has the distinct form
 itself demonstrate retained old context. The unfixed local reproduction also
 passed this live check; final full-suite results remain separate evidence.
 
-[The repaired live probe](../../test-chat-lifecycle.cjs) names a conversation-only
+[The repaired live probe](../../../test-chat-lifecycle.cjs) names a conversation-only
 assignment and asks the same value-free question in fresh and continued sessions.
 It still requires exactly `UNKNOWN` for fresh and the original random value after
 Continue. It additionally verifies a different fresh native session, absence of
@@ -147,7 +147,7 @@ the old code from the fresh transcript, exact original-ended archive selection,
 exact restored transcript and original native-session restoration. It never
 accepts arbitrary text merely because it differs from the old code.
 
-[Twelve HTTP regression cases](../../test-chat-lifecycle.test.cjs) pass, including
+[Twelve HTTP regression cases](../../../test-chat-lifecycle.test.cjs) pass, including
 the reported session-ID answer, real context leakage, reused session, repopulated
 history, wrong restoration, runtime errors and workspace-mutation refusal. This
 is a distinct registered suite in `SYSTEM/test.sh`; its scripted replies test the
@@ -167,7 +167,7 @@ pushes. [Upstream v10 removes the component-level `className` prop](https://gith
 the inspected production call sites already use wrappers or component mappings.
 No product layout or renderer configuration changes are needed.
 
-[Eight rendering regression tests](../../dashboard/client/src/lib/markdownRendering.test.tsx)
+[Eight rendering regression tests](../../../dashboard/client/src/lib/markdownRendering.test.tsx)
 pass on both versions: production document GFM/frontmatter handling, raw HTML
 escaping, unsafe URL/image rejection, preserved safe links, explicit workspace-file
 URLs, workflow image suppression, partial code fences and incomplete/empty input.
@@ -182,7 +182,7 @@ categories overlap). Evidence: `/private/tmp/clawmax-302-audit{.log,.json}`.
 Dashboard owns lower-severity follow-up before stable 2.0; this dependency
 checkpoint is not a complete security audit and does not change the audit policy.
 
-[Browser regression](../../dashboard/scripts/markdown-rendering-browser.test.mjs)
+[Browser regression](../../../dashboard/scripts/markdown-rendering-browser.test.mjs)
 mounts production AgentChatPanel and MarkdownDocumentViewer with synthetic content,
 intercepts local APIs and blocks external destinations. Eight cases on each version
 cover light/dark at 1440/390px, formatted tables/tasks, safe links, real code-copy
@@ -204,7 +204,7 @@ No new human acceptance tasks are introduced. Initial type/area/reported-impact
 priority classification is complete for all **107 issues open at audit start**;
 all original labels are preserved. #273 is closed with schema/live-PR evidence,
 leaving **106 open, zero unlabelled**, verified after applying the labels.
-[Complete issue table and limits](ISSUE_TRIAGE_2026-11-13.md).
+[Complete issue table and limits](../ISSUE_TRIAGE_2026-11-13.md).
 
 The 54 open intake-linked issues retain `feedback`; the earlier 63-total provenance
 map is unchanged. The last feedback audit found 73 reports, 52 open and 21 closed,

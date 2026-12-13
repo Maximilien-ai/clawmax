@@ -12,9 +12,10 @@ ClawMax provides a web-based platform to manage, monitor, and orchestrate OpenCl
 
 ## 🔥 Latest Stable Release: v1.9.9
 
-Development remains **2.0.0**. RC98 is in preparation; it is not yet a published
-or accepted image. Follow the [RC98 progress checklist](SYSTEM/docs/planning/RC98_PROGRESS_2026-11-16.md)
-and [focused owner acceptance](SYSTEM/docs/planning/RC98_ACCEPTANCE_2026-11-16.md).
+Development remains **2.0.0**. The untagged RC103 candidate combines the RC102
+batch with workspace chat isolation; security/CI and owner acceptance remain
+open. Follow the [current status](SYSTEM/docs/STATUS.md) and
+[consolidated walkthrough](SYSTEM/docs/planning/RC102_OWNER_ACCEPTANCE_FULL_2026-12-12.md).
 
 ### Choose the correct OSS image
 
@@ -29,11 +30,11 @@ for its multi-architecture promotion and registry smoke-test evidence.
 The public Dashboard image does not require access to the private combined-plugin
 image repository. Private combined images are not the OSS installation path.
 
-As verified on September 29, 2026, stable `v1.9.10` has not been published.
-`1.9.10-test-cognee*` and `2.0.0-test-rc*` are test candidates, not stable release
-recommendations. GitHub currently labels `v1.9.10-test-cognee4` as “Latest”; do not
-use that label as the stable-release selector. Use the explicit stable tag above
-and the pinned installer links below until a validated stable promotion is published.
+As verified on December 13, 2026, `v1.9.9` remains the published stable
+recommendation. The separate 1.9.11 image build passed; installation and owner
+acceptance remain open. `2.0.0-test-rc*` tags are test candidates even where GitHub
+marks a release non-prerelease. Use explicit stable tags and pinned installers.
+See the [current source, CI and acceptance status](SYSTEM/docs/STATUS.md).
 
 The latest tagged 2.0 test candidate in this checkout is RC91, using OpenClaw
 `2026.9.7`; it is not a stable release. Dashboard is working toward the
@@ -284,7 +285,7 @@ branch's configured upstream, reruns setup, and prints restart instructions.
 It skips automatic pulls for dirty, detached, or untracked branches and never
 forces a branch change. A failed initial setup should be retried with
 `./setup.sh` after pulling the fix. See the
-[source setup fix and clean-machine acceptance](SYSTEM/docs/planning/RC94_SOURCE_SETUP_FIX_2026-10-26.md).
+[source setup fix and clean-machine acceptance](SYSTEM/docs/planning/archive/RC94_SOURCE_SETUP_FIX_2026-10-26.md).
 
 If an older OpenClaw installation owns your config/Gateway and blocks setup,
 use `./SYSTEM/local-dev.sh` for a separate development environment. It snapshots
@@ -314,7 +315,7 @@ copied into the public checkout. No provider keys or other host settings are
 imported by this option.
 
 The RC95 source preview and its focused reviewer checks are documented in
-[RC95 preview acceptance](SYSTEM/docs/planning/RC95_PREVIEW_ACCEPTANCE_2026-10-27.md).
+[RC95 preview acceptance](SYSTEM/docs/planning/archive/RC95_PREVIEW_ACCEPTANCE_2026-10-27.md).
 
 Custom model discovery endpoints require a server-trusted origin. Standard
 local Ollama (11434) and LM Studio (1234) origins are enabled for local/on-prem
@@ -980,7 +981,7 @@ copies or substantial portions of the Software.
 
 ### Getting Help
 
-- **Documentation**: [SYSTEM/docs/](SYSTEM/docs/)
+- **Documentation**: [SYSTEM/docs/](SYSTEM/docs)
 - **Issues**: [GitHub Issues](https://github.com/Maximilien-ai/clawmax/issues)
 - **Blog**: [ClawMax Launch Post](https://maximilien.substack.com/p/clawmax-openclaw-to-the-max)
 - **Launch Talk**: [AI Agents 1:1 Event](https://luma.com/hovkz2i1)

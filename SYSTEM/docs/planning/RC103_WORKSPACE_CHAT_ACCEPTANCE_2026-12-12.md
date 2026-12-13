@@ -1,6 +1,6 @@
 # RC103 workspace chat isolation acceptance
 
-Status: source fix pushed; full CI/coverage, RC publication, deployment and owner acceptance pending. The owner reports mbp14 is running RC100. Existing RC100–RC102 tags stay pinned; RC103 is an untagged candidate until validation completes.
+Status (December 13): source fix pushed; main and combined-source CI failed the High/Critical dependency gate. RC publication, deployment and owner acceptance remain pending. See the [current audit](DOC_AUDIT_2026-12-13.md). The owner reports mbp14 is running RC100. Existing RC100–RC102 tags stay pinned; RC103 is an untagged candidate until validation completes.
 
 ## Reproduction and source
 

@@ -1,144 +1,49 @@
 # ClawMax Known Issues And Limitations
 
-**Last Updated**: November 16, 2026
-**Stable Version**: v1.9.9
-**Development Track**: 2.0.0 on `main`
+Updated December 13, 2026. Stable recommendation: v1.9.9; development: 2.0.0.
 
-## Active Issues
+## Current release blockers
 
-The November 16 audit closed eleven verified completed defects: #196, #197,
-#220, #222, #275, #277, #279, #283, #289, #308 and #337. The snapshot has **100**
-open issues, all labeled and triaged. This does not establish that every remaining
-report is reproduced or fixed. [Progress and evidence](planning/RC98_PROGRESS_2026-11-16.md).
+- **RC103 security/CI:** required CI fails the High/Critical dependency gate;
+  the main run identifies cross-spawn advisories. The combined PR's CodeQL
+  aggregate also fails. Earlier zero-High/Critical counts are historical.
+  [Exact evidence and remaining gates](planning/DOC_AUDIT_2026-12-13.md).
+- **Workspace privacy:** same-named agents could expose another workspace's
+  history. Source fix `1c7e79bb` is on main and in untagged RC103; RC100/RC102
+  images do not contain it. Full candidate validation, installation and owner
+  acceptance remain open. [Workspace checklist](planning/RC103_WORKSPACE_CHAT_ACCEPTANCE_2026-12-12.md).
+- **Legacy history #420:** names, models, shared pointers and timestamps cannot
+  establish ownership. Unattributed history stays preserved and is not attached
+  automatically. Owner-assisted recovery and private-clone restore proof remain.
+- **Pending RC102 acceptance:** #440 model-change/502 and history preservation,
+  #216 long replies, #338 managed handoff, #437/#438 run results, #439 real child
+  delegation, authenticated Droid #313 and installed restart/upgrade behavior.
+  Engineering fixes/tests do not establish live acceptance. Use the
+  [consolidated checklist](planning/RC102_OWNER_ACCEPTANCE_FULL_2026-12-12.md).
+- **1.9.11:** image CI passed; supported MBA13 update/rollback, real-agent baseline
+  and preservation acceptance remain open. No current fleet/default claim.
 
-### Dependency audit residuals
+## Completed acceptance removed from the active queue
 
-Current candidate audit reports 574 dependencies with **10 Moderate**, **zero
-High/Critical** and zero Low advisories. Dashboard owns Moderate remediation
-before stable 2.0 promotion; dependency categories overlap. The raw audit exits 1,
-so this is not a claim of an entirely clean or complete security audit.
+RC101 original and follow-up acceptance closed 24 issues, including #370
+Workflows selection, #371 Agent Status and #426 PDF task-list layout. Their
+[accepted revision evidence](planning/archive/RC101_REVISION_ACCEPTANCE.md)
+is retained. Reopen original issues if reproduced; no repeat walkthrough is due.
+The [November known-issues snapshot](archive/KNOWN_ISSUES_2026-11_SNAPSHOT.md)
+preserves older diagnostics and resolved acceptance narratives.
 
-### RC98 retained UI and validation gaps
+## Retained runtime and product limitations
 
-#370 Workflows List select-all and #371 Agents Detail Status still contain
-undefined references; retain them as open defects. The candidate's strict frontend
-check has 289 diagnostics versus 290 on baseline, with no additional identities.
-Green aggregate tests are not proof that these paths work. #216 needs full legacy
-POST session-identity route evidence; #331 retains complete wizard criteria.
-Historical security scan disposition, installed/provider acceptance and matching
-public/private image validation remain separate release gates.
-
-### PDF task-list export layout (#426)
-
-In 2.0 development, exported PDF task lists can repeat checkbox markers and put
-labels on separate lines with excessive spacing. Reproduced on main `5fbce719`
-and during #421 dependency validation; the pre-render document definitions are
-identical, so the update does not introduce this defect. Generated PDFs were
-rendered and inspected with network access disabled. Dashboard owns the fix in
-[#426](https://github.com/Maximilien-ai/clawmax/issues/426). This limitation is
-retained after dependency merges; see the
-[November 16 checkpoint](planning/DEPENDABOT_2026-11-16.md).
-
-### Agent chat #223/#227 merged; retained runtime limitations
-
-The [current chat checklist](planning/RC98_CHAT_ACCEPTANCE_2026-11-12.md) records
-**574/574** exact-source checks on `09249852`, including real native context
-reset/resumption, focused persistence/polling/runtime contracts and four responsive
-theme runs. Owner acceptance and final CI are complete; #227 merged as `9ad021b0` and #223 is closed.
-Legacy transcript-only archives cannot promise continuation; a runtime mismatch
-blocks Continue. Actual external Claude/Droid provider execution is not claimed.
-Strict frontend typing retains 290 baseline diagnostics. Same-query CodeQL adds no
-findings and removes 47; retained raw findings need Dashboard disposition before
-RC98 promotion. This is not a complete security audit or RC readiness claim.
-
-### Prompt-readiness #243/#242 complete
-
-Scoring weighting and both thin Builder dividers are owner-accepted. #242 merged
-as `420e35bc` after CI passed; #243 is closed. The scoring-only feedback report is
-closed and its thank-you/future-version email was verified sent. Broader #413
-panels/sidebar remain open. [Archived evidence](planning/RC98_ACCEPTANCE_2026-11-12.md).
-
-### Scheduler #287/#288 merged; retained release boundaries
-
-The [November 11 scheduler checkpoint](planning/RC98_ACCEPTANCE_2026-11-11.md)
-records a 571/571 full local pass, exact-source CI, native cleanup and UI evidence.
-Owner accepted the wording; #288 merged as `4d3d686a`, and #287 is closed.
-Two Dashboard writers sharing one workspace remain outside its single-process
-claim; manually renamed legacy jobs require owner review. Degraded legacy cleanup
-is an unresolved operational condition, not proof duplicates stopped. Same-query
-local CodeQL adds no findings, while the raw baseline still needs reconciliation
-with existing dispositions before RC98. Strict frontend typing retains 291 baseline
-diagnostics; no complete security audit or RC readiness is claimed.
-
-### #404 addressed; legacy recovery and rollback limitations retained
-
-The owner accepted #404, PR #417 merged as `0de68dae`, and its linked feedback is
-closed as addressed. Existing ambiguous history remains preserved and blocked for
-owner recovery, including after conflicting names are removed. New named-channel
-writes use `.v2`; older builds cannot read those writes and may show stale legacy
-history after rollback. Use full backups and the [recovery guide](guides/RECOVER_CHANNEL_HISTORY.md).
-Source completion does not establish an installed-instance upgrade.
-
-### RC95 source preview gates
-
-The [RC95 preview](planning/RC95_PREVIEW_ACCEPTANCE_2026-10-27.md) is available for
-local acceptance. The candidate CodeQL aggregate gate reports existing High
-CSRF alert #705, also open on main; origin-admission tests pass, but the alert
-has not been dismissed. Dashboard owns its disposition before RC95 release.
-Client TypeScript retains 291 existing diagnostics with no new diagnostics in
-this preview. Four remaining Daniyar PRs require lifecycle evidence before
-inclusion; they are not part of the preview or reviewer queue.
-
-### RC91 installed chat compatibility on MBP14
-
-An MBP14 agent chat reported `ERR_PACKAGE_PATH_NOT_EXPORTED` while loading a
-captured Codex plugin path. Available evidence suggests a packaged OpenClaw
-core/plugin version mismatch, but the exact affected agent's model and a
-successful installed-instance repair have not been verified. Preserve volumes
-and rollback while CLI/on-prem ownership checks the installed image, core,
-plugin, and affected agent, then repeat direct chat, restart, and persistence
-acceptance. Local dev chat does not close this installed-instance issue. See
-the [active dual-instance gate](planning/DASHBOARD_2_0_DUAL_INSTANCE_GATE_2026-10-12.md).
-
-### Template staging is not public Template execution
-
-PR #212 stages inert, owner-scoped Template topology and offers a localhost-only
-no-tool chat path for dev inspection. It does not yet admit the public
-server-owned plan/apply/resource lifecycle or a Collector-backed read-only
-Workflow run. Do not advertise execution, credential delivery, or production
-Template deployment until authority, digest, broker, restart/idempotency, and
-cleanup evidence passes. Test10 deployment and acceptance on the next candidate
-also remain unrecorded.
-
-### Internal RC development dependency advisory
-
-On October 3, 2026, `npm audit` reported five high severity dependency nodes,
-all tracing to one `braces@3.0.3` advisory
-([GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm))
-through the Tailwind 3 build toolchain. The production-only audit reported zero
-high/critical findings and five moderate findings. No patched npm release of
-`braces` was available. Internal RC CI temporarily accepts this exact advisory
-only when it remains outside the production dependency graph. On October 18,
-2026, npm still published `braces@3.0.3` as latest and offered only a Tailwind
-3-to-4 major upgrade as automated remediation. The narrowly scoped exception
-therefore expires November 1, 2026 UTC while that migration is evaluated. It
-fails on another high/critical finding or an affected production dependency.
-Dashboard owns dependency replacement or an upstream fix by that date. This
-dependency check is not a complete security audit or customer distribution
-approval.
-
-This document lists confirmed product limitations that remain relevant to the
-active release tracks. Historical snapshots are kept under
-[`archive/`](archive/).
-
-## Runtime And Workflows
+These earlier observations remain unresolved unless the canonical issue or current
+acceptance evidence establishes otherwise. Historical RC numbers and hosts do not
+establish current installed state.
 
 ### RC85 does not yet establish resolution of Mike's wrong-model report
 
 RC85 preparation addresses configuration validation and policy-denied model saves.
 The RC83 report of a different model executing still needs same-agent saved
 configuration and redacted runtime evidence. Duplicated chat errors/raw Markdown
-also remain unresolved. See the [RC85 gate](planning/RC85_RELEASE_GATE_2026-09-23.md).
+also remain unresolved. See the [RC85 gate](planning/archive/RC85_RELEASE_GATE_2026-09-23.md).
 
 ### Installed-instance RC82 acceptance remains blocked
 
@@ -146,7 +51,7 @@ Public and combined image checks passed, but MBP14 encountered Podman storage
 exhaustion and test10 redeployment selected the wrong cluster. These are CLI
 deployment blockers, not evidence of successful runtime upgrades. RC83 isolated
 source validation does not clear them. See the
-[deployment handoff](planning/RC82_CLI_DEPLOYMENT_HANDOFF_2026-09-22.md).
+[deployment handoff](planning/archive/RC82_CLI_DEPLOYMENT_HANDOFF_2026-09-22.md).
 
 ### Public Template Workflow execution is not yet admitted
 
@@ -155,7 +60,7 @@ route deliberately returns `template_runtime_unavailable`. It still needs an
 authority-enforced graph executor, correlated results, and settled cancellation.
 Passing template application and Group chat does not clear this gate. OpenClaw
 `2026.9.5` is the development baseline, not a verified cloud/on-prem rollout.
-See [RC81 evidence](planning/RC81_CLI_RC6_CHAT_HANDOFF_2026-09-20.md).
+See [RC81 evidence](planning/archive/RC81_CLI_RC6_CHAT_HANDOFF_2026-09-20.md).
 
 ### Workflow communication can partially fail
 
@@ -253,9 +158,10 @@ The plugin manager and public/external multi-architecture packaging baseline are
 implemented. RC34 passed public and authorized combined image smoke; the final
 candidate must repeat those gates after the last release change.
 
-The source security review and findings register are complete with no open
-Critical/High finding. This does not replace final-candidate image, restart,
-cloud/on-prem, and exact-digest evidence.
+The historical RC38 source security review and findings register recorded no
+open Critical/High findings in that review scope. Current dependency and CodeQL
+failures above remain release blockers; the old review does not establish a clean
+current candidate or replace image, restart, cloud/on-prem and digest evidence.
 
 Deployment-managed plugin source remains external to this repository and is
 never enabled by default in the public image. Lifecycle and Review are the

@@ -25,6 +25,6 @@
 
 ## Source of Truth
 
-- Execution order and priorities: [BACKLOG.md](./BACKLOG.md)
-- Current system state: [STATUS.md](./STATUS.md)
-- Historical roadmap snapshot: [archive/ROADMAP_2026-03-15.md](./archive/ROADMAP_2026-03-15.md)
+- Execution order and priorities: [BACKLOG.md](../BACKLOG.md)
+- Current system state: [STATUS.md](../STATUS.md)
+- Historical roadmap snapshot: [archive/ROADMAP_2026-03-15.md](ROADMAP_2026-03-15.md)

@@ -19,3 +19,9 @@ Recent archived operational records:
 Release planning history lives in [the planning archive](../planning/archive/README.md),
 and release-specific validation history lives in
 [the testing archive](../testing/archive/README.md).
+
+November active-page snapshots, superseded by the December 13 audit:
+
+- [Status snapshot](STATUS_2026-11_SNAPSHOT.md)
+- [Backlog snapshot](BACKLOG_2026-11_SNAPSHOT.md)
+- [Known_Issues snapshot](KNOWN_ISSUES_2026-11_SNAPSHOT.md)

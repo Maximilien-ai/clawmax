@@ -29,7 +29,7 @@ fixtures. Your earlier acceptance workspace and notes remain available.
 Owner replied **“LGTM accept 404”** on November 11 after reviewing the expected
 synthetic recovery notice. No further owner checks remain for #404. Automated isolation,
 reload, delayed-response, recipient and recovery-state checks are engineering
-verification, not additional owner tasks. [Recovery guidance](../guides/RECOVER_CHANNEL_HISTORY.md)
+verification, not additional owner tasks. [Recovery guidance](../../guides/RECOVER_CHANNEL_HISTORY.md)
 explains the operator procedure and rollback limitation.
 
 ## Owner acceptance — complete
@@ -79,7 +79,7 @@ this does not establish RC98 image or fleet deployment readiness.
 
 **#404 owner acceptance is complete; CodeQL is clear and final CI is pending.** The confirmed
 channel-name collision is fixed with durable legacy recovery, recipient/session
-isolation and browser state separation. See [exact-source evidence](MESSAGE_ISOLATION_404_2026-11-10.md).
+isolation and browser state separation. See [exact-source evidence](../MESSAGE_ISOLATION_404_2026-11-10.md).
 After this reviewed fix, assess scheduler reliability #288 against current
 source before implementing further changes.
 
@@ -144,7 +144,7 @@ new security-source verification runtime.
   Later documentation-only commits do not change this tested product source.
 
 A future-version status reply was saved for the feedback author; its email is
-queued, with delivery unconfirmed. The [receipt](MESSAGE_ISOLATION_404_2026-11-10.md#acceptance-rollout-and-feedback)
+queued, with delivery unconfirmed. The [receipt](../MESSAGE_ISOLATION_404_2026-11-10.md#acceptance-rollout-and-feedback)
 keeps the report in progress until the reviewed fix is merged.
 
 ## Earlier engineering evidence — completed
