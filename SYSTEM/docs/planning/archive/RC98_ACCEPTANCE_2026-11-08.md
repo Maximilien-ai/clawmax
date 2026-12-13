@@ -254,7 +254,7 @@ ClawMax. [Status/next step for each additional issue in your report.]”
 
 | Round | Exact dev version / source | Owner results | Engineering evidence | Remaining items |
 |---|---|---|---|---|
-| Prior batch | `2.0.0-dev.226a33d9`; merged #385 | #351/#355/#367/#375 accepted | [Backlog](../BACKLOG.md) | final mobile rerun, central replies |
+| Prior batch | `2.0.0-dev.226a33d9`; merged #385 | #351/#355/#367/#375 accepted | [Backlog](../../BACKLOG.md) | final mobile rerun, central replies |
 | November 8 AM | `2.0.0-dev.5e273269` | Pending | Same budget product code as verified browser/persistence build; full local command 562/562 passed; env 35 cases, budget 12 parse/save + 19 load cases | owner #376/#377/#378, strict frontend baseline, remaining release gates |
 | November 8 PM | Pending; proposed scope above | Pending | Existing PR CI checked; review still required | finalize scope before session |
 

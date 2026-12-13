@@ -4,4 +4,4 @@
 
 The canonical WORKFLOW.md specification is maintained in the [workflows](https://github.com/Maximilien-ai/workflows) repository alongside the workflow collection.
 
-See also: [TEMPLATE.md Specification](./TEMPLATE_MD_SPEC.md)
+See also: [TEMPLATE.md Specification](TEMPLATE_MD_SPEC.md)

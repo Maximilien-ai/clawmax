@@ -153,5 +153,5 @@ The counts include the subsequently closed chore #273.
 | [#160](https://github.com/Maximilien-ai/clawmax/issues/160) | documentation | plugins | high | Verify documentation and release criteria |
 | [#111](https://github.com/Maximilien-ai/clawmax/issues/111) | documentation | platform | low | Verify documentation and release criteria |
 
-Current dependency work and merge order: [#294 → #297 → #295](DEPENDABOT_2026-11-13.md).
+Current dependency work and merge order: [#294 → #297 → #295](archive/DEPENDABOT_2026-11-13.md).
 No RC98 readiness, deployment or complete security audit is claimed.

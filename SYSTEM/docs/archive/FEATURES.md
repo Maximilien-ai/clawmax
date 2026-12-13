@@ -28,7 +28,7 @@ This file replaces the old March 15 feature list with the active themes that sti
 
 ## Source of Truth
 
-- Active prioritization: [BACKLOG.md](./BACKLOG.md)
-- Current state: [STATUS.md](./STATUS.md)
-- Known limits/issues: [KNOWN_ISSUES.md](./KNOWN_ISSUES.md)
-- Historical feature list: [archive/FEATURES_2026-03-15.md](./archive/FEATURES_2026-03-15.md)
+- Active prioritization: [BACKLOG.md](../BACKLOG.md)
+- Current state: [STATUS.md](../STATUS.md)
+- Known limits/issues: [KNOWN_ISSUES.md](../KNOWN_ISSUES.md)
+- Historical feature list: [archive/FEATURES_2026-03-15.md](FEATURES_2026-03-15.md)

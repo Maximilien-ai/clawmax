@@ -201,7 +201,7 @@ credentials must remain unchanged. Restart, create a new Personal agent and chat
 The runtime keeper may remain outside Personal. Shared-auth ownership, linked
 storage and legacy ambiguous rosters deliberately refuse cleanup.
 
-See [the detailed clearing contract](PERSONAL_WORKSPACE_CLEAR_ACCEPTANCE.md).
+See [the detailed clearing contract](../PERSONAL_WORKSPACE_CLEAR_ACCEPTANCE.md).
 
 ## Remaining release gates
 

@@ -347,7 +347,7 @@ requires Digo-specific behavior.
 
 Start with the repository's [Partner Contribution Guide](../../../PARTNERS/README.md)
 for catalog conventions and shipped examples. The
-[`PARTNERS/digo`](../../../PARTNERS/digo/) definition is the current public
+[`PARTNERS/digo`](../../../PARTNERS/digo) definition is the current public
 catalog example, but its metadata alone is not the Activity Export adapter.
 
 ### 1. Implement the receiver

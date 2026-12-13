@@ -40,7 +40,7 @@ Key feature requests captured during and after the talk:
 5. **Deep Research**: Org template for marketing/topic research with multiagent collaboration
 6. **Setup Automation**: setup.sh for one-command installation and configuration
 
-See [FEATURES.md](./FEATURES.md) for detailed feature tracking.
+See [FEATURES.md](FEATURES.md) for detailed feature tracking.
 
 ## 🐛 Issues Identified
 

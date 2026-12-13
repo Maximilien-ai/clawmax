@@ -4,4 +4,4 @@
 
 The canonical TEMPLATE.md specification is maintained in the [templates](https://github.com/Maximilien-ai/templates) repository alongside the template collection.
 
-See also: [WORKFLOW.md Specification](./WORKFLOW_MD_SPEC.md)
+See also: [WORKFLOW.md Specification](WORKFLOW_MD_SPEC.md)

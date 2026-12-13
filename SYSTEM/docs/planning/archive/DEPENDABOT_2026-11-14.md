@@ -26,11 +26,11 @@ lockfile bytes are unchanged from main.
 
 Engineering checklist; **no independent human acceptance is needed**:
 
-- [x] Eleven [pin-contract cases](../../node-runtime-pin.test.cjs) pass: stale CI,
+- [x] Eleven [pin-contract cases](../../../node-runtime-pin.test.cjs) pass: stale CI,
   split Docker versions, wrong platform, missing stages/pins, floating versions,
   unreviewed majors and new-workflow drift are rejected. The Docker packaging
   contract calls the same guard and the unit suite is registered separately.
-- [x] Four [native runtime cases](../../node-runtime-smoke.test.cjs) pass on the
+- [x] Four [native runtime cases](../../../node-runtime-smoke.test.cjs) pass on the
   current macOS Node 24.19 baseline, candidate macOS Node 24.22, and Linux Node
   24.22 **arm64 and amd64**: exact runtime identity, SQLite WAL persistence,
   streamed fetch cancellation and owned child SIGTERM settlement. This suite is
@@ -73,7 +73,7 @@ Engineering checklist; **no independent human acceptance is needed**:
   executing the actual skills, workflows and template-registry suites against a
   synthetic caller registry. All pass on Node 24.19 and 24.22, including cleanup
   and environment restoration. The registered isolation suite is
-  [test-unit-workspace-isolation.test.cjs](../../test-unit-workspace-isolation.test.cjs).
+  [test-unit-workspace-isolation.test.cjs](../../../test-unit-workspace-isolation.test.cjs).
 - [x] Full preservation validation on `f23587ec` completed **580/581** with the
   operator registry **byte-identical**. The remaining check assumed `SKILLS/custom`
   existed before import because unit suites used to create it accidentally.
