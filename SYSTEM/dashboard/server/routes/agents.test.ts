@@ -462,6 +462,54 @@ async function run() {
     }
   })
 
+  await test('doctor surfaces blocked gateway plugin verification failure without attempting auto-restart', async () => {
+    const previousOpenClawBin = process.env.OPENCLAW_BIN
+    const previousGatewayLog = process.env.CLAWMAX_GATEWAY_LOG
+    process.env.OPENCLAW_BIN = writeFakeOpenClawCli(tmpHome)
+    const gatewayLog = path.join(tmpHome, 'openclaw-gateway-plugin-fail.log')
+    fs.writeFileSync(gatewayLog, [
+      'OpenClaw plugin verification failed; refusing to report the gateway ready.',
+      '- Plugin "codex" requires capability consent; rerun with --accept-capabilities.',
+      'Resolve the plugin verification errors above, then restart the Gateway.',
+    ].join('\n'), 'utf-8')
+    process.env.CLAWMAX_GATEWAY_LOG = gatewayLog
+
+    let restartAttempted = false
+    try {
+      await withGatewayRpcStubs({
+        probeGatewayResponsive: async () => ({ running: false, port: 18789, error: 'connection refused' }),
+        isGatewayRunning: () => ({ running: false, port: 18789 }),
+        getConfiguredGatewayPort: () => 18789,
+      }, async () => {
+        await withChildProcessStubs({
+          execFileSync: (_cmd: string, args?: string[]) => {
+            if (Array.isArray(args) && args[0] === 'gateway' && args[1] === 'restart') {
+              restartAttempted = true
+            }
+            return ''
+          },
+        }, async () => {
+          const handler = getRouteHandler('post', '/doctor')
+          const res = makeRes()
+          await handler(makeReq({ body: { fix: true } }), res)
+
+          assert.strictEqual(res.statusCode, 200, 'Expected doctor route success')
+          assert.strictEqual(restartAttempted, false, 'Expected doctor auto-fix not to restart when blocked by plugin verification')
+          assert.strictEqual(res.jsonBody?.platform?.gatewayRecovery?.attempted, false, 'Expected attempted=false when blocked')
+          assert.strictEqual(res.jsonBody?.platform?.gatewayRecovery?.status, 'blocked', 'Expected blocked recovery status')
+          assert(/OpenClaw plugin verification failed for plugin "codex"/i.test(res.jsonBody?.platform?.gatewayRecovery?.message || ''), 'Expected plugin verification summary in doctor recovery message')
+          assert(/--accept-capabilities/.test(res.jsonBody?.platform?.gatewayRecovery?.message || ''), 'Expected explicit capability consent repair hint')
+        })
+      })
+    } finally {
+      if (typeof previousOpenClawBin === 'undefined') delete process.env.OPENCLAW_BIN
+      else process.env.OPENCLAW_BIN = previousOpenClawBin
+      if (typeof previousGatewayLog === 'undefined') delete process.env.CLAWMAX_GATEWAY_LOG
+      else process.env.CLAWMAX_GATEWAY_LOG = previousGatewayLog
+      fs.rmSync(gatewayLog, { force: true })
+    }
+  })
+
   await test('doctor auto-fix reports structured gateway restart failure', async () => {
     const previousOpenClawBin = process.env.OPENCLAW_BIN
     process.env.OPENCLAW_BIN = writeFakeOpenClawCli(tmpHome)

@@ -7,6 +7,7 @@ import { resolveOpenClawCliPath } from '../lib/openclaw-cli'
 import { randomUUID } from 'crypto'
 import { getAgentGatewayConfig } from '../lib/workspace'
 import { GATEWAY_PROTOCOL_VERSION } from '../lib/gateway-rpc'
+import { readGatewayPluginVerificationFailure } from '../lib/gateway-plugin-diagnostics'
 
 const router = Router()
 
@@ -157,14 +158,36 @@ router.get('/:id/status', async (req, res) => {
 
     ws.on('error', () => {
       clearTimeout(timeout)
-      res.status(503).json({ error: 'Gateway connection failed', code: 'gateway_connection_error', available: false })
+      const pluginFailure = readGatewayPluginVerificationFailure()
+      if (pluginFailure) {
+        res.status(503).json({
+          error: pluginFailure.summary,
+          code: pluginFailure.code,
+          hint: pluginFailure.hint,
+          plugins: pluginFailure.plugins,
+          available: false,
+        })
+      } else {
+        res.status(503).json({ error: 'Gateway connection failed', code: 'gateway_connection_error', available: false })
+      }
       resolve()
     })
 
     ws.on('close', () => {
       clearTimeout(timeout)
       if (!res.headersSent) {
-        res.status(503).json({ error: 'Gateway connection closed before status completed', code: 'gateway_connection_closed', available: false })
+        const pluginFailure = readGatewayPluginVerificationFailure()
+        if (pluginFailure) {
+          res.status(503).json({
+            error: pluginFailure.summary,
+            code: pluginFailure.code,
+            hint: pluginFailure.hint,
+            plugins: pluginFailure.plugins,
+            available: false,
+          })
+        } else {
+          res.status(503).json({ error: 'Gateway connection closed before status completed', code: 'gateway_connection_closed', available: false })
+        }
       }
       resolve()
     })

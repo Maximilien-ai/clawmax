@@ -20,6 +20,27 @@ export interface DoctorRuntimeSignalInput {
 
 export function detectDoctorRuntimeSignal(input: DoctorRuntimeSignalInput | null | undefined): LogRuntimeSignal | null {
   if (!input) return null
+  const messages: string[] = []
+
+  if (typeof input.message === 'string' && input.message.trim()) {
+    messages.push(input.message)
+  }
+  if (typeof input.platform?.gatewayRecovery?.message === 'string' && input.platform.gatewayRecovery.message.trim()) {
+    messages.push(input.platform.gatewayRecovery.message)
+  }
+  for (const result of input.results || []) {
+    for (const check of result.checks || []) {
+      if (typeof check.message === 'string' && check.message.trim()) {
+        messages.push(check.message)
+      }
+    }
+  }
+
+  const messageSignal = messages.length > 0 ? detectLogRuntimeSignal(messages, input.message || null) : null
+  if (messageSignal?.severity === 'critical') {
+    return messageSignal
+  }
+
   const providerExecution = input.platform?.providerExecution
   if (providerExecution?.status === 'missing' && typeof providerExecution.message === 'string' && providerExecution.message.trim()) {
     return {
@@ -37,22 +58,6 @@ export function detectDoctorRuntimeSignal(input: DoctorRuntimeSignalInput | null
       severity: 'warning',
     }
   }
-  const messages: string[] = []
 
-  if (typeof input.message === 'string' && input.message.trim()) {
-    messages.push(input.message)
-  }
-  if (typeof input.platform?.gatewayRecovery?.message === 'string' && input.platform.gatewayRecovery.message.trim()) {
-    messages.push(input.platform.gatewayRecovery.message)
-  }
-  for (const result of input.results || []) {
-    for (const check of result.checks || []) {
-      if (typeof check.message === 'string' && check.message.trim()) {
-        messages.push(check.message)
-      }
-    }
-  }
-
-  if (messages.length === 0) return null
-  return detectLogRuntimeSignal(messages, input.message || null)
+  return messageSignal
 }

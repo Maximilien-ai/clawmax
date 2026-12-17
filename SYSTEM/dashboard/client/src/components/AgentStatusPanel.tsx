@@ -12,6 +12,8 @@ interface GatewayStatus {
   available: boolean
   port?: number
   code?: string
+  hint?: string
+  plugins?: string[]
   status?: {
     uptime?: number
     version?: string
@@ -164,6 +166,12 @@ export default function AgentStatusPanel({ agentId, agentName, onClose }: Props)
           detail: 'The runtime gateway did not answer the status probe in time.',
           hint: 'Open Doctor to confirm the gateway is running and responsive in this runtime.'
         }
+      case 'gateway_plugin_verification_failed':
+        return {
+          title: 'Gateway Plugin Verification Failed',
+          detail: gatewayStatus?.error || 'The OpenClaw gateway refused to start because plugin verification failed.',
+          hint: gatewayStatus?.hint || 'Review plugin capability consent or repair the failing plugin, then restart the gateway.'
+        }
       case 'gateway_connection_error':
       case 'gateway_connection_closed':
         return {
@@ -203,6 +211,17 @@ export default function AgentStatusPanel({ agentId, agentName, onClose }: Props)
             <p className="text-xs text-gray-400 mb-3">
               Model: {chatReadiness.resolvedAgent?.model || 'configured model'} · Gateway: {gatewayStatus?.error || statusCopy.title}
             </p>
+            {gatewayDiagnostics && (
+              <div className={`mb-3 rounded-lg border px-3 py-2 text-left text-xs ${
+                gatewayDiagnostics.severity === 'critical'
+                  ? 'border-red-200 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-200'
+                  : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-900/20 dark:text-amber-200'
+              }`}>
+                <div className="font-semibold">{gatewayDiagnostics.title}</div>
+                <div className="mt-1">{gatewayDiagnostics.detail}</div>
+                <div className="mt-1 opacity-80">{gatewayDiagnostics.hint}</div>
+              </div>
+            )}
             <div className="flex items-center justify-center gap-2">
               <button
                 type="button"

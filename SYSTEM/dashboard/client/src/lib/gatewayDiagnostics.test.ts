@@ -49,6 +49,34 @@ test('detects session drift from token mismatch and websocket close', () => {
   assert(result?.severity === 'warning', `Unexpected severity: ${result?.severity}`)
 })
 
+test('detects plugin verification failure from structured status response', () => {
+  const result = detectGatewayDiagnostics([], {
+    code: 'gateway_plugin_verification_failed',
+    error: 'OpenClaw plugin verification failed for plugin "codex" (requires explicit capability consent and corrupted or missing managed plugin package files).',
+    hint: `Review the plugin's declared capabilities and run 'openclaw plugins install codex --accept-capabilities' or 'openclaw update repair' (or disable/uninstall "codex"), then restart the gateway.`,
+    plugins: ['codex'],
+  })
+
+  assert(result?.title === 'Gateway Blocked by Plugin Verification', `Unexpected title: ${result?.title}`)
+  assert(result?.severity === 'critical', `Unexpected severity: ${result?.severity}`)
+  assert(result?.detail.includes('codex'), `Expected plugin name in detail: ${result?.detail}`)
+  assert(result?.hint.includes('--accept-capabilities'), `Expected explicit repair hint: ${result?.hint}`)
+})
+
+test('detects plugin verification failure from raw gateway logs', () => {
+  const result = detectGatewayDiagnostics([
+    'OpenClaw plugin verification failed; refusing to report the gateway ready.',
+    '- Plugin "codex" requires capability consent; rerun with --accept-capabilities.',
+    '- Failed to repair managed npm OpenClaw host peer links: failed to parse package.json: SyntaxError: Unexpected end of JSON input',
+  ])
+
+  assert(result?.title === 'Gateway Blocked by Plugin Verification', `Unexpected title: ${result?.title}`)
+  assert(result?.severity === 'critical', `Unexpected severity: ${result?.severity}`)
+  assert(result?.detail.includes('plugin "codex"'), `Expected extracted plugin in detail: ${result?.detail}`)
+  assert(result?.detail.includes('corrupted or missing managed package files'), `Expected package corruption detail: ${result?.detail}`)
+  assert(result?.hint.includes('openclaw plugins install codex --accept-capabilities'), `Expected install repair hint: ${result?.hint}`)
+})
+
 test('returns null for ordinary healthy logs', () => {
   const result = detectGatewayDiagnostics([
     'gateway started',

@@ -67,6 +67,23 @@ test('detects partial local runtime execution path from doctor platform status',
   assert.strictEqual(signal?.severity, 'warning')
 })
 
+test('detects gateway plugin verification failure even when provider execution is partial', () => {
+  const signal = detectDoctorRuntimeSignal({
+    platform: {
+      providerExecution: {
+        status: 'partial',
+        message: 'No shared hosted provider credentials are configured; using local Ollama.',
+      },
+      gatewayRecovery: {
+        message: 'OpenClaw plugin verification failed for plugin "codex" (requires explicit capability consent). Review the plugin\'s declared capabilities and run \'openclaw plugins enable codex --accept-capabilities\', then restart the gateway.',
+      },
+    },
+  })
+  assert.strictEqual(signal?.title, 'Gateway Blocked by Plugin Verification')
+  assert.strictEqual(signal?.severity, 'critical')
+  assert(signal?.detail.includes('codex'))
+})
+
 test('returns null when doctor results do not indicate runtime problems', () => {
   const signal = detectDoctorRuntimeSignal({
     message: 'All agents healthy',

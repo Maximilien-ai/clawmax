@@ -13,6 +13,7 @@ import { legacyDashboardChatSeed, defaultDashboardChatSeed, rememberDashboardCon
 import { generateAgentFiles, generateAgentMeta, generateArchiveTitle, withGenerationAttribution, withGenerationRuntimePin } from '../lib/ai-generator'
 import { importAgentFromTemplate } from '../lib/templates'
 import { getConfiguredGatewayPort, getGatewayClient, isGatewayConfigured, isGatewayRunning, probeGatewayResponsive } from '../lib/gateway-rpc'
+import { readGatewayPluginVerificationFailure } from '../lib/gateway-plugin-diagnostics'
 import { listWorkflows, resolveParticipants } from '../lib/workflows'
 import { safeEnv, userExecutionEnv, validatePort } from '../lib/safe-env'
 import { validateAgentConfigSections, validateProvisionInput } from '../lib/agent-config-validation'
@@ -1490,7 +1491,7 @@ router.post('/doctor', async (req, res) => {
   let gatewayFixOutput: string | undefined
   let gatewayRecovery: {
     attempted: boolean
-    status: 'not-needed' | 'not-attempted' | 'restarted' | 'unavailable' | 'failed'
+    status: 'not-needed' | 'not-attempted' | 'restarted' | 'unavailable' | 'failed' | 'blocked'
     message: string
   } | undefined
   let providerExecution: {
@@ -1643,61 +1644,82 @@ router.post('/doctor', async (req, res) => {
       status: 'pass',
       message,
     })
-  } else if (fix && hasOpenclawCli && !requestedAgentId) {
-    try {
-      const restartOutput = String(execFileSync(openclawCliPath!, ['gateway', 'restart'], { stdio: 'pipe', timeout: 20000, env: safeEnv() }) || '').trim()
-      gatewayFixOutput = restartOutput || 'Gateway restart command completed with no output.'
-      const restartedStatus = isGatewayRunning()
-      const restartedProbe = await probeGatewayResponsive()
-      effectiveGatewayRunning = restartedProbe.running
-      if (effectiveGatewayRunning) {
-        const message = `Gateway restarted and authenticated on port ${restartedProbe.port ?? restartedStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'}`
-        gatewayRecovery = { attempted: true, status: 'restarted', message }
-        platformChecks.push({ check: 'gateway', status: 'fixed', message })
-      } else {
-        const disabledMessage = summarizeGatewayDisabledRuntime(restartOutput)
-        const restartedPort = restartedProbe.port ?? restartedStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'
-        const restartedAuthMismatch = /token mismatch|unauthorized/i.test(String(restartedProbe.error || ''))
-        const message = disabledMessage || (isManagedRuntime
-          ? 'Gateway restart was attempted, but the gateway is still unavailable in this runtime.'
-          : restartedStatus.running
-            ? (restartedAuthMismatch
-              ? `Gateway is reachable on port ${restartedPort} after restart, but the dashboard admin probe is using a different token than the runtime gateway token`
-              : `Gateway is reachable on port ${restartedPort} after restart, but the dashboard admin probe is still unavailable${restartedProbe.error ? `: ${restartedProbe.error}` : ''}`)
-            : `Gateway restart command ran but gateway is still not running on port ${restartedPort}`)
-        gatewayRecovery = { attempted: true, status: disabledMessage || isManagedRuntime ? 'unavailable' : (restartedStatus.running ? 'restarted' : 'failed'), message }
-        platformChecks.push({
-          check: 'gateway',
-          status: restartedStatus.running ? 'fixed' : 'warn',
-          message,
-        })
+  } else {
+    const pluginFailure = readGatewayPluginVerificationFailure()
+    if (pluginFailure) {
+      const message = `${pluginFailure.summary} ${pluginFailure.hint}`
+      gatewayRecovery = { attempted: false, status: 'blocked', message }
+      platformChecks.push({ check: 'gateway', status: 'fail', message })
+    } else if (fix && hasOpenclawCli && !requestedAgentId) {
+      try {
+        const restartOutput = String(execFileSync(openclawCliPath!, ['gateway', 'restart'], { stdio: 'pipe', timeout: 20000, env: safeEnv() }) || '').trim()
+        gatewayFixOutput = restartOutput || 'Gateway restart command completed with no output.'
+        const restartedStatus = isGatewayRunning()
+        const restartedProbe = await probeGatewayResponsive()
+        effectiveGatewayRunning = restartedProbe.running
+        if (effectiveGatewayRunning) {
+          const message = `Gateway restarted and authenticated on port ${restartedProbe.port ?? restartedStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'}`
+          gatewayRecovery = { attempted: true, status: 'restarted', message }
+          platformChecks.push({ check: 'gateway', status: 'fixed', message })
+        } else {
+          const postRestartPluginFailure = readGatewayPluginVerificationFailure()
+          if (postRestartPluginFailure) {
+            const message = `${postRestartPluginFailure.summary} ${postRestartPluginFailure.hint}`
+            gatewayRecovery = { attempted: true, status: 'blocked', message }
+            platformChecks.push({ check: 'gateway', status: 'fail', message })
+          } else {
+            const disabledMessage = summarizeGatewayDisabledRuntime(restartOutput)
+            const restartedPort = restartedProbe.port ?? restartedStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'
+            const restartedAuthMismatch = /token mismatch|unauthorized/i.test(String(restartedProbe.error || ''))
+            const message = disabledMessage || (isManagedRuntime
+              ? 'Gateway restart was attempted, but the gateway is still unavailable in this runtime.'
+              : restartedStatus.running
+                ? (restartedAuthMismatch
+                  ? `Gateway is reachable on port ${restartedPort} after restart, but the dashboard admin probe is using a different token than the runtime gateway token`
+                  : `Gateway is reachable on port ${restartedPort} after restart, but the dashboard admin probe is still unavailable${restartedProbe.error ? `: ${restartedProbe.error}` : ''}`)
+                : `Gateway restart command ran but gateway is still not running on port ${restartedPort}`)
+            gatewayRecovery = { attempted: true, status: disabledMessage || isManagedRuntime ? 'unavailable' : (restartedStatus.running ? 'restarted' : 'failed'), message }
+            platformChecks.push({
+              check: 'gateway',
+              status: restartedStatus.running ? 'fixed' : 'warn',
+              message,
+            })
+          }
+        }
+      } catch (err: any) {
+        const reason = String(err?.stderr || err?.stdout || err?.message || '').trim().split('\n')[0] || 'gateway restart failed'
+        gatewayFixOutput = String(err?.stderr || err?.stdout || err?.message || '').trim()
+        const postErrorPluginFailure = readGatewayPluginVerificationFailure()
+        if (postErrorPluginFailure) {
+          const message = `${postErrorPluginFailure.summary} ${postErrorPluginFailure.hint}`
+          gatewayRecovery = { attempted: true, status: 'blocked', message }
+          platformChecks.push({ check: 'gateway', status: 'fail', message })
+        } else {
+          const disabledMessage = summarizeGatewayDisabledRuntime(gatewayFixOutput)
+          const message = disabledMessage || (isManagedRuntime
+            ? `Gateway restart failed in this runtime: ${reason}`
+            : `Gateway restart failed: ${reason}`)
+          gatewayRecovery = { attempted: true, status: disabledMessage ? 'unavailable' : 'failed', message }
+          platformChecks.push({
+            check: 'gateway',
+            status: 'warn',
+            message
+          })
+        }
       }
-    } catch (err: any) {
-      const reason = String(err?.stderr || err?.stdout || err?.message || '').trim().split('\n')[0] || 'gateway restart failed'
-      gatewayFixOutput = String(err?.stderr || err?.stdout || err?.message || '').trim()
-      const disabledMessage = summarizeGatewayDisabledRuntime(gatewayFixOutput)
-      const message = disabledMessage || (isManagedRuntime
-        ? `Gateway restart failed in this runtime: ${reason}`
-        : `Gateway restart failed: ${reason}`)
-      gatewayRecovery = { attempted: true, status: disabledMessage ? 'unavailable' : 'failed', message }
+    } else {
+      const message = hasOpenclawCli
+        ? (isManagedRuntime
+          ? 'Gateway is not running in this instance runtime.'
+          : `Gateway not running on port ${gatewayPort ?? 'unknown'}`)
+        : 'Gateway not running and openclaw CLI is unavailable for auto-fix'
+      gatewayRecovery = { attempted: false, status: 'not-attempted', message }
       platformChecks.push({
         check: 'gateway',
-        status: 'warn',
-        message
+        status: hasOpenclawCli ? 'warn' : 'fail',
+        message,
       })
     }
-  } else {
-    const message = hasOpenclawCli
-      ? (isManagedRuntime
-        ? 'Gateway is not running in this instance runtime.'
-        : `Gateway not running on port ${gatewayPort ?? 'unknown'}`)
-      : 'Gateway not running and openclaw CLI is unavailable for auto-fix'
-    gatewayRecovery = { attempted: false, status: 'not-attempted', message }
-    platformChecks.push({
-      check: 'gateway',
-      status: hasOpenclawCli ? 'warn' : 'fail',
-      message,
-    })
   }
 
   // Read registered agents from openclaw.json

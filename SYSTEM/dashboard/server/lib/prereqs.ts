@@ -8,6 +8,7 @@ import fs from 'fs'
 import path from 'path'
 import os from 'os'
 import { getConfiguredGatewayPort, isGatewayConfigured, isGatewayRunning } from './gateway-rpc'
+import { readGatewayPluginVerificationFailure } from './gateway-plugin-diagnostics'
 import { getDashboardEnvRaw, getSystemProviderKeys, getUserDefaultProviderKeys, isManagedRuntime } from './dashboard-env'
 import { getWorkspaceGitHubToken, readWorkspaceIntegrationConfig } from './workspace-integrations'
 import { getSkillById, listAvailableSkills } from './skills'
@@ -278,7 +279,19 @@ export function checkTemplatePrereqs(template: {
     if (gatewayStatus.running) {
       checks.push({ id: 'gateway', label: 'Gateway', status: 'pass', message: `Running on port ${gatewayStatus.port} (skills enabled)`, category: 'infrastructure' })
     } else {
-      checks.push({ id: 'gateway', label: 'Gateway', status: 'warn', message: `Configured on port ${gatewayStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'} but not running — skills will not work`, fixHint: 'Run: openclaw gateway restart', category: 'infrastructure' })
+      const pluginFailure = readGatewayPluginVerificationFailure()
+      if (pluginFailure) {
+        checks.push({
+          id: 'gateway',
+          label: 'Gateway',
+          status: 'fail',
+          message: pluginFailure.summary,
+          fixHint: pluginFailure.hint,
+          category: 'infrastructure',
+        })
+      } else {
+        checks.push({ id: 'gateway', label: 'Gateway', status: 'warn', message: `Configured on port ${gatewayStatus.port ?? getConfiguredGatewayPort() ?? 'unknown'} but not running — skills will not work`, fixHint: 'Run: openclaw gateway restart', category: 'infrastructure' })
+      }
     }
   } else {
     checks.push({ id: 'gateway', label: 'Gateway', status: 'warn', message: 'Not configured — agents will chat but cannot use skills', fixHint: 'Run: openclaw config set gateway.mode local && openclaw gateway restart', category: 'infrastructure' })
