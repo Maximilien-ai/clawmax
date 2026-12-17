@@ -10,6 +10,7 @@ export OPENCLAW_WORKSPACE="${OPENCLAW_WORKSPACE:-/app/WORKSPACES/default}"
 export CLAWMAX_AUTO_START_GATEWAY="${CLAWMAX_AUTO_START_GATEWAY:-true}"
 export CLAWMAX_GATEWAY_WATCHDOG="${CLAWMAX_GATEWAY_WATCHDOG:-true}"
 export CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC="${CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC:-30}"
+export CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC="${CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC:-300}"
 # Existing rosters need time for SQLite integrity validation on cold startup.
 export CLAWMAX_GATEWAY_READY_TIMEOUT_SEC="${CLAWMAX_GATEWAY_READY_TIMEOUT_SEC:-120}"
 export CLAWMAX_GATEWAY_PROBE_TIMEOUT_SEC="${CLAWMAX_GATEWAY_PROBE_TIMEOUT_SEC:-15}"
@@ -393,6 +394,44 @@ gateway_ready_timeout_seconds() {
   printf '%s\n' "$timeout_sec"
 }
 
+gateway_watchdog_interval_seconds() {
+  interval_sec="${CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC:-30}"
+  case "$interval_sec" in
+    ''|*[!0-9]*) interval_sec=30 ;;
+  esac
+  [ "$interval_sec" -gt 0 ] || interval_sec=1
+  printf '%s\n' "$interval_sec"
+}
+
+gateway_watchdog_max_backoff_seconds() {
+  base_sec="$(gateway_watchdog_interval_seconds)"
+  max_sec="${CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC:-300}"
+  case "$max_sec" in
+    ''|*[!0-9]*) max_sec=300 ;;
+  esac
+  [ "$max_sec" -ge "$base_sec" ] || max_sec="$base_sec"
+  printf '%s\n' "$max_sec"
+}
+
+gateway_log_size() {
+  if [ -f "$CLAWMAX_GATEWAY_LOG" ]; then
+    wc -c < "$CLAWMAX_GATEWAY_LOG" | tr -d '[:space:]'
+  else
+    printf '0\n'
+  fi
+}
+
+gateway_log_has_non_retryable_error() {
+  log_offset="${1:-0}"
+  [ -f "$CLAWMAX_GATEWAY_LOG" ] || return 1
+  current_size="$(gateway_log_size)"
+  if [ "$current_size" -lt "$log_offset" ]; then
+    log_offset=0
+  fi
+  tail -c "+$((log_offset + 1))" "$CLAWMAX_GATEWAY_LOG" 2>/dev/null \
+    | grep -F 'OpenClaw plugin verification failed' >/dev/null
+}
+
 wait_for_gateway_ready() {
   port="$1"
   timeout_sec="$(gateway_ready_timeout_seconds)"
@@ -440,10 +479,7 @@ start_gateway_with_lease_recovery() {
   lease_deadline=$(( $(date +%s) + lease_budget ))
   while true; do
     # Classify only this attempt, never an old failure left in an appended log.
-    lease_log_offset=0
-    if [ -f "$CLAWMAX_GATEWAY_LOG" ]; then
-      lease_log_offset=$(wc -c < "$CLAWMAX_GATEWAY_LOG")
-    fi
+    lease_log_offset="$(gateway_log_size)"
     if start_gateway_run "$lease_port" && wait_for_gateway_ready "$lease_port"; then
       return 0
     fi
@@ -495,7 +531,17 @@ gateway_watchdog_tick() {
     echo "[entrypoint] ERROR: unhealthy gateway on port ${port} is not managed by this container" >&2
     return 1
   fi
-  start_gateway_with_lease_recovery "$port"
+
+  tick_log_offset="$(gateway_log_size)"
+  if start_gateway_with_lease_recovery "$port"; then
+    return 0
+  fi
+
+  if gateway_log_has_non_retryable_error "$tick_log_offset"; then
+    echo "[entrypoint] ERROR: gateway startup failed plugin verification; pausing automatic watchdog restarts until resolved (inspect ${CLAWMAX_GATEWAY_LOG} or run 'openclaw update repair')" >&2
+    return 2
+  fi
+  return 1
 }
 
 start_gateway_watchdog() {
@@ -504,16 +550,46 @@ start_gateway_watchdog() {
     # The initial gateway belongs to the parent supervisor. Only forward to a
     # replacement that this watchdog actually spawned, avoiding double TERM.
     gateway_owned=false
+    base_interval="$(gateway_watchdog_interval_seconds)"
+    max_backoff="$(gateway_watchdog_max_backoff_seconds)"
+    current_interval="$base_interval"
+    watchdog_paused=false
     trap 'if [ -n "${watchdog_sleep_pid:-}" ]; then kill "$watchdog_sleep_pid" 2>/dev/null || true; wait "$watchdog_sleep_pid" 2>/dev/null || true; fi; if [ "${gateway_owned:-false}" = true ] && [ -n "${gateway_pid:-}" ]; then kill "$gateway_pid" 2>/dev/null || true; wait "$gateway_pid" 2>/dev/null || true; fi; exit 0' TERM INT
     while true; do
-      sleep "$CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC" &
+      sleep "$current_interval" &
       watchdog_sleep_pid=$!
       wait "$watchdog_sleep_pid" || true
       watchdog_sleep_pid=''
+
+      if [ "$watchdog_paused" = true ]; then
+        # Avoid spawning openclaw while paused unless a gateway is listening
+        # again (for example after an operator repairs plugins and restarts it).
+        if gateway_port_listening "$port" && gateway_authenticated_ready "$port"; then
+          echo "[entrypoint] gateway recovered; resuming watchdog monitoring"
+          watchdog_paused=false
+          current_interval="$base_interval"
+        fi
+        continue
+      fi
+
       # A failed recovery must not terminate this supervisor under set -e.
-      # Keep retrying on subsequent ticks, without overlapping attempts.
-      if ! gateway_watchdog_tick "$port"; then
-        echo "[entrypoint] WARNING: gateway recovery failed; retrying next watchdog interval" >&2
+      # Back off on repeated transient failures and pause on non-retryable
+      # plugin verification errors so restarts cannot thrash CPU/disk or
+      # contend with operator repair commands.
+      tick_status=0
+      gateway_watchdog_tick "$port" || tick_status=$?
+      if [ "$tick_status" -eq 0 ]; then
+        current_interval="$base_interval"
+      elif [ "$tick_status" -eq 2 ]; then
+        watchdog_paused=true
+        current_interval="$max_backoff"
+      else
+        next_interval=$((current_interval * 2))
+        if [ "$next_interval" -gt "$max_backoff" ]; then
+          next_interval="$max_backoff"
+        fi
+        current_interval="$next_interval"
+        echo "[entrypoint] WARNING: gateway recovery failed; retrying in ${current_interval}s" >&2
       fi
     done
   ) &

@@ -147,6 +147,14 @@ export CLAWMAX_HOST_OPENCLAW_CONFIG="$TMP_DIR/host-openclaw.json"
 [ "$(CLAWMAX_GATEWAY_PROBE_TIMEOUT_SEC=invalid gateway_probe_timeout_seconds)" = 15 ]
 [ "$(CLAWMAX_GATEWAY_PROBE_TIMEOUT_SEC=0 gateway_probe_timeout_seconds)" = 1 ]
 [ "$(CLAWMAX_GATEWAY_PROBE_TIMEOUT_SEC=90 gateway_probe_timeout_seconds)" = 30 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC= gateway_watchdog_interval_seconds)" = 30 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=invalid gateway_watchdog_interval_seconds)" = 30 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=0 gateway_watchdog_interval_seconds)" = 1 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=15 gateway_watchdog_interval_seconds)" = 15 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=30 CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC= gateway_watchdog_max_backoff_seconds)" = 300 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=30 CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC=invalid gateway_watchdog_max_backoff_seconds)" = 300 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=60 CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC=30 gateway_watchdog_max_backoff_seconds)" = 60 ]
+[ "$(CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=10 CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC=45 gateway_watchdog_max_backoff_seconds)" = 45 ]
 
 [ "$NPM_CONFIG_CACHE" = "/tmp/clawmax-npm-cache" ] || {
   echo "Expected runtime npm cache to default to ephemeral storage" >&2
@@ -511,6 +519,122 @@ fi
   start_gateway_with_lease_recovery 18789
   [ "$recovery_attempts" -eq 1 ]
 )
+
+# Watchdog backoff and non-retryable plugin verification pause.
+(
+  CLAWMAX_GATEWAY_LOG="$TMP_DIR/watchdog-nonretryable.log"
+  rm -f "$CLAWMAX_GATEWAY_LOG"
+  if gateway_log_has_non_retryable_error 0; then
+    echo "Expected missing gateway log not to trigger non-retryable pause" >&2
+    exit 1
+  fi
+
+  # Classify only this attempt's log slice, never stale plugin verification text.
+  gateway_pid=''
+  gateway_authenticated_ready() { return 1; }
+  gateway_port_listening() { return 1; }
+  start_gateway_with_lease_recovery() {
+    echo 'OpenClaw plugin verification failed; refusing to report the gateway ready.' >> "$CLAWMAX_GATEWAY_LOG"
+    return 1
+  }
+  tick_rc=0
+  gateway_watchdog_tick 18789 2>"$TMP_DIR/watchdog-pause.err" || tick_rc=$?
+  [ "$tick_rc" -eq 2 ] || { echo "Expected non-retryable plugin failure to return 2, got $tick_rc" >&2; exit 1; }
+  assert_contains "pausing automatic watchdog restarts" "$TMP_DIR/watchdog-pause.err"
+
+  # A subsequent transient failure must still return 1 even though the appended
+  # log contains the older plugin verification failure.
+  start_gateway_with_lease_recovery() {
+    echo 'transient connection error' >> "$CLAWMAX_GATEWAY_LOG"
+    return 1
+  }
+  tick_rc=0
+  gateway_watchdog_tick 18789 2>/dev/null || tick_rc=$?
+  [ "$tick_rc" -eq 1 ] || { echo "Expected stale plugin failure not to mask transient failure, got $tick_rc" >&2; exit 1; }
+
+  # If the log is truncated below the saved offset, detect new errors from byte 0.
+  : > "$CLAWMAX_GATEWAY_LOG"
+  echo 'OpenClaw plugin verification failed; refusing to report the gateway ready.' >> "$CLAWMAX_GATEWAY_LOG"
+  gateway_log_has_non_retryable_error 9999 || {
+    echo "Expected truncated log to be scanned from byte 0" >&2
+    exit 1
+  }
+)
+
+# Exponential backoff caps at max_backoff and resets to base interval on recovery.
+SLEEP_LOG="$TMP_DIR/watchdog-backoff-sleeps.log"
+: > "$SLEEP_LOG"
+CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=10 \
+CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC=35 \
+SLEEP_LOG="$SLEEP_LOG" \
+sh -c '
+  . "$1"
+  tick_count=0
+  sleep() { echo "$1" >> "$SLEEP_LOG"; }
+  gateway_watchdog_tick() {
+    tick_count=$((tick_count + 1))
+    case "$tick_count" in
+      1|2|3) return 1 ;;
+      4) return 0 ;;
+      5) exit 0 ;;
+    esac
+  }
+  start_gateway_watchdog 18789
+  wait
+' _ "$SCRIPT"
+[ "$(cat "$SLEEP_LOG")" = "$(printf '10\n20\n35\n35\n10')" ] || {
+  echo "Unexpected watchdog backoff sequence:" >&2
+  cat "$SLEEP_LOG" >&2
+  exit 1
+}
+
+# Non-retryable plugin verification errors pause automatic restarts until the
+# gateway is externally recovered, avoiding openclaw probes while down.
+PAUSE_EVENTS="$TMP_DIR/watchdog-pause-events.log"
+PAUSE_SLEEPS="$TMP_DIR/watchdog-pause-sleeps.log"
+: > "$PAUSE_EVENTS"
+: > "$PAUSE_SLEEPS"
+CLAWMAX_GATEWAY_WATCHDOG_INTERVAL_SEC=10 \
+CLAWMAX_GATEWAY_WATCHDOG_MAX_BACKOFF_SEC=60 \
+PAUSE_EVENTS="$PAUSE_EVENTS" \
+PAUSE_SLEEPS="$PAUSE_SLEEPS" \
+sh -c '
+  . "$1"
+  sleep() {
+    echo "$1" >> "$PAUSE_SLEEPS"
+  }
+  sleep_count() {
+    wc -l < "$PAUSE_SLEEPS" | tr -d "[:space:]"
+  }
+  gateway_port_listening() {
+    # Still down on sleep ticks 2 and 3; recovered externally before tick 4.
+    [ "$(sleep_count)" -ge 4 ]
+  }
+  gateway_authenticated_ready() {
+    echo "ready-probe:$(sleep_count)" >> "$PAUSE_EVENTS"
+    [ "$(sleep_count)" -ge 4 ]
+  }
+  gateway_watchdog_tick() {
+    n="$(sleep_count)"
+    echo "tick:$n" >> "$PAUSE_EVENTS"
+    if [ "$n" -eq 1 ]; then
+      return 2
+    fi
+    exit 0
+  }
+  start_gateway_watchdog 18789
+  wait
+' _ "$SCRIPT"
+[ "$(cat "$PAUSE_SLEEPS")" = "$(printf '10\n60\n60\n60\n10')" ] || {
+  echo "Unexpected paused watchdog sleep sequence:" >&2
+  cat "$PAUSE_SLEEPS" >&2
+  exit 1
+}
+[ "$(cat "$PAUSE_EVENTS")" = "$(printf 'tick:1\nready-probe:4\ntick:5')" ] || {
+  echo "Unexpected paused watchdog event sequence:" >&2
+  cat "$PAUSE_EVENTS" >&2
+  exit 1
+}
 
 node --test "$ROOT_DIR/dashboard/scripts/entrypoint-shutdown.test.cjs"
 node "$ROOT_DIR/dashboard/cognee-policy.test.cjs"
