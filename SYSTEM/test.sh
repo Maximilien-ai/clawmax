@@ -1739,6 +1739,16 @@ else
   fail "Workspace status unit tests"
 fi
 
+echo -e "${YELLOW}→ Running Gateway plugin diagnostics unit tests...${NC}"
+npx ts-node --transpileOnly server/lib/gateway-plugin-diagnostics.test.ts > /tmp/clawmax-gateway-plugin-diagnostics.out 2>&1 || true
+if grep -q "gateway-plugin-diagnostics.test.ts:" /tmp/clawmax-gateway-plugin-diagnostics.out && ! grep -q ", [1-9][0-9]* failed" /tmp/clawmax-gateway-plugin-diagnostics.out; then
+  gateway_plugin_diagnostics_count=$(grep -o '[0-9]\+ passed' /tmp/clawmax-gateway-plugin-diagnostics.out | head -1 | grep -o '[0-9]\+')
+  pass "Gateway plugin diagnostics unit tests (${gateway_plugin_diagnostics_count:-?} tests)"
+else
+  cat /tmp/clawmax-gateway-plugin-diagnostics.out
+  fail "Gateway plugin diagnostics unit tests"
+fi
+
 echo -e "${YELLOW}→ Running Gateway diagnostics unit tests...${NC}"
 npx ts-node --transpileOnly client/src/lib/gatewayDiagnostics.test.ts > /tmp/clawmax-gateway-diagnostics.out 2>&1 || true
 if grep -q "All tests passed" /tmp/clawmax-gateway-diagnostics.out; then

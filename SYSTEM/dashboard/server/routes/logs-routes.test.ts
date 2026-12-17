@@ -6,6 +6,9 @@
 
 import assert from 'assert'
 import { EventEmitter } from 'events'
+import fs from 'fs'
+import os from 'os'
+import path from 'path'
 
 const GREEN = '\x1b[32m'
 const RED = '\x1b[31m'
@@ -366,6 +369,51 @@ async function run() {
     assert(res.writes.some((entry) => entry.includes('"type":"logs"') && entry.includes('"a"')), 'Expected initial logs payload in SSE stream')
     assert(res.writes.some((entry) => entry.includes('"type":"log"') && entry.includes('streamed')), 'Expected streamed log event in SSE stream')
     assert.strictEqual(res.writableEnded, true, 'Expected SSE stream to end on websocket close')
+  })
+
+  await test('status route surfaces plugin verification failure when gateway connection fails', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'clawmax-logs-plugin-err-'))
+    const prevGatewayLog = process.env.CLAWMAX_GATEWAY_LOG
+    try {
+      const gatewayLog = path.join(tmpDir, 'openclaw-gateway.log')
+      fs.writeFileSync(gatewayLog, [
+        'OpenClaw plugin verification failed; refusing to report the gateway ready.',
+        '- Plugin "codex" requires capability consent; rerun with --accept-capabilities.',
+        '- Failed to repair managed npm OpenClaw host peer links: failed to parse package.json: SyntaxError: Unexpected end of JSON input',
+        'Resolve the plugin verification errors above, then restart the Gateway.',
+      ].join('\n'), 'utf-8')
+      process.env.CLAWMAX_GATEWAY_LOG = gatewayLog
+
+      const sockets: FakeWebSocket[] = []
+      class WebSocketMock extends FakeWebSocket {
+        constructor(url: string, options: any) {
+          super(url, options)
+          sockets.push(this)
+        }
+      }
+      const router = loadRouterWithOverrides({
+        workspace: {
+          getAgentGatewayConfig: () => ({ port: 18789, token: 'secret', httpUrl: 'http://localhost:18789', wsUrl: 'ws://127.0.0.1:18789' }),
+        },
+        WebSocket: WebSocketMock,
+      })
+      const handler = getRouteHandler(router, 'get', '/:id/status')
+      const res = makeRes()
+      const done = handler(makeReq({ params: { id: 'briefing-writer' } }), res)
+      assert.strictEqual(sockets.length, 1, 'Expected one websocket connection')
+      sockets[0].emit('error', new Error('ECONNREFUSED'))
+      await done
+
+      assert.strictEqual(res.statusCode, 503, 'Expected HTTP 503')
+      assert.strictEqual(res.jsonBody?.code, 'gateway_plugin_verification_failed', 'Expected structured plugin verification code')
+      assert.deepStrictEqual(res.jsonBody?.plugins, ['codex'], 'Expected failing plugin id')
+      assert(String(res.jsonBody?.error || '').includes('codex'), 'Expected plugin id in error summary')
+      assert(String(res.jsonBody?.hint || '').includes('--accept-capabilities'), 'Expected explicit repair hint')
+    } finally {
+      if (typeof prevGatewayLog === 'undefined') delete process.env.CLAWMAX_GATEWAY_LOG
+      else process.env.CLAWMAX_GATEWAY_LOG = prevGatewayLog
+      fs.rmSync(tmpDir, { recursive: true, force: true })
+    }
   })
 
   console.log('\n========================================')

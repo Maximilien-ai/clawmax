@@ -64,7 +64,8 @@ import { startPluginUsageMonitor, stopPluginUsageMonitor } from './lib/plugin-us
 import { listTemplates } from './lib/templates'
 import { listWorkflows } from './lib/workflows'
 import { createGatewayReadinessCheck, createHealthHandler, verifyCorePersistentStateReadable, type StartupReadiness } from './lib/startup-readiness'
-import { probeGatewayResponsive } from './lib/gateway-rpc'
+import { isGatewayRunning, probeGatewayResponsive } from './lib/gateway-rpc'
+import { readGatewayPluginVerificationFailure } from './lib/gateway-plugin-diagnostics'
 import { repairWorkspaceAgentRegistrations } from './lib/workspace-agent-registration'
 import { recoverTemplatesBeforeStartup } from './lib/template-startup-recovery'
 import { createTemplateGatewayTransport } from './lib/template-gateway-transaction'
@@ -457,6 +458,8 @@ app.get('/api/system', protect, async (req, res) => {
   const requestHost = req.get('x-forwarded-host') || req.get('host') || ''
   const maintenanceBanner = await getResolvedMaintenanceBanner(rawEnv, requestHost)
   const hostAgentStatus = getHostAgentStatus(requestHost)
+  const pendingPluginFailure = readGatewayPluginVerificationFailure()
+  const gatewayDiagnostic = pendingPluginFailure && !isGatewayRunning().running ? pendingPluginFailure : null
   const runtimeIdentity = getRuntimeInstanceIdentity()
   res.json({
     ...buildSystemInfoPayload({
@@ -474,6 +477,7 @@ app.get('/api/system', protect, async (req, res) => {
     defaultOpenAiCompatibleBaseUrl: getDefaultOpenAICompatibleBaseUrl(rawEnv),
     maintenanceBanner,
     hostAgentStatus,
+    gatewayDiagnostic,
     runtimeIdentity,
       orgName: getOrgName() ?? null,
     }),
