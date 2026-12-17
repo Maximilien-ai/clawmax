@@ -1,6 +1,7 @@
 import type { HostAgentStatus } from './host-agent-status'
 import type { MaintenanceBannerConfig } from './dashboard-env'
 import type { RuntimeInstanceIdentity } from './opik'
+import type { GatewayPluginVerificationDiagnostic } from './gateway-plugin-diagnostics'
 
 type AgentLike = {
   paused?: boolean
@@ -22,6 +23,7 @@ export type SystemInfoPayloadInput = {
   defaultOpenAiCompatibleBaseUrl: string
   maintenanceBanner: MaintenanceBannerConfig | null
   hostAgentStatus: HostAgentStatus | null
+  gatewayDiagnostic?: GatewayPluginVerificationDiagnostic | null
   runtimeIdentity: RuntimeInstanceIdentity
   orgName: string | null
 }
@@ -49,6 +51,7 @@ export function buildSystemInfoPayload(input: SystemInfoPayloadInput) {
     defaultOpenAiCompatibleBaseUrl: input.defaultOpenAiCompatibleBaseUrl,
     maintenanceBanner: input.maintenanceBanner,
     hostAgentStatus: input.hostAgentStatus,
+    gatewayDiagnostic: input.gatewayDiagnostic ?? null,
     orgName: input.orgName,
   }
 }

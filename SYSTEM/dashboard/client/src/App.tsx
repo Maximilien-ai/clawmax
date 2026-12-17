@@ -27,6 +27,7 @@ import { WorkspaceDialog } from './components/WorkspaceDialog'
 import { ByokWizard } from './components/ByokWizard'
 import { AgentReadinessProvider } from './contexts/AgentReadinessContext'
 import { HostAgentStatusBanner } from './components/HostAgentStatusBanner'
+import { GatewayDiagnosticBanner, type GatewayDiagnosticBannerConfig } from './components/GatewayDiagnosticBanner'
 import { MaintenanceBanner } from './components/MaintenanceBanner'
 import { NotificationCenter } from './components/NotificationCenter'
 import { OnboardingWizard } from './components/OnboardingWizard'
@@ -80,6 +81,7 @@ interface SystemInfo {
     detail: string
     hint: string
   } | null
+  gatewayDiagnostic?: GatewayDiagnosticBannerConfig | null
 }
 
 interface NavItem {
@@ -496,6 +498,7 @@ export default function App() {
     return window.matchMedia('(prefers-color-scheme: dark)').matches
   })
   const [dismissedMaintenanceKey, setDismissedMaintenanceKey] = useState<string | null>(null)
+  const [dismissedGatewayDiagnosticKey, setDismissedGatewayDiagnosticKey] = useState<string | null>(null)
   const [showTermsOfService, setShowTermsOfService] = useState(false)
 
   const coreUserNav = navOrder.slice(0, USER_TABS_COUNT)
@@ -592,6 +595,14 @@ export default function App() {
     dismissedMaintenanceKey,
     maintenanceBannerKey,
   ))
+
+  const gatewayDiagnostic = system?.gatewayDiagnostic || null
+  const gatewayDiagnosticKey = gatewayDiagnostic
+    ? `${gatewayDiagnostic.code}|${gatewayDiagnostic.summary}`
+    : null
+  const gatewayDiagnosticVisible = Boolean(
+    gatewayDiagnostic && gatewayDiagnosticKey && dismissedGatewayDiagnosticKey !== gatewayDiagnosticKey,
+  )
 
   useEffect(() => {
     setVisitedPages((prev) => {
@@ -1109,6 +1120,13 @@ export default function App() {
             )}
             {system?.hostAgentStatus && (
               <HostAgentStatusBanner status={system.hostAgentStatus} />
+            )}
+            {gatewayDiagnostic && gatewayDiagnosticVisible && gatewayDiagnosticKey && (
+              <GatewayDiagnosticBanner
+                diagnostic={gatewayDiagnostic}
+                onOpenDoctor={() => window.dispatchEvent(new CustomEvent('navigate-to-page', { detail: { page: 'logs', doctor: true } }))}
+                onDismiss={() => setDismissedGatewayDiagnosticKey(gatewayDiagnosticKey)}
+              />
             )}
             {visitedPages.has('agents') && (
             <div className={`flex-1 overflow-auto ${page === 'agents' ? '' : 'hidden'}`}>
