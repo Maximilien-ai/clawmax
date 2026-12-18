@@ -53,6 +53,9 @@ production findings and protects published 1.9.11 aliases.
   It supersedes cancelled pre-security-update run 50404907636.
 - RC103 exact-implementation CI:
   https://github.com/Maximilien-ai/clawmax/actions/runs/50404914631 .
+  Final observed status: FAILED at `Reject high and critical dependency advisories`.
+  The production-only audit above is clean at High/Critical, but does not cover
+  that full CI gate. Inspect its advisory evidence and remediate before release.
 - RC103 full local integration/validation/coverage is running in
   `/private/tmp/clawmax-cognee-rc103`, using pinned OpenClaw 2026.9.7 and the
   isolated Gateway/workspace supervisor. Log:
