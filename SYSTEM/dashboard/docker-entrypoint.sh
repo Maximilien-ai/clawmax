@@ -81,18 +81,40 @@ if (removeLegacyCogneeDeny && Array.isArray(working.plugins?.deny)
 }
 
 const bundledCogneePath = process.env.CLAWMAX_BUNDLED_COGNEE_PATH
-if (bundledCogneePath && !working.plugins?.installs?.['cognee-openclaw']) {
+if (bundledCogneePath) {
   const manifest = JSON.parse(fs.readFileSync(path.join(bundledCogneePath, 'openclaw.plugin.json'), 'utf8'))
   if (manifest.id !== 'cognee-openclaw') throw new Error('Invalid bundled Cognee manifest')
   working.plugins = working.plugins || {}
-  working.plugins.load = working.plugins.load || {}
-  const paths = working.plugins.load.paths || []
+  const paths = working.plugins.load?.paths || []
   if (!Array.isArray(paths)) throw new Error('Invalid plugin load paths')
-  working.plugins.load.paths = Array.from(new Set([...paths, bundledCogneePath]))
-  working.plugins.entries = working.plugins.entries || {}
-  const entry = working.plugins.entries['cognee-openclaw'] || {}
-  // Presence of a key or partner selection is not memory-access consent.
-  working.plugins.entries['cognee-openclaw'] = { ...entry, enabled: entry.enabled === true }
+  const canonical = value => {
+    const expanded = value.startsWith('~/') ? path.join(process.env.HOME || path.dirname(path.dirname(workingPath)), value.slice(2)) : value
+    try { return fs.realpathSync(expanded) } catch { return path.resolve(expanded) }
+  }
+  const isCognee = target => tryReadJson(path.join(target, 'openclaw.plugin.json'))?.id === 'cognee-openclaw'
+  // Legacy global installs may have no plugins.installs receipt. Discover by
+  // manifest identity, including scoped directories, without modifying packages.
+  const globalRoot = path.join(process.env.OPENCLAW_STATE_DIR || path.dirname(workingPath), 'extensions')
+  const children = dir => fs.existsSync(dir) ? fs.readdirSync(dir).map(name => path.join(dir, name)) : []
+  const globalPaths = children(globalRoot).flatMap(target => path.basename(target).startsWith('@') ? children(target) : [target])
+  const existingGlobal = globalPaths.some(isCognee)
+  const bundleKey = canonical(bundledCogneePath)
+  const retainedPaths = paths.filter(value => typeof value !== 'string' || canonical(value) !== bundleKey)
+  const explicitInstall = working.plugins.installs?.['cognee-openclaw']
+  const explicitPath = retainedPaths.some(value => typeof value === 'string' && isCognee(canonical(value)))
+  // Remove only our generated fallback path. An existing global installation,
+  // operator install receipt or explicit path is authoritative. Never delete or
+  // relocate installed plugin data, nor alter its enablement/configuration.
+  if (existingGlobal || explicitInstall || explicitPath) {
+    if (working.plugins.load?.paths) working.plugins.load.paths = retainedPaths
+  } else {
+    working.plugins.load = working.plugins.load || {}
+    working.plugins.load.paths = [...retainedPaths, bundledCogneePath]
+    working.plugins.entries = working.plugins.entries || {}
+    const entry = working.plugins.entries['cognee-openclaw'] || {}
+    // Presence of a key or partner selection is not memory-access consent.
+    working.plugins.entries['cognee-openclaw'] = { ...entry, enabled: entry.enabled === true }
+  }
 }
 
 if (strictPluginPolicy) {

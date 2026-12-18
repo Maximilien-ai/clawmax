@@ -6,13 +6,13 @@ import { pathToFileURL } from 'node:url'
 export const COGNEE4 = 'sha256:e8d5a0e715f3b3fc7bc3b8c4b4f5a162c437b54afb7eb41a0fca9a0e01bc48bb'
 export const PROTECTED = ['latest', '1.9.9', '1.9.9-amd64', '1.9.9-arm64', '1.9.10', '1.9.10-test-cognee4', '1.9.10-test-cognee4-amd64', '1.9.10-test-cognee4-arm64']
 export async function preflight({ version, packageVersion, lockVersion, lockRootVersion, source, publishLatest, inspect }) {
-  if (!/^1\.9\.11$/.test(version) || [packageVersion, lockVersion, lockRootVersion].some(v => v !== version)) throw new Error('Release and package/lock versions must all be 1.9.11')
+  if (!/^1\.9\.(11|12)$/.test(version) || [packageVersion, lockVersion, lockRootVersion].some(v => v !== version)) throw new Error('Release and package/lock versions must all match supported maintenance 1.9.11 or 1.9.12')
   if (publishLatest !== 'false') throw new Error('Default/latest promotion is not authorized by this build')
   if (!/^[a-f0-9]{40}$/.test(source)) throw new Error('Exact source SHA required')
   const targets = [version, `${version}-amd64`, `${version}-arm64`, `sha-${source.slice(0, 12)}`, `sha-${source.slice(0, 12)}-amd64`, `sha-${source.slice(0, 12)}-arm64`]
   for (const ref of targets) if (await inspect(ref)) throw new Error(`Refusing to replace existing image tag ${ref}`)
   const protectedTags = {}
-  for (const ref of PROTECTED) protectedTags[ref] = (await inspect(ref))?.digest || null
+  for (const ref of [...PROTECTED, ...(version === '1.9.12' ? ['1.9.11', '1.9.11-amd64', '1.9.11-arm64'] : [])]) protectedTags[ref] = (await inspect(ref))?.digest || null
   if (protectedTags['1.9.10-test-cognee4'] !== COGNEE4) throw new Error('Cognee4 source digest differs from the owner-provided immutable image')
   if (!protectedTags['1.9.9']) throw new Error('Cannot establish the existing 1.9.9 rollback identity')
   return { version, source, protectedTags }

@@ -35,3 +35,14 @@ test('verify requires both platforms, matching aliases and unchanged old tags', 
   refs.set('1.9.11-arm64', { digest }); await assert.rejects(verify(before, input.inspect), /mismatch/)
   refs.set('latest', { digest }); await assert.rejects(verify(before, input.inspect), /Protected tag changed/)
 })
+
+test('1.9.12 preserves all published 1.9.11 rollback aliases', async () => {
+  const { input, refs } = options()
+  for (const ref of ['1.9.11', '1.9.11-amd64', '1.9.11-arm64']) refs.set(ref, { digest })
+  const next = { ...input, version: '1.9.12', packageVersion: '1.9.12', lockVersion: '1.9.12', lockRootVersion: '1.9.12' }
+  const result = await preflight(next)
+  assert.equal(result.protectedTags['1.9.11'], digest)
+  assert.equal(result.protectedTags['1.9.11-arm64'], digest)
+  refs.set('1.9.12', { digest })
+  await assert.rejects(preflight(next), /Refusing to replace/)
+})
