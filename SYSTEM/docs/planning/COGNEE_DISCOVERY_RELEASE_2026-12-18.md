@@ -53,3 +53,25 @@ under its existing authorization. No owner messages may be reused as test data.
 Record this separately from API-fixture coverage and the owner's accepted basic
 chat/login/history check. CLI/Web own customer installation and defaults; this
 repository does not infer deployment or change fleet settings from an image build.
+
+## December 18 validation follow-up
+
+The owner authorized the synthetic backend after confirming no live Cognee test
+backend is available. This is the functional acceptance scope for this repair;
+no live embedding/graph-quality claim is made. The current handoffs contain no
+usable endpoint. A read-only Paid config presence check returned enabled=true,
+denied=true, no explicit endpoint and credentialPresent=false. No config policy
+was changed. The separate test runtime is not ready.
+
+Maintenance production audit initially reported 8 High and 4 Critical advisories.
+Semver-compatible lockfile remediation plus patched simple-git 4.3.0 and its
+supported named import reduce this to zero High/Critical, with 14 Moderate
+remaining. The new package's real-repository check/init/add/commit/status path
+passes. The 1.9.12 image preflight now rejects High/Critical runtime advisories.
+This is dependency evidence, not a complete security audit. Dashboard owns
+Moderate follow-up review in the next maintenance triage (week of December 21).
+
+An initial local full-suite attempt was invalidated by a globally forced test
+workspace override. It caused independently isolated unit fixtures to resolve the
+wrong workspace. The corrected harness removes that override and uses a disposable
+checkout/runtime home. It does not change application code to accommodate the test.
