@@ -35,6 +35,26 @@ export async function verify(baseline, inspect) {
   return { version: baseline.version, source: baseline.source, indexDigest: result.digest, platforms, protectedTags: baseline.protectedTags, protectedTagsUnchanged: true }
 }
 
+export async function prepareDefaultPromotion({ version, source, expectedDigest, inspect }) {
+  if (version !== '1.9.12' || !/^[a-f0-9]{40}$/.test(source)) throw new Error('Exact 1.9.12 source required for default promotion')
+  if (!/^sha256:[a-f0-9]{64}$/.test(expectedDigest)) throw new Error('Exact verified release digest required')
+  const protectedTags = {}
+  for (const ref of [...PROTECTED.filter(ref => ref !== 'latest'), '1.9.11', '1.9.11-amd64', '1.9.11-arm64', version, `${version}-amd64`, `${version}-arm64`]) {
+    protectedTags[ref] = (await inspect(ref))?.digest || null
+  }
+  if (!protectedTags['1.9.11']) throw new Error('Cannot establish 1.9.11 rollback identity')
+  const baseline = { version, source, expectedDigest, protectedTags, previousLatestDigest: (await inspect('latest'))?.digest || null }
+  const released = await verify(baseline, inspect)
+  if (released.indexDigest !== expectedDigest) throw new Error('Published release differs from the verified digest')
+  return baseline
+}
+
+export async function verifyDefaultPromotion(baseline, inspect) {
+  const released = await verify(baseline, inspect)
+  if (released.indexDigest !== baseline.expectedDigest || (await inspect('latest'))?.digest !== baseline.expectedDigest) throw new Error('Default must equal the exact verified release digest')
+  return { ...released, previousLatestDigest: baseline.previousLatestDigest, latestDigest: baseline.expectedDigest, defaultPromoted: true }
+}
+
 async function registryInspector() {
   const repo = 'maximilien-ai/clawmax-dashboard'
   const tokenResponse = await fetch(`https://ghcr.io/token?service=ghcr.io&scope=repository:${repo}:pull`, { signal: AbortSignal.timeout(30000) })
@@ -60,8 +80,22 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const inspect = await registryInspector()
     const mode = process.argv[2]
     const file = process.argv[3]
-    if (!file || !['preflight', 'verify'].includes(mode)) throw new Error('Usage: node SYSTEM/release-image-identity.mjs preflight|verify FILE')
-    if (mode === 'preflight') {
+    if (!file || !['preflight', 'verify', 'default-preflight', 'default-verify'].includes(mode)) throw new Error('Usage: node SYSTEM/release-image-identity.mjs preflight|verify FILE')
+    if (mode.startsWith('default-')) {
+      let result
+      if (mode === 'default-preflight') {
+        if (process.env.PUBLISH_LATEST !== 'true') throw new Error('Explicit default promotion required')
+        const pkg = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package.json', 'utf8'))
+        const lock = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package-lock.json', 'utf8'))
+        if ([pkg.version, lock.version, lock.packages[''].version].some(v => v !== process.env.RELEASE_VERSION)) throw new Error('Promotion/package versions must match')
+        result = await prepareDefaultPromotion({ version: process.env.RELEASE_VERSION, source: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), expectedDigest: process.env.EXPECTED_RELEASE_DIGEST, inspect })
+        fs.writeFileSync(file, JSON.stringify(result, null, 2) + '\n')
+      } else {
+        result = await verifyDefaultPromotion(JSON.parse(fs.readFileSync(file, 'utf8')), inspect)
+        fs.writeFileSync(file.replace(/\.json$/, '') + '-verified.json', JSON.stringify(result, null, 2) + '\n')
+      }
+      console.log(JSON.stringify(result, null, 2))
+    } else if (mode === 'preflight') {
       const pkg = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package.json', 'utf8'))
       const lock = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package-lock.json', 'utf8'))
       const source = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()

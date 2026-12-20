@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { preflight, verify, COGNEE4, PROTECTED } from './release-image-identity.mjs'
+import { preflight, verify, COGNEE4, PROTECTED, prepareDefaultPromotion, verifyDefaultPromotion } from './release-image-identity.mjs'
 const digest = 'sha256:' + '1'.repeat(64)
 function options() {
   const refs = new Map([['1.9.9', { digest }], ['1.9.10-test-cognee4', { digest: COGNEE4 }]])
@@ -45,4 +45,35 @@ test('1.9.12 preserves all published 1.9.11 rollback aliases', async () => {
   assert.equal(result.protectedTags['1.9.11-arm64'], digest)
   refs.set('1.9.12', { digest })
   await assert.rejects(preflight(next), /Refusing to replace/)
+})
+
+function releasedOptions() {
+  const { input, refs } = options()
+  const arm = 'sha256:' + '2'.repeat(64)
+  refs.set('1.9.11', { digest: 'sha256:' + '3'.repeat(64) })
+  refs.set('latest', { digest: 'sha256:' + '4'.repeat(64) })
+  refs.set('1.9.12', { digest, manifest: { manifests: [
+    { digest, platform: { os: 'linux', architecture: 'amd64' } },
+    { digest: arm, platform: { os: 'linux', architecture: 'arm64' } },
+  ] } })
+  refs.set('1.9.12-amd64', { digest }); refs.set('1.9.12-arm64', { digest: arm })
+  return { refs, input: { version: '1.9.12', source: input.source, expectedDigest: digest, inspect: input.inspect } }
+}
+test('default promotion verifies the exact existing two-platform release and preserves rollback', async () => {
+  const { input, refs } = releasedOptions()
+  const baseline = await prepareDefaultPromotion(input)
+  await assert.rejects(verifyDefaultPromotion(baseline, input.inspect), /Default must equal/)
+  refs.set('latest', { digest })
+  const result = await verifyDefaultPromotion(baseline, input.inspect)
+  assert.equal(result.defaultPromoted, true)
+  assert.equal(result.previousLatestDigest, 'sha256:' + '4'.repeat(64))
+  refs.set('1.9.11', { digest })
+  await assert.rejects(verifyDefaultPromotion(baseline, input.inspect), /Protected tag changed/)
+})
+test('default promotion rejects a wrong digest, missing architecture and unapproved release', async () => {
+  const { input, refs } = releasedOptions()
+  await assert.rejects(prepareDefaultPromotion({ ...input, expectedDigest: 'sha256:' + 'f'.repeat(64) }), /differs/)
+  await assert.rejects(prepareDefaultPromotion({ ...input, version: '1.9.11' }), /1.9.12 source/)
+  refs.delete('1.9.12-arm64')
+  await assert.rejects(prepareDefaultPromotion(input), /mismatch/)
 })

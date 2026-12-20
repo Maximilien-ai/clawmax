@@ -17,6 +17,16 @@ on:
         type: boolean
         default: false
 
+      promote_only:
+        description: Promote the already verified 1.9.12 digest to latest without rebuilding
+        required: false
+        type: boolean
+        default: false
+      expected_digest:
+        description: Exact verified 1.9.12 index digest, required for promote_only
+        required: false
+        type: string
+
 permissions:
   contents: read
   packages: write
@@ -30,6 +40,7 @@ concurrency:
 
 jobs:
   release-preflight:
+    if: ${{ !inputs.promote_only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -359,3 +370,54 @@ jobs:
           path: ${{ runner.temp }}/gcp-mirror-target.json
           if-no-files-found: error
           retention-days: 7
+
+  publish-verified-default:
+    if: inputs.promote_only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - name: Verify requested source and exact published digest
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          PUBLISH_LATEST: ${{ inputs.publish_latest }}
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test SYSTEM/release-image-identity.test.mjs
+          node SYSTEM/release-image-identity.mjs default-preflight default-promotion.json
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify both packaged architectures before changing latest
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+        run: |
+          set -euo pipefail
+          expected_source="$(git rev-parse HEAD)"
+          for arch in amd64 arm64; do
+            docker run --rm --network none --platform "linux/${arch}" --entrypoint node               "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" -e               'const a=require("node:assert/strict");a.equal(require("/app/SYSTEM/dashboard/package.json").version,"1.9.12");a.equal(process.env.CLAWMAX_VERSION,"1.9.12")'
+            container_id="$(docker create --platform "linux/${arch}" --entrypoint node "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" --version)"
+            actual_source="$(docker inspect "$container_id" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')"
+            docker rm "$container_id"
+            test "$actual_source" = "$expected_source"
+            docker run --rm --network none --platform "linux/${arch}" --entrypoint node               "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" /opt/clawmax-cognee/smoke.cjs
+          done
+      - name: Promote only the verified index and verify rollback tags
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create -t "${IMAGE_NAME}:latest" "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}"
+          node SYSTEM/release-image-identity.mjs default-verify default-promotion.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-default-promotion
+          path: default-promotion*.json
+          if-no-files-found: error
