@@ -371,6 +371,23 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+      - name: Record exact verified GCP mirror target
+        run: |
+          node - <<'JS'
+          const fs = require('node:fs')
+          const receipt = JSON.parse(fs.readFileSync('release-registry-baseline-verified.json', 'utf8'))
+          fs.writeFileSync('gcp-mirror-target.json', JSON.stringify({
+            image_tag: receipt.version, image_digest: receipt.indexDigest,
+            source_sha: receipt.source, run_id: process.env.GITHUB_RUN_ID,
+            workflow: 'Release Container Image',
+          }))
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gcp-mirror-target
+          path: gcp-mirror-target.json
+          if-no-files-found: error
+
   publish-verified-default:
     if: inputs.promote_only
     runs-on: ubuntu-latest
@@ -420,4 +437,21 @@ jobs:
         with:
           name: verified-default-promotion
           path: default-promotion*.json
+          if-no-files-found: error
+
+      - name: Record exact verified GCP mirror target
+        run: |
+          node - <<'JS'
+          const fs = require('node:fs')
+          const receipt = JSON.parse(fs.readFileSync('default-promotion-verified.json', 'utf8'))
+          fs.writeFileSync('gcp-mirror-target.json', JSON.stringify({
+            image_tag: receipt.version, image_digest: receipt.indexDigest,
+            source_sha: receipt.source, run_id: process.env.GITHUB_RUN_ID,
+            workflow: 'Release Container Image',
+          }))
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gcp-mirror-target
+          path: gcp-mirror-target.json
           if-no-files-found: error
