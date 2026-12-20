@@ -282,13 +282,13 @@ async function run() {
         await withOpenclawReadiness(agentId, {}, () =>
           withModuleOverrides(openclawCliModulePath, { resolveOpenClawCliPath: () => cli }, async () => {
             const first = await turn()
-            assert.strictEqual(first.session, scopeSessionIdToModel(`agent:${agentId}:dashboard-chat`, 'ollama/llama3'), 'Before any Clear, the original conversation')
+            assert.strictEqual(first.session, scopeSessionIdToModel(conversations.defaultDashboardChatSeed(agentId), 'ollama/llama3'), 'Before any Clear, the original conversation')
 
-            const cleared = conversations.startNewDashboardConversation(agentId, { sessionId: first.session, seed: `agent:${agentId}:dashboard-chat` })
+            const cleared = conversations.startNewDashboardConversation(agentId, { sessionId: first.session, seed: conversations.defaultDashboardChatSeed(agentId) })
             const second = await turn()
             assert.strictEqual(second.session, scopeSessionIdToModel(cleared.activeSeed, 'ollama/llama3'), 'After Clear, a new session')
             assert.notStrictEqual(second.session, first.session)
-            assert.strictEqual(second.resume, `agent:${agentId}:dashboard-chat`, 'The panel keeps asking for the dashboard chat, never pinning a conversation')
+            assert.strictEqual(second.resume, conversations.defaultDashboardChatSeed(agentId), 'The panel keeps asking for the dashboard chat, never pinning a conversation')
 
             conversations.resumeDashboardConversation(agentId, first.session, { sessionId: second.session, seed: cleared.activeSeed })
             assert.strictEqual((await turn()).session, first.session, 'Continue runs the exact ended session again')
@@ -346,7 +346,7 @@ async function run() {
           await waitForActiveTurnCount(0)
           const session = String(res.events.find(event => event.type === 'complete')?.data?.text || '').replace('session=', '').trim()
           assert(session, JSON.stringify(res.events))
-          assert(res.events.filter(event => event.type === 'start').every(event => event.data?.resumeSessionId === seed), 'No tab may become pinned to a private recovery seed')
+          assert(res.events.filter(event => event.type === 'start').every(event => event.data?.resumeSessionId === conversations.defaultDashboardChatSeed(agentId)), 'No tab may become pinned to a private recovery seed')
           return session
         }
         await withOpenclawReadiness(agentId, {}, () => withModuleOverrides(openclawCliModulePath, { resolveOpenClawCliPath: () => cli }, async () => {
