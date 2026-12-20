@@ -1,5 +1,8 @@
 # Backlog
 
+December 19 maintenance checkpoint: use the [1.9.12 release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
+
+
 > Last updated: July 20, 2026
 > Completed and verified work is archived into [CHANGELOG.md](/Users/maximilien/github/Maximilien-ai/clawmax-codex/CHANGELOG.md) and historical notes under `SYSTEM/docs/**/archive/`
 

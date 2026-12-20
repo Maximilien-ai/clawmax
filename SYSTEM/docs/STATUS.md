@@ -1,5 +1,23 @@
 # ClawMax Status
 
+**Maintenance source version**: v1.9.12
+**Development line**: 2.0.0 on main / RC103
+**Updated**: December 19, 2026
+
+1.9.12 repairs Cognee duplicate discovery and maintenance dependency advisories,
+while preserving explicit plugin choices and persisted state. The pinned runtime
+remains OpenClaw v2026.6.11. The owner authorized a mock Cognee backend because
+no live test backend is available; this is not live embedding/graph acceptance.
+
+[Current release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md) records
+source validation, images, mirror digests and default activation independently.
+A version heading or successful build does not establish fleet deployment.
+RC103 remains a separate candidate and retains its own acceptance gates.
+
+## Historical July 20 checkpoint
+
+The following is retained history, not the current version or queue.
+
 **Current Version**: v1.9.8
 **Development Line**: 1.9.9
 **Last Updated**: July 20, 2026

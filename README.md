@@ -5,18 +5,24 @@
 ClawMax provides a web-based platform to manage, monitor, and orchestrate OpenClaw AI agent teams. Deploy team [templates](https://github.com/Maximilien-ai/templates), visualize workflow DAGs, track progress, and coordinate agents across your entire ecosystem.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.9.8-green.svg)](https://github.com/Maximilien-ai/clawmax/releases)
+[![Version](https://img.shields.io/badge/version-1.9.12-green.svg)](https://github.com/Maximilien-ai/clawmax/releases)
 [![Tests](https://img.shields.io/badge/tests-96%20default--safe-brightgreen.svg)](SYSTEM/test.sh)
 
 ---
 
-## 🔥 Latest Stable Release: v1.9.8
+## 🔥 Latest Stable Release: v1.9.12
 
-- `1.9.8` adds federated skill search across ClawHub, Shipables, and Tessl; safe ledger-backed DocHub multi-select move/delete; descriptive export filenames; and restoration of the user's last dashboard location and System navigation state.
-- DocHub preserves uploaded asset types after moves, protects agent-created/untracked files from bulk deletion, enforces upload boundaries, and keeps selection actions visible while scrolling long trees.
-- The release retains the OpenClaw `v2026.6.11` baseline and includes container plugin-environment precedence fixes plus clearer secret-runtime availability.
+- Fix Cognee duplicate discovery when a global installation has no install receipt: use that installation and remove only ClawMax's generated fallback path.
+- Preserve plugin files, explicit enable/deny settings, memory-slot selection, credentials and workspace history. Fresh installs keep Cognee inactive until explicitly enabled.
+- Update maintenance dependencies and retain the OpenClaw `v2026.6.11` runtime baseline. Both architecture image checks include native discovery and Cognee ingestion/recall against a local synthetic backend.
+- See [release evidence and acceptance boundaries](SYSTEM/docs/planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md). A live Cognee backend was unavailable; the owner authorized mock validation.
 
-## 🛠 Current Development Line: 1.9.9
+## 🛠 Current Development Line: 2.0.0
+
+The separate `main`/RC103 line owns 2.0 development. This branch maintains 1.9.12; release publication, default activation and installed acceptance have separate evidence.
+
+### Retained 1.9 capabilities
+
 
 - `1.9.9` includes brokered, explicitly granted agent-skill secret use without exposing a general vault reader or raw values to the parent agent process. Workspace values are encrypted with an operator-provided master key and released only to registered fixed child actions after workspace, agent, assignment, skill fingerprint, key, expiry, and revocation checks.
 - Native OpenRouter and xAI/Grok support are now merged, including BYOK, model discovery, direct/group/workflow routing, and provider-isolated runtime credentials. xAI models are limited to the catalog proven compatible with the pinned OpenClaw runtime; Grok 4.5 remains hidden until that runtime can execute it.

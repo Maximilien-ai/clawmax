@@ -1,5 +1,8 @@
 # ClawMax Known Issues & Limitations
 
+December 19 maintenance checkpoint: use the [1.9.12 release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
+
+
 **Last Updated**: July 16, 2026
 **Current Version**: v1.9.8 release-candidate line
 
