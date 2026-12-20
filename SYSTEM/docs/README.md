@@ -2,7 +2,7 @@
 
 > Last updated: December 19, 2026
 
-This source branch maintains **1.9.12** on OpenClaw v2026.6.11. The separate main/RC103 line owns 2.0. Start with [Status](STATUS.md) and [Cognee release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md); publication, defaults and deployment are distinct gates.
+This source branch maintains **1.9.12** on OpenClaw v2026.6.11. The separate main/RC103 line owns 2.0. Start with [Status](STATUS.md) and [Cognee release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md); publication, defaults and deployment are distinct gates.
 
 
 ## Active Documents

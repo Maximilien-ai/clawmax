@@ -15,7 +15,7 @@ ClawMax provides a web-based platform to manage, monitor, and orchestrate OpenCl
 - Fix Cognee duplicate discovery when a global installation has no install receipt: use that installation and remove only ClawMax's generated fallback path.
 - Preserve plugin files, explicit enable/deny settings, memory-slot selection, credentials and workspace history. Fresh installs keep Cognee inactive until explicitly enabled.
 - Update maintenance dependencies and retain the OpenClaw `v2026.6.11` runtime baseline. Both architecture image checks include native discovery and Cognee ingestion/recall against a local synthetic backend.
-- See [release evidence and acceptance boundaries](SYSTEM/docs/planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md). A live Cognee backend was unavailable; the owner authorized mock validation.
+- See [release evidence and acceptance boundaries](SYSTEM/docs/planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md). A live Cognee backend was unavailable; the owner authorized mock validation.
 
 ## 🛠 Current Development Line: 2.0.0
 

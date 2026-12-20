@@ -9,7 +9,7 @@ while preserving explicit plugin choices and persisted state. The pinned runtime
 remains OpenClaw v2026.6.11. The owner authorized a mock Cognee backend because
 no live test backend is available; this is not live embedding/graph acceptance.
 
-[Current release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-18.md) records
+[Current release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md) records
 source validation, images, mirror digests and default activation independently.
 A version heading or successful build does not establish fleet deployment.
 RC103 remains a separate candidate and retains its own acceptance gates.

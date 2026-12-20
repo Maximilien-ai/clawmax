@@ -1,5 +1,8 @@
 # Cognee discovery repair — December 18, 2026
 
+Superseded by the [December 19 managed-install record](COGNEE_DISCOVERY_RELEASE_2026-12-19.md), which identifies the actual Paid layout and corrected implementation.
+
+
 Scope: RC103 and maintenance 1.9.12. The owner confirmed Paid runs Dashboard
 1.9.11 and login, existing history and new chat work, but Cognee still reports
 `duplicate plugin id resolved by explicit config-selected plugin`.
