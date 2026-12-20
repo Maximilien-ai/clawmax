@@ -253,7 +253,7 @@ COPY --from=builder /app/SYSTEM/dashboard/server/schemas ./server/schemas
 # Optional memory integration: immutable image-owned files, no install scripts
 # or peer OpenClaw runtime. Startup registers it disabled by default.
 COPY SYSTEM/cognee-bundle/package*.json /opt/clawmax-cognee/
-COPY SYSTEM/cognee-bundle/smoke.cjs /opt/clawmax-cognee/smoke.cjs
+COPY SYSTEM/cognee-bundle/smoke.cjs SYSTEM/cognee-bundle/discovery.test.cjs SYSTEM/cognee-bundle/functional.test.cjs /opt/clawmax-cognee/
 COPY SYSTEM/cognee-bundle/harden.cjs /opt/clawmax-cognee/harden.cjs
 RUN npm ci --prefix /opt/clawmax-cognee --omit=dev --ignore-scripts --legacy-peer-deps
 RUN node /opt/clawmax-cognee/harden.cjs
