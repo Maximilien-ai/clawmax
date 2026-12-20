@@ -27,6 +27,11 @@ on:
         required: false
         type: string
 
+      expected_source_sha:
+        description: Exact image build source SHA, required for promote_only
+        required: false
+        type: string
+
 permissions:
   contents: read
   packages: write
@@ -381,25 +386,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-      - name: Record exact verified GCP mirror target
-        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
-        run: |
-          node - <<'JS'
-          const fs = require('node:fs')
-          const receipt = JSON.parse(fs.readFileSync('release-registry-baseline-verified.json', 'utf8'))
-          fs.writeFileSync('gcp-mirror-target.json', JSON.stringify({
-            image_tag: receipt.version, image_digest: receipt.indexDigest,
-            source_sha: receipt.source, run_id: process.env.GITHUB_RUN_ID,
-            workflow: 'Release Container Image',
-          }))
-          JS
-      - uses: actions/upload-artifact@v4
-        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
-        with:
-          name: gcp-mirror-target
-          path: gcp-mirror-target.json
-          if-no-files-found: error
-
   publish-verified-default:
     if: inputs.promote_only
     runs-on: ubuntu-latest
@@ -412,6 +398,7 @@ jobs:
           RELEASE_VERSION: ${{ inputs.release_version }}
           PUBLISH_LATEST: ${{ inputs.publish_latest }}
           EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -427,9 +414,10 @@ jobs:
       - name: Verify both packaged architectures before changing latest
         env:
           EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
         run: |
           set -euo pipefail
-          expected_source="$(git rev-parse HEAD)"
+          expected_source="$EXPECTED_IMAGE_SOURCE"
           for arch in amd64 arm64; do
             docker run --rm --network none --platform "linux/${arch}" --entrypoint node               "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" -e               'const a=require("node:assert/strict");a.equal(require("/app/SYSTEM/dashboard/package.json").version,"1.9.12");a.equal(process.env.CLAWMAX_VERSION,"1.9.12")'
             container_id="$(docker create --platform "linux/${arch}" --entrypoint node "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" --version)"
@@ -441,6 +429,7 @@ jobs:
       - name: Promote only the verified index and verify rollback tags
         env:
           EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
         run: |
           set -euo pipefail
           docker buildx imagetools create -t "${IMAGE_NAME}:latest" "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}"

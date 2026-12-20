@@ -52,7 +52,7 @@ export async function prepareDefaultPromotion({ version, source, expectedDigest,
 export async function verifyDefaultPromotion(baseline, inspect) {
   const released = await verify(baseline, inspect)
   if (released.indexDigest !== baseline.expectedDigest || (await inspect('latest'))?.digest !== baseline.expectedDigest) throw new Error('Default must equal the exact verified release digest')
-  return { ...released, previousLatestDigest: baseline.previousLatestDigest, latestDigest: baseline.expectedDigest, defaultPromoted: true }
+  return { ...released, validationSource: baseline.validationSource, previousLatestDigest: baseline.previousLatestDigest, latestDigest: baseline.expectedDigest, defaultPromoted: true }
 }
 
 async function registryInspector() {
@@ -88,7 +88,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const pkg = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package.json', 'utf8'))
         const lock = JSON.parse(fs.readFileSync('SYSTEM/dashboard/package-lock.json', 'utf8'))
         if ([pkg.version, lock.version, lock.packages[''].version].some(v => v !== process.env.RELEASE_VERSION)) throw new Error('Promotion/package versions must match')
-        result = await prepareDefaultPromotion({ version: process.env.RELEASE_VERSION, source: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), expectedDigest: process.env.EXPECTED_RELEASE_DIGEST, inspect })
+        result = await prepareDefaultPromotion({ version: process.env.RELEASE_VERSION, source: process.env.EXPECTED_IMAGE_SOURCE, expectedDigest: process.env.EXPECTED_RELEASE_DIGEST, inspect })
+        result.validationSource = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
         fs.writeFileSync(file, JSON.stringify(result, null, 2) + '\n')
       } else {
         result = await verifyDefaultPromotion(JSON.parse(fs.readFileSync(file, 'utf8')), inspect)

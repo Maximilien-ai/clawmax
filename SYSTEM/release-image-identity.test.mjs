@@ -77,3 +77,41 @@ test('default promotion rejects a wrong digest, missing architecture and unappro
   refs.delete('1.9.12-arm64')
   await assert.rejects(prepareDefaultPromotion(input), /mismatch/)
 })
+
+test('each release job uploads any artifact name at most once', async () => {
+  const fs = await import('node:fs')
+  const workflow = fs.readFileSync(new URL('../.github/workflows/container-image.yml', import.meta.url), 'utf8')
+  let job, step = [], inJobs = false
+  const names = new Map()
+  function finishStep() {
+    if (step.some(line => /uses: actions\/upload-artifact@/.test(line))) {
+      const line = step.find(line => /^          name: /.test(line))
+      if (line) {
+        const name = line.trim().slice(6)
+        const key = job + ':' + name
+        assert(!names.has(key), 'Duplicate artifact upload: ' + key)
+        names.set(key, true)
+      }
+    }
+    step = []
+  }
+  for (const line of workflow.split('\n')) {
+    if (line === 'jobs:') inJobs = true
+    if (!inJobs) continue
+    const match = /^  ([a-z][a-z0-9-]*):$/.exec(line)
+    if (match) { finishStep(); job = match[1] }
+    if (/^      - /.test(line)) finishStep()
+    step.push(line)
+  }
+  finishStep()
+  assert(names.has('registry-smoke:gcp-mirror-target'))
+  assert(names.has('publish-verified-default:gcp-mirror-target'))
+})
+test('default promotion records image source separately from validation source', async () => {
+  const { input, refs } = releasedOptions()
+  const baseline = { ...await prepareDefaultPromotion(input), validationSource: 'b'.repeat(40) }
+  refs.set('latest', { digest })
+  const result = await verifyDefaultPromotion(baseline, input.inspect)
+  assert.equal(result.source, input.source)
+  assert.equal(result.validationSource, 'b'.repeat(40))
+})
