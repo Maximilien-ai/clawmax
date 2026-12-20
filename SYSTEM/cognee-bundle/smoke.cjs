@@ -31,6 +31,8 @@ try {
   assert(plugin, 'OpenClaw must discover bundled Cognee')
   assert.equal(plugin.enabled, false, 'unconfigured plugin must remain inactive')
   assert.notEqual(plugin.status, 'error', 'discovery must not fail')
-  execFileSync(process.execPath, [path.join(__dirname, 'discovery.test.cjs')], { env: process.env, timeout: 240000, stdio: 'inherit' })
+  for (const layout of ['extensions', 'managed-npm']) {
+    execFileSync(process.execPath, [path.join(__dirname, 'discovery.test.cjs')], { env: { ...process.env, CLAWMAX_TEST_COGNEE_LAYOUT: layout }, timeout: 240000, stdio: 'inherit' })
+  }
   console.log('Pinned Cognee package and inactive startup registration verified')
 } finally { fs.rmSync(root, { recursive: true, force: true }) }

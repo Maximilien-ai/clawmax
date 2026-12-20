@@ -12,7 +12,9 @@ const entrypoint = process.env.CLAWMAX_ENTRYPOINT_PATH || (fs.existsSync('/app/S
 const source = fs.readFileSync(entrypoint, 'utf8').split("node <<'NODE'\n")[1].split('\nNODE')[0]
 const state = path.join(root, '.openclaw')
 const configPath = path.join(state, 'openclaw.json')
-const globalPlugin = path.join(state, 'extensions', 'cognee-openclaw')
+const managedLayout = process.env.CLAWMAX_TEST_COGNEE_LAYOUT === 'managed-npm'
+const project = path.join(state, 'npm', 'projects', 'cognee-cognee-openclaw-a948ca46ff')
+const globalPlugin = managedLayout ? path.join(project, 'node_modules', '@cognee', 'cognee-openclaw') : path.join(state, 'extensions', 'cognee-openclaw')
 const env = { ...process.env, HOME: root, OPENCLAW_STATE_DIR: state, OPENCLAW_CONFIG_PATH: configPath, WORKING_CONFIG: configPath, HOST_CONFIG: path.join(root, 'absent.json'), CLAWMAX_BUNDLED_COGNEE_PATH: bundle }
 function sync() { vm.runInNewContext(source, { require, process: { env } }) }
 function inventory(expectDuplicate = false) {
@@ -35,7 +37,16 @@ try {
   fs.mkdirSync(state, { recursive: true })
   fs.writeFileSync(configPath, JSON.stringify({ plugins: { load: { paths: [bundle] }, entries: { 'cognee-openclaw': { enabled: false } } } }))
   fs.cpSync(bundle, globalPlugin, { recursive: true })
-  fs.symlinkSync(path.resolve(bundle, '../..'), path.join(globalPlugin, 'node_modules'), 'dir')
+  if (managedLayout) fs.writeFileSync(path.join(project, 'package.json'), JSON.stringify({ private: true, dependencies: { '@cognee/cognee-openclaw': JSON.parse(fs.readFileSync(path.join(bundle, 'package.json'), 'utf8')).version } }))
+  if (managedLayout) {
+    // Match a real npm project: dependencies are hoisted beside the plugin.
+    const pkg = JSON.parse(fs.readFileSync(path.join(bundle, 'package.json'), 'utf8'))
+    for (const name of Object.keys(pkg.dependencies || {})) {
+      const destination = path.join(project, 'node_modules', ...name.split('/'))
+      fs.mkdirSync(path.dirname(destination), { recursive: true })
+      fs.cpSync(path.join(path.resolve(bundle, '../..'), ...name.split('/')), destination, { recursive: true })
+    }
+  } else fs.symlinkSync(path.resolve(bundle, '../..'), path.join(globalPlugin, 'node_modules'), 'dir')
   const originalManifest = fs.readFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), 'utf8')
   const originalSource = fs.readFileSync(path.join(globalPlugin, 'dist/index.js'), 'utf8')
   inventory(true)
@@ -56,5 +67,5 @@ try {
   assert.equal(fs.readFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), 'utf8'), originalManifest)
   assert.equal(fs.readFileSync(path.join(globalPlugin, 'dist/index.js'), 'utf8'), originalSource)
   console.log(functional.stdout.trim())
-  console.log('Native global/config migration and restart discovery passed; existing global bytes preserved')
+  console.log(`Native ${managedLayout ? 'managed npm' : 'extensions'} migration and restart discovery passed; existing global bytes preserved`)
 } finally { fs.rmSync(root, { recursive: true, force: true }) }

@@ -97,7 +97,22 @@ if (bundledCogneePath) {
   const globalRoot = path.join(process.env.OPENCLAW_STATE_DIR || path.dirname(workingPath), 'extensions')
   const children = dir => fs.existsSync(dir) ? fs.readdirSync(dir).map(name => path.join(dir, name)) : []
   const globalPaths = children(globalRoot).flatMap(target => path.basename(target).startsWith('@') ? children(target) : [target])
-  const existingGlobal = globalPaths.some(isCognee)
+  // OpenClaw also recovers global installs from declared managed npm roots;
+  // these are indexed outside openclaw.json and therefore have no config receipt.
+  const npmRoot = path.join(process.env.OPENCLAW_STATE_DIR || path.dirname(workingPath), 'npm')
+  const packageName = '@cognee/cognee-openclaw'
+  const retainedName = 'cognee-cognee-openclaw-' + require('crypto').createHash('sha256').update(packageName).digest('hex').slice(0, 10) + '.json'
+  const managedRoots = [npmRoot, ...children(path.join(npmRoot, 'projects')).filter(project => fs.lstatSync(project).isDirectory())]
+  const existingManaged = managedRoots.some(project => {
+    if (typeof tryReadJson(path.join(project, 'package.json'))?.dependencies?.[packageName] !== 'string') return false
+    // Retained/uninstalled packages remain importable but are not discoverable.
+    if (fs.existsSync(path.join(project, '.openclaw-retained-npm-installs', retainedName))) return false
+    const candidate = path.join(project, 'node_modules', '@cognee', 'cognee-openclaw')
+    const pkg = tryReadJson(path.join(candidate, 'package.json'))
+    return isCognee(candidate) && Array.isArray(pkg?.openclaw?.extensions)
+      && pkg.openclaw.extensions.some(entry => typeof entry === 'string')
+  })
+  const existingGlobal = globalPaths.some(isCognee) || existingManaged
   const bundleKey = canonical(bundledCogneePath)
   const retainedPaths = paths.filter(value => typeof value !== 'string' || canonical(value) !== bundleKey)
   const explicitInstall = working.plugins.installs?.['cognee-openclaw']
