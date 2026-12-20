@@ -94,3 +94,24 @@ Current logs: `/private/tmp/clawmax-1912-complete-cognee-smoke.log`,
 `/private/tmp/clawmax-rc103-complete-cognee-smoke.log`,
 `/private/tmp/clawmax-1912-managed-entrypoint-tests.log`, and
 `/private/tmp/clawmax-1912-full-validation-release.log`.
+
+## Durable validation/build links at the stopping point
+
+- Immutable publication source: `d31185fd812002795a937ac336bda8fc931961f6`,
+  `build-1.9.12-20261219.2`.
+- [Replacement image workflow](https://github.com/Maximilien-ai/clawmax/actions/runs/50578919702):
+  immutable preflight passed, proving the 1.9.12 aliases were absent and rollback
+  identities matched. Both image builds are running; latest promotion is skipped.
+- [Exact-source maintenance CI](https://github.com/Maximilien-ai/clawmax/actions/runs/50578980825).
+- [Corrected RC103 source CI](https://github.com/Maximilien-ai/clawmax/actions/runs/50578985751).
+- Exact publication-source local full validation is running; log
+  `/private/tmp/clawmax-1912-managed-full-final.log`.
+- Complete both-layout Cognee smoke passed on both runtime families; source policy,
+  entrypoint tests and TypeScript passed. These local tests are arm64; amd64 and
+  newly built-image acceptance are the running image workflow's responsibility.
+
+No more human input is required for the authorized automated validation. The
+remaining release/default actions must still wait for actual successful results.
+After success, use the immutable `.2` source/workflow ref for digest-pinned default
+promotion, verify GCP pull receipts, and then publish the stable tag/assets at that
+source. Do not mistake later evidence-only commits on the branch for image source.
