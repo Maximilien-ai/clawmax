@@ -1,7 +1,8 @@
 # Cognee release status — December 20, 2026
 
-Current status supersedes the December 18/19 stopping-point snapshots. No deployed
-fleet/default or stable GitHub release is inferred from image publication.
+Current status supersedes the December 18/19 stopping-point snapshots. Version
+1.9.12 is the verified GHCR latest and stable GitHub release. Fleet deployment
+and CLI/Web catalog activation remain separate and unverified.
 
 ## Verified source and image
 
@@ -33,13 +34,19 @@ and workflow parsing pass. No published source or image tag was moved or rebuilt
   [50668223409](https://github.com/Maximilien-ai/clawmax/actions/runs/50668223409).
   It rechecks both image architectures, original source, version and Cognee mock
   functionality before changing latest, then verifies latest and rollback digests.
+  Passed: latest equals the published index above; protected rollback tags remain
+  unchanged. The receipt distinguishes original image source from validation source.
 - Manual both-region GCP mirror/pull validation:
   [50668229778](https://github.com/Maximilien-ai/clawmax/actions/runs/50668229778).
-- Both were dispatched and are pending final results. Verify their actual jobs and
-  receipts; skipped mirror jobs or an artifact-only success are not mirror proof.
-- After those gates pass, create stable `v1.9.12` at the original image source
-  `d31185fd`, verify release assets and explicit stable/latest release selection.
-  Do not tag the later workflow/evidence commits as the image source.
+  Passed: actual us-east1 and us-west1 mirror jobs each returned pull-verified
+  receipts for tag 1.9.12 at the exact index digest, including both architectures.
+- Stable [v1.9.12](https://github.com/Maximilien-ai/clawmax/releases/tag/v1.9.12)
+  points to original image source `d31185fd`. Release assets workflow
+  [50669401525](https://github.com/Maximilien-ai/clawmax/actions/runs/50669401525)
+  passed. Source archive, SHA256 file and install.sh are attached; downloaded source
+  archive checksum passed. GitHub latest-release API explicitly returns v1.9.12,
+  with draft and prerelease both false. Later validation/evidence commits are not
+  the immutable image source.
 
 ## RC103 source completion
 
@@ -57,3 +64,12 @@ consolidated owner acceptance gates explicit. CLI/Web own catalog/fleet activati
 and customer updates. No instance restart, config suppression or deployment was
 performed. Maintenance PR is #463; it includes later validation/evidence commits
 that are distinct from the immutable image source.
+
+## Next work
+
+CLI/Web can consume the verified 1.9.12 artifacts and activate their catalog/fleet
+defaults, then obtain Paid owner acceptance while preserving explicit Cognee policy.
+For RC103, complete configured-provider workflow acceptance and consolidated release
+validation before tagging or publishing; the merged repair alone is not RC readiness.
+Dashboard's week-of-December-21 follow-up is the remaining Moderate dependency audit
+and the outstanding RC103 acceptance gates.
