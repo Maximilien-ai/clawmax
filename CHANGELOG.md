@@ -2,9 +2,16 @@
 
 All notable changes to ClawMax are documented here.
 
+## [v1.9.12] - 2026-12-20
+
+- Fix duplicate Cognee discovery between the packaged fallback and an existing global installation without an install receipt. Preserve installed files and explicit plugin policy, configuration and memory-slot selection.
+- Validate the selected plugin with native discovery, repeated startup, HTTP ingestion, memory_search/memory_get and backend-denial checks against the owner-authorized mock backend; keep fresh installs inactive by default.
+- Patch maintenance runtime dependencies, use simple-git's supported named API and reject High/Critical production advisories before image publication.
+- Add exact-digest default promotion with both-architecture smoke tests, source/version checks and preserved 1.9.11 rollback tags.
+
 ## [Unreleased]
 
-### RC98 preparation (November 16, 2026)
+### Historical RC98 source work (November 16, 2026)
 - Merge accepted provider-default fixes: use available OpenAI-compatible models without an OpenAI key and restore automatic OpenAI precedence when the key returns; retain explicit model choices and model-policy boundaries.
 - Recover verifiable older native chat sessions with durable exact continuation and preserve mixed-store precedence without rewriting runtime transcripts.
 - Update compatible dependencies, retain incompatible tracing pins, and reduce routine Dependabot proposals through monthly grouped maintenance while preserving security alerts/fixes.

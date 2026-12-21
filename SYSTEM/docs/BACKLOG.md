@@ -1,6 +1,12 @@
 # Backlog
 
-## November 20 priorities: Now, Next and Future
+## December 21 release follow-through
+
+Complete [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md) and the normal immutable publisher/mirror evidence. CLI/Web own catalog, deployment and canary gates; protection/restore and owner acceptance remain explicit. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md) is complete and is not a pending image task.
+
+During the week of December 21, review remaining dependency Moderate findings and respond to verified canary feedback. The soft plan for the week of December 28 is follow-up on unresolved stability/acceptance results before expanding scope. Older inventories below preserve their dated counts rather than claiming a new triage census.
+
+## Historical November 20 priorities: Now, Next and Future
 
 [The complete priority queue](planning/ISSUE_PRIORITIES_2026-11-20.md) applies
 exactly one priority and one triage state to every open ticket. Dashboard:

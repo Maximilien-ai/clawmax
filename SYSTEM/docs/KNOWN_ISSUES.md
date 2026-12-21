@@ -1,5 +1,21 @@
 # ClawMax Known Issues And Limitations
 
+**Updated**: December 21, 2026
+**Stable version**: v1.9.12
+**Development track**: 2.0.0 / RC103
+
+Current limits: Cognee functionality is verified against an authorized mock, not a
+live embedding/graph backend. Customer deployment, restore/protection checks and
+owner acceptance remain separate. [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md)
+retains the source CI and image gates. Its December 21 dependency audit has zero
+High/Critical, four production Moderate and 11 Moderate across the full graph.
+Dashboard owns Moderate review during the week of December 21; this is not a complete
+security audit. The December 20 maintenance production audit retained 14 Moderate.
+
+## Historical November 16 issue inventory
+
+The following retains its original scope and counts; it is not a current runtime or issue census.
+
 **Last Updated**: November 16, 2026
 **Stable Version**: v1.9.9
 **Development Track**: 2.0.0 on `main`

@@ -1,11 +1,14 @@
 # ClawMax Documentation
 
-> Last updated: November 14, 2026
+> Last updated: December 21, 2026
 
-Active development: Dashboard 2.0 on OpenClaw `2026.9.7`; stable remains
-`v1.9.9`. Start with [November 16 dependency maintenance](planning/DEPENDABOT_2026-11-16.md) and the [retained RC98 gates](planning/DEPENDABOT_2026-11-14.md).
-RC98 has not been cut. Earlier RC preview/evidence files below describe their
-original source snapshots, not the current candidate or runtime state.
+Stable is **v1.9.12**, published and verified as GHCR/GitHub latest with both
+architectures and both GCP mirrors. Active development is Dashboard 2.0 on
+OpenClaw `2026.9.7`; RC103 remains an untagged candidate. Start with [Status](STATUS.md),
+[stable publication evidence](planning/COGNEE_RELEASE_2026-12-20.md), and
+[current RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md).
+Deployment and owner acceptance remain separate. Older dated records retain their
+original source scope and do not establish current runtime state.
 
 ## Repository working instructions
 

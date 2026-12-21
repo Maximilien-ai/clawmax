@@ -1,5 +1,24 @@
 # ClawMax Status
 
+**Stable version**: v1.9.12
+**Development line**: 2.0.0 / RC103
+**Updated**: December 21, 2026
+
+1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
+on both architectures and both GCP mirrors. [Publication evidence](planning/COGNEE_RELEASE_2026-12-20.md)
+separates source, tests, image digests, mirrors and defaults. Customer deployment
+and owner acceptance remain unverified.
+
+RC103 remains untagged. Corrected source `ce277b19` passes full integration,
+validation and coverage (587/587; all 80% gates). [Qualification](planning/RC103_QUALIFICATION_2026-12-21.md)
+tracks source CI and matching public/private publisher/mirror gates. Relayed rollout
+order is Macs first, then Paid as Civo canary; TE needs its separate agreed window.
+No installed-instance state is inferred here.
+
+## Historical November 16 checkpoint
+
+The following is retained dated history, including its then-current version and counts.
+
 **Current Version**: v1.9.9
 
 **Development Line**: 2.0.0

@@ -5,50 +5,36 @@
 ClawMax provides a web-based platform to manage, monitor, and orchestrate OpenClaw AI agent teams. Deploy team [templates](https://github.com/Maximilien-ai/templates), visualize workflow DAGs, track progress, and coordinate agents across your entire ecosystem.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.9.9-green.svg)](https://github.com/Maximilien-ai/clawmax/releases)
-[![Tests](https://img.shields.io/badge/tests-96%20default--safe-brightgreen.svg)](SYSTEM/test.sh)
+[![Version](https://img.shields.io/badge/version-1.9.12-green.svg)](https://github.com/Maximilien-ai/clawmax/releases)
+[![CI](https://github.com/Maximilien-ai/clawmax/actions/workflows/ci.yml/badge.svg)](https://github.com/Maximilien-ai/clawmax/actions/workflows/ci.yml)
 
 ---
 
-## 🔥 Latest Stable Release: v1.9.9
+## 🔥 Latest Stable Release: v1.9.12
 
-Development remains **2.0.0**. RC98 is in preparation; it is not yet a published
-or accepted image. Follow the [RC98 progress checklist](SYSTEM/docs/planning/RC98_PROGRESS_2026-11-16.md)
-and [focused owner acceptance](SYSTEM/docs/planning/RC98_ACCEPTANCE_2026-11-16.md).
+The [1.9.12 release](https://github.com/Maximilien-ai/clawmax/releases/tag/v1.9.12)
+repairs Cognee duplicate discovery while preserving explicit plugin policy and
+existing state. Full maintenance validation passed 370/370; both architectures,
+GHCR latest and both GCP mirrors are verified. The stable runtime remains OpenClaw
+`v2026.6.11`. Cognee ingest/recall used the owner-authorized mock backend.
 
-### Choose the correct OSS image
-
-For a stable open-source installation, use the public image:
+For a stable open-source installation, use:
 
 ```text
-ghcr.io/maximilien-ai/clawmax-dashboard:v1.9.9
+ghcr.io/maximilien-ai/clawmax-dashboard:1.9.12
 ```
 
-See the [verified 1.9.9 release](https://github.com/Maximilien-ai/clawmax/releases/tag/v1.9.9)
-for its multi-architecture promotion and registry smoke-test evidence.
-The public Dashboard image does not require access to the private combined-plugin
-image repository. Private combined images are not the OSS installation path.
+See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-12-20.md).
+Publication does not establish a customer deployment or owner acceptance.
 
-As verified on September 29, 2026, stable `v1.9.10` has not been published.
-`1.9.10-test-cognee*` and `2.0.0-test-rc*` are test candidates, not stable release
-recommendations. GitHub currently labels `v1.9.10-test-cognee4` as “Latest”; do not
-use that label as the stable-release selector. Use the explicit stable tag above
-and the pinned installer links below until a validated stable promotion is published.
-
-The latest tagged 2.0 test candidate in this checkout is RC91, using OpenClaw
-`2026.9.7`; it is not a stable release. Dashboard is working toward the
-[current dual-instance gate](SYSTEM/docs/planning/DASHBOARD_2_0_DUAL_INSTANCE_GATE_2026-10-12.md):
-close owner-scoped Template staging PR #212, validate matching public/private
-images, and prove the same next candidate on MBP14 and test10. Installed-instance
-acceptance and public Template Workflow execution are still open.
-
-- `1.9.9` adds native OpenRouter and xAI/Grok providers, brokered agent-skill secret grants, scoped Keys & Secrets navigation, mobile-safe workflow runs, pinned OpenAI model compatibility, and clearer long-running tool feedback.
-- Browser-local secrets remain unavailable to agent chat by design. Runtime use requires an explicitly assigned skill, an exact secret grant, and a registered broker action; normal Google account passwords are not supported.
-- The release retains the OpenClaw `v2026.6.11` baseline and was promoted unchanged from the multi-architecture `1.9.9-test-rc6` image.
+Development remains **2.0.0** on OpenClaw `2026.9.7`. RC103 is not yet tagged or
+published. Its corrected source passes 587/587 full integration/validation checks
+and all coverage gates; source CI and matching image qualification remain separate.
+See [RC103 qualification](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md).
 
 ## 🛠 Current Development Line: 2.0.0
 
-- Stable installers and images remain at `v1.9.9` until the remaining external-environment and human-review gates in the [2.0 launch plan](SYSTEM/docs/planning/RELEASE_2_0_0_LAUNCH_2026-08-24.md) are complete. PR #212 provides inert Template staging and a dev-only no-tool chat path, not a public production lifecycle.
+- Stable installers and images use `v1.9.12`; 2.0 has its own candidate validation and owner-acceptance gates.
 - `main` now carries the public `clawmax.ai/v2` plugin platform. A plugin can contribute pages, APIs, data, actions, jobs, events, settings, skills, providers, docs, and extension points through one domain-neutral host contract.
 - Lifecycle and Review are the public product plugins in the current 2.0 phase. Lifecycle provides a read-only deep view of agents, workflows, groups, and communities; Review keeps release validation organized and exportable. Other deployment-managed plugins remain outside this public repository and image. `PLUGINS/test/plugin-*` directories are synthetic host-contract fixtures and are never shown in the plugin manager.
 - Public 2.0 products include AI scoring, the Lifecycle and Review plugins, curated Gmail and Microsoft 365/Outlook integrations, and a consent-gated Activity Export contract for partner event integrations such as Digo. Activity export is off by default, visibly names its destination, and never blocks agent execution on remote delivery.
@@ -199,16 +185,16 @@ You do **not** need to pre-install OpenClaw or add model API keys before setup.
 
 If you do not want to clone the repository first, you can install from public release assets instead.
 
-Stable release (pinned explicitly; not GitHub's latest test-release assets):
+Stable release (pinned explicitly):
 
 ```bash
-curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.9/install.sh | bash -s -- v1.9.9
+curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.12/install.sh | bash -s -- v1.9.12
 ```
 
 Pinned release:
 
 ```bash
-curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.9/install.sh | bash -s -- v1.9.9
+curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.12/install.sh | bash -s -- v1.9.12
 ```
 
 What it does:
@@ -232,13 +218,13 @@ and priorities.
 You can also bootstrap directly with the checked-in wrapper:
 
 ```bash
-./setup.sh v1.9.9
+./setup.sh v1.9.12
 ```
 
 or choose a custom install directory:
 
 ```bash
-curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.9/install.sh | bash -s -- v1.9.9 --dir /opt/clawmax
+curl -fsSL https://github.com/Maximilien-ai/clawmax/releases/download/v1.9.12/install.sh | bash -s -- v1.9.12 --dir /opt/clawmax
 ```
 
 See [SYSTEM/docs/RELEASE_DISTRIBUTION.md](SYSTEM/docs/RELEASE_DISTRIBUTION.md) for the release distribution contract.
