@@ -84,9 +84,11 @@ Local diagnostics (temporary, not published release artifacts):
   `us-east1-docker.pkg.dev/clawmax-ai/clawmax-public/clawmax-dashboard` and
   `us-west1-docker.pkg.dev/clawmax-ai/clawmax-public/clawmax-dashboard`.
   Contract-test fixture logs were excluded from this verification.
-- Draft prerelease has all three source assets; downloaded archive checksum passed.
-  The stable latest-release API still selects v1.9.12. Keep the RC draft until its
-  matching combined qualification completes.
+- [GitHub prerelease v2.0.0-test-rc103](https://github.com/Maximilien-ai/clawmax/releases/tag/v2.0.0-test-rc103)
+  is published with all three source assets; downloaded archive checksum passed.
+  It remains explicitly a prerelease, excluded from latest. Fresh post-publication
+  checks confirm GitHub latest is v1.9.12 and GHCR latest still equals the stable
+  1.9.12 index `sha256:6206fd09696eda62f6f698faef9bdf98b3c2ef78edf99644d1fe357781442716`.
 
 ## Combined publication and native acceptance verified
 
@@ -147,9 +149,10 @@ establishes customer acceptance or a live Cognee backend.
 Web reports normal registrar `50900371712` succeeded and catalog publication
 `8bcb98fc-8d80-44ea-b8b2-1efc07cfe2ae` matches this combined source/index and both
 mirrors. This is attributed Web evidence, not a Dashboard catalog mutation or a
-claim of approval. Web reports `not_approved` and `canary=false`. Do not duplicate
-that registration. Exact-image security/profile/access/canary approval remains
-with the normal CLI/Web process.
+claim of approval by Dashboard. At initial registration Web reported
+`not_approved` and `canary=false`; subsequent scoped approvals are owned and
+reported by Web/CLI independently. Do not duplicate that registration. Exact-image
+security/profile/access/canary approval remains with their normal process.
 
 Relayed owner order is MBP14/MBA13 first, then Paid as the first Civo canary.
 Protection/restore and installed owner acceptance remain separate; TE needs a
