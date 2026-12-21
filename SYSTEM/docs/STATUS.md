@@ -9,9 +9,9 @@ on both architectures and both GCP mirrors. [Publication evidence](planning/COGN
 separates source, tests, image digests, mirrors and defaults. Customer deployment
 and owner acceptance remain unverified.
 
-RC103 remains untagged. Corrected source `ce277b19` passes full integration,
+RC103 is tagged; image publication and qualification remain pending. Corrected source `ce277b19` passes full integration,
 validation and coverage (587/587; all 80% gates). [Qualification](planning/RC103_QUALIFICATION_2026-12-21.md)
-tracks source CI and matching public/private publisher/mirror gates. Relayed rollout
+records successful source CI and pending public/private publisher/mirror gates. Relayed rollout
 order is Macs first, then Paid as Civo canary; TE needs its separate agreed window.
 No installed-instance state is inferred here.
 

@@ -4,7 +4,7 @@
 
 Stable is **v1.9.12**, published and verified as GHCR/GitHub latest with both
 architectures and both GCP mirrors. Active development is Dashboard 2.0 on
-OpenClaw `2026.9.7`; RC103 remains an untagged candidate. Start with [Status](STATUS.md),
+OpenClaw `2026.9.7`; RC103 is tagged; image qualification remains pending. Start with [Status](STATUS.md),
 [stable publication evidence](planning/COGNEE_RELEASE_2026-12-20.md), and
 [current RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md).
 Deployment and owner acceptance remain separate. Older dated records retain their
