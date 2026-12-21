@@ -11,6 +11,7 @@ import assert from 'assert'
 import { EventEmitter } from 'events'
 import { listActiveTurns, cancelTurn, registerTurn, releaseTurn } from '../lib/agent-turns'
 import { getAgentLifecycleGeneration } from '../lib/workspace'
+import { defaultDashboardChatSeed } from '../lib/dashboard-chat-conversations'
 
 const GREEN = '\x1b[32m'
 const RED = '\x1b[31m'
@@ -73,6 +74,16 @@ function writeAgent(workspacePath: string, agentId: string, identityContent?: st
   if (typeof identityContent === 'string') {
     fs.writeFileSync(path.join(agentDir, 'IDENTITY.md'), identityContent, 'utf-8')
   }
+}
+
+// Successful turns persist this workspace receipt. Native/legacy fixtures must
+// establish the same ownership instead of relying on an agent-global pointer.
+function ownFixtureConversation(workspacePath: string, agentId: string, sessionId: string) {
+  const directory = path.join(workspacePath, 'SYSTEM', 'dashboard-chat')
+  fs.mkdirSync(directory, { recursive: true })
+  fs.writeFileSync(path.join(directory, `${agentId}.json`), JSON.stringify({
+    activeSeed: defaultDashboardChatSeed(agentId), activeSessionId: sessionId, ended: [],
+  }))
 }
 
 function getRouteHandler(method: 'get' | 'post' | 'put' | 'patch' | 'delete', routePath: string) {
@@ -2144,7 +2155,7 @@ async function run() {
     }))
   })
 
-  await test('chat messages route falls back to the newest explicit session file when the legacy dashboard mapping is missing', async () => {
+  await test('chat messages never guess ownership from the newest unscoped legacy file', async () => {
     writeAgent(workspacePath, 'history-agent', [
       '# IDENTITY.md',
       '**Name:** history-agent',
@@ -2193,8 +2204,8 @@ async function run() {
     assert.strictEqual(res.statusCode, 200, 'Expected chat history route success')
     assert.deepStrictEqual(
       res.jsonBody?.messages?.map((message: any) => message.content),
-      ['Hello there', 'Hi from explicit session history'],
-      'Expected chat history to load from explicit session files even without a dashboard mapping'
+      [],
+      'Unscoped history without a workspace receipt or runtime header must remain private'
     )
   })
 
@@ -2211,7 +2222,7 @@ async function run() {
       CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT);
       CREATE TABLE session_transcript_index_state (session_id TEXT, needs_rebuild INTEGER);
       CREATE TABLE session_transcript_active_events (session_id TEXT, event_seq INTEGER, active_position INTEGER);
-      INSERT INTO session_nodes VALUES ('agent:native-history-agent:dashboard-chat', 'native-window');
+      INSERT INTO session_nodes VALUES ('${defaultDashboardChatSeed('native-history-agent')}', 'native-window');
       INSERT INTO session_windows VALUES ('native-window');
       INSERT INTO session_transcript_index_state VALUES ('native-window', 0);
       INSERT INTO session_transcript_active_events VALUES ('native-window', 1, 0), ('native-window', 2, 1);
@@ -2220,6 +2231,7 @@ async function run() {
     insert.run('native-window', 1, JSON.stringify({ type: 'message', message: { role: 'user', content: 'Synthetic question', timestamp: 1 } }))
     insert.run('native-window', 2, JSON.stringify({ type: 'message', message: { role: 'assistant', content: [{ type: 'text', text: 'Synthetic answer' }], timestamp: 2 } }))
     db.close()
+    ownFixtureConversation(workspacePath, 'native-history-agent', 'native-window')
     const handler = getRouteHandler('get', '/:id/chat/messages')
     for (let reopen = 0; reopen < 2; reopen++) {
       const res = makeRes()
@@ -2247,7 +2259,7 @@ async function run() {
       CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT, created_at INTEGER, event_zstd BLOB, event_utf8_bytes INTEGER);
       CREATE TABLE session_transcript_index_state (session_id TEXT, needs_rebuild INTEGER);
       CREATE TABLE session_transcript_active_events (session_id TEXT, event_seq INTEGER, active_position INTEGER);
-      INSERT INTO session_nodes VALUES ('agent:compressed-history-agent:dashboard-chat', 'compact-window');
+      INSERT INTO session_nodes VALUES ('${defaultDashboardChatSeed('compressed-history-agent')}', 'compact-window');
       INSERT INTO session_windows VALUES ('compact-window');
       INSERT INTO session_transcript_index_state VALUES ('compact-window', 0);
       INSERT INTO session_transcript_active_events VALUES ('compact-window', 1, 0), ('compact-window', 2, 1);
@@ -2257,6 +2269,7 @@ async function run() {
     insert.run('compact-window', 1, JSON.stringify({ type: 'message', id: 'evt-q', message: { role: 'user', content: 'Design an API', timestamp: 1 } }), null)
     insert.run('compact-window', 2, null, zstd.zstdCompressSync(Buffer.from(JSON.stringify({ type: 'message', id: 'evt-a', message: { role: 'assistant', content: [{ type: 'text', text: answer }], timestamp: 2 } }))))
     db.close()
+    ownFixtureConversation(workspacePath, 'compressed-history-agent', 'compact-window')
 
     const handler = getRouteHandler('get', '/:id/chat/messages')
     const res = makeRes()
@@ -2289,7 +2302,7 @@ async function run() {
       CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT);
       CREATE TABLE session_transcript_index_state (session_id TEXT, needs_rebuild INTEGER);
       CREATE TABLE session_transcript_active_events (session_id TEXT, event_seq INTEGER, active_position INTEGER);
-      INSERT INTO session_nodes VALUES ('agent:reset-boundary-agent:dashboard-chat', 'w');
+      INSERT INTO session_nodes VALUES ('${defaultDashboardChatSeed('reset-boundary-agent')}', 'w');
       INSERT INTO session_windows VALUES ('w');
       INSERT INTO session_transcript_index_state VALUES ('w', 0);
     `)
@@ -2306,6 +2319,7 @@ async function run() {
       db.prepare('INSERT INTO session_transcript_active_events VALUES (?, ?, ?)').run('w', index + 1, index)
     })
     db.close()
+    ownFixtureConversation(workspacePath, 'reset-boundary-agent', 'w')
     const res = makeRes()
     await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), res)
     assert.deepStrictEqual(res.jsonBody.messages.map((message: any) => message.content), ['Kept question', 'Kept reply', 'After the reset'])
@@ -2323,7 +2337,7 @@ async function run() {
     db.exec(`
       CREATE TABLE session_nodes (session_key TEXT, current_session_id TEXT);
       CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT);
-      INSERT INTO session_nodes VALUES ('agent:internal-prompt-agent:dashboard-chat', 'w');
+      INSERT INTO session_nodes VALUES ('${defaultDashboardChatSeed('internal-prompt-agent')}', 'w');
     `)
     const events = [
       { type: 'message', id: 'e1', message: { role: 'user', content: 'Write an essay on maps', timestamp: 1 } },
@@ -2333,6 +2347,7 @@ async function run() {
     ]
     events.forEach((event, index) => db.prepare('INSERT INTO transcript_events VALUES (?, ?, ?)').run('w', index + 1, JSON.stringify(event)))
     db.close()
+    ownFixtureConversation(workspacePath, 'internal-prompt-agent', 'w')
     const res = makeRes()
     await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), res)
     assert.deepStrictEqual(res.jsonBody.messages.map((message: any) => message.content), ['Write an essay on maps', 'Maps began as sketches.', 'Thanks'])
@@ -2359,7 +2374,8 @@ async function run() {
 
     const sessionsDir = path.join(tmpHome, '.openclaw', 'agents', 'current-history-agent', 'sessions')
     fs.mkdirSync(sessionsDir, { recursive: true })
-    fs.writeFileSync(path.join(sessionsDir, 'agent-current-history-explicit-gpt-4o-mini.jsonl'), [
+    const currentHistorySid = require('../lib/agent-execution').scopeSessionIdToModel(defaultDashboardChatSeed('current-history-agent'), 'openai/gpt-4o-mini')
+    fs.writeFileSync(path.join(sessionsDir, `${currentHistorySid}.jsonl`), [
       JSON.stringify({
         type: 'message',
         timestamp: 1,
@@ -2423,7 +2439,7 @@ async function run() {
     ].join('\n'))
 
     // Same scoped session id the route resolves for the dashboard chat key.
-    const sid = scopeSessionIdToModel('agent:mixed-agent:dashboard-chat', 'anthropic/claude-sonnet-4-20250514')
+    const sid = scopeSessionIdToModel(defaultDashboardChatSeed('mixed-agent'), 'anthropic/claude-sonnet-4-20250514')
 
     // OpenClaw session file: an early turn (ts=1), an EMPTY-content turn (must survive archiving),
     // and a late turn. The empty row carries a top-level timestamp (100) that DISAGREES with its
@@ -2492,6 +2508,7 @@ async function run() {
     fs.mkdirSync(archiveDir, { recursive: true })
 
     fs.writeFileSync(path.join(archiveDir, '1781888896343-agent-archive-agent-dashboard-chat--abcd1234.jsonl'), [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({
         type: 'message',
         timestamp: 1,
@@ -2523,6 +2540,7 @@ async function run() {
     ].join('\n'), 'utf-8')
 
     fs.writeFileSync(path.join(archiveDir, '1781888896343-agent-archive-agent-dashboard-chat--abcd1234.trajectory.jsonl'), [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({ type: 'step', value: 'ignored' }),
     ].join('\n'), 'utf-8')
 
@@ -2564,6 +2582,7 @@ async function run() {
     fs.mkdirSync(archiveDir, { recursive: true })
 
     fs.writeFileSync(path.join(archiveDir, '1781888896343-agent-runtime-only-archive-agent-dashboard-chat--runtime.jsonl'), [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({
         type: 'message',
         timestamp: 1,
@@ -2607,6 +2626,7 @@ async function run() {
 
     const archiveFilename = '1781888896343-agent-cached-title-archive-agent-dashboard-chat--cached.jsonl'
     fs.writeFileSync(path.join(archiveDir, archiveFilename), [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({
         type: 'message',
         timestamp: 1,
@@ -2664,6 +2684,7 @@ async function run() {
 
     const archivePath = path.join(archiveDir, '0-agent-bad-timestamp-archive-agent-dashboard-chat--legacy.jsonl')
     fs.writeFileSync(archivePath, [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({
         type: 'message',
         timestamp: 2,
@@ -2712,6 +2733,7 @@ async function run() {
 
     const archiveFilename = '1781888896343-agent-restore-agent-dashboard-chat--abcd1234.jsonl'
     fs.writeFileSync(path.join(archiveDir, archiveFilename), [
+      JSON.stringify({ type: 'session', cwd: workspacePath }),
       JSON.stringify({
         type: 'message',
         timestamp: 1,
@@ -2796,7 +2818,8 @@ async function run() {
         db.prepare('INSERT INTO session_transcript_active_events VALUES (?, ?, ?)').run(sessionId, index + 1, index)
       })
     }
-    addSession(`agent:${id}:dashboard-chat`, 'old-window', [['user', 'Old question'], ['assistant', 'Old answer']])
+    addSession(defaultDashboardChatSeed(id), 'old-window', [['user', 'Old question'], ['assistant', 'Old answer']])
+    ownFixtureConversation(workspacePath, id, 'old-window')
     const history = async () => {
       const res = makeRes()
       await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), res)
@@ -2867,7 +2890,7 @@ async function run() {
     // session under it and the agent would remember none of it.
     const archiveDir = path.join(tmpHome, '.openclaw', 'agents', id, 'sessions', 'archive')
     fs.mkdirSync(archiveDir, { recursive: true })
-    fs.writeFileSync(path.join(archiveDir, 'legacy-chat_2026-01-01_1767225600000.jsonl'), JSON.stringify({ type: 'message', message: { role: 'user', content: 'Legacy question', timestamp: 1 } }))
+    fs.writeFileSync(path.join(archiveDir, 'legacy-chat_2026-01-01_1767225600000.jsonl'), JSON.stringify({ type: 'session', cwd: workspacePath }) + '\n' + JSON.stringify({ type: 'message', message: { role: 'user', content: 'Legacy question', timestamp: 1 } }))
     fs.writeFileSync(path.join(archiveDir, '.titles.json'), JSON.stringify({ 'legacy-chat_2026-01-01_1767225600000.jsonl': 'Legacy thread' }))
     const legacyList = makeRes()
     await getRouteHandler('get', '/:id/chat/archives')(makeReq({ params: { id } }), legacyList)
@@ -2897,7 +2920,7 @@ async function run() {
     fs.rmSync(recordPath)
   })
 
-  await test('legacy Clear refuses imported session pointers outside the agent directory', async () => {
+  await test('Clear ignores untrusted imported pointers and preserves foreign sessions', async () => {
     const id = 'legacy-session-boundary'
     writeAgent(workspacePath, id, '**Name:** Legacy boundary\n**Model:** openai/gpt-4o-mini\n')
     const sessions = path.join(tmpHome, '.openclaw', 'agents', id, 'sessions')
@@ -2907,16 +2930,16 @@ async function run() {
     const foreignFile = path.join(foreign, 'private.jsonl')
     fs.writeFileSync(foreignFile, JSON.stringify({ type: 'message', message: { role: 'user', content: 'Foreign private fixture', timestamp: 1 } }))
     const index = path.join(sessions, 'sessions.json')
-    fs.writeFileSync(index, JSON.stringify({ [`agent:${id}:dashboard-chat`]: { sessionId: '../../foreign-session-boundary/sessions/private' } }))
+    fs.writeFileSync(index, JSON.stringify({ [defaultDashboardChatSeed(id)]: { sessionId: '../../foreign-session-boundary/sessions/private' } }))
     const beforeIndex = fs.readFileSync(index), beforeForeign = fs.readFileSync(foreignFile)
     const res = makeRes()
     await getRouteHandler('delete', '/:id/chat/messages')(makeReq({ params: { id } }), res)
-    assert.strictEqual(res.statusCode, 500)
-    assert.match(String(res.jsonBody.error), /Invalid stored session id/)
+    assert.strictEqual(res.statusCode, 200)
+    assert.deepStrictEqual(res.jsonBody, { ok: true, archived: false }, 'An untrusted pointer must never become an owned archive')
     assert.deepStrictEqual(fs.readFileSync(foreignFile), beforeForeign)
     assert.deepStrictEqual(fs.readFileSync(index), beforeIndex)
     assert(!fs.existsSync(path.join(sessions, 'archive')), 'Invalid metadata cannot create an archive of foreign content')
-    assert(!fs.existsSync(path.join(workspacePath, 'SYSTEM', 'dashboard-chat', `${id}.json`)))
+    assert.deepStrictEqual(require('../lib/dashboard-chat-conversations').readDashboardChatConversations(id).ended, [], 'Foreign content must not enter this workspace history')
   })
 
   await test('Clear, Reset and Continue reject running, queued and cancelling turns without changing the conversation', async () => {
@@ -2958,7 +2981,7 @@ async function run() {
     const id = 'mixed-runtime-clear-agent'
     writeAgent(workspacePath, id, '**Name:** Mixed runtime\n**Model:** anthropic/claude-sonnet-4-20250514\n**Runtime:** claude\n')
     const { scopeSessionIdToModel } = require('../lib/agent-execution')
-    const sid = scopeSessionIdToModel(`agent:${id}:dashboard-chat`, 'anthropic/claude-sonnet-4-20250514')
+    const sid = scopeSessionIdToModel(defaultDashboardChatSeed(id), 'anthropic/claude-sonnet-4-20250514')
     const nativeDir = path.join(tmpHome, '.openclaw', 'agents', id, 'agent')
     fs.mkdirSync(nativeDir, { recursive: true })
     const nativePath = path.join(nativeDir, 'openclaw-agent.sqlite')
@@ -3005,7 +3028,7 @@ async function run() {
     const directory = path.join(tmpHome, '.openclaw', 'agents', id, 'sessions', 'archive')
     fs.mkdirSync(directory, { recursive: true })
     const filename = 'legacy_2026-01-01_1767225600000.jsonl'
-    fs.writeFileSync(path.join(directory, filename), JSON.stringify({ type: 'message', message: { role: 'user', content: 'Old exported context', timestamp: 1 } }))
+    fs.writeFileSync(path.join(directory, filename), JSON.stringify({ type: 'session', cwd: workspacePath }) + '\n' + JSON.stringify({ type: 'message', message: { role: 'user', content: 'Old exported context', timestamp: 1 } }))
     fs.writeFileSync(path.join(directory, '.titles.json'), JSON.stringify({ [filename]: 'Old exported context' }))
     const list = makeRes()
     await getRouteHandler('get', '/:id/chat/archives')(makeReq({ params: { id } }), list)
@@ -3021,7 +3044,7 @@ async function run() {
   }))
 
   for (const [id, legacy] of [['native--history-', false], ['native-history-' + 'very-long-agent-'.repeat(5), false], ['older-native', true], ['older-native--' + 'long-agent-'.repeat(5), true]] as const) {
-    await test(`native chat lifecycle preserves compressed replies and exact context for ${id}`, async () => {
+    await test(`native chat lifecycle preserves owned compressed replies and exact context for ${id}${legacy ? " with a recovery receipt" : ""}`, async () => {
       const { DatabaseSync } = require('node:sqlite')
       const { zstdCompressSync } = require('zlib')
       const { scopeSessionIdToModel, resolveAgentExecutionConfig } = require('../lib/agent-execution')
@@ -3031,7 +3054,7 @@ async function run() {
       if (legacy) fs.utimesSync(identityPath, 1782864000, 1782864000)
       const model = resolveAgentExecutionConfig(id).model
       const stamp = Math.floor(fs.statSync(path.join(workspacePath, 'AGENTS', id, 'IDENTITY.md')).mtimeMs).toString(36)
-      const seed = legacy ? `dashboard-${id}-${stamp}-chat` : `agent:${id}:dashboard-chat`
+      const seed = legacy ? `dashboard-${id}-${stamp}-chat` : defaultDashboardChatSeed(id)
       const sanitize = (value: string) => value.replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
       const base = sanitize(seed), combined = `${base}-${sanitize(model || '').slice(0, 24)}`
       // Historical fixture: pre-receipt builds used a timestamp and an 8-character SHA-1 suffix.
@@ -3064,13 +3087,22 @@ async function run() {
       db.prepare('INSERT INTO session_transcript_active_events VALUES (?, 1, 0)').run('unrelated-newest')
       db.close()
       if (legacy) {
+        const unownedBefore = fs.readFileSync(filename)
+        const unowned = makeRes()
+        await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), unowned)
+        assert.strictEqual(unowned.statusCode, 200)
+        assert.deepStrictEqual(unowned.jsonBody.messages, [], 'A name/timestamp cannot attribute old native history')
+        assert.deepStrictEqual(fs.readFileSync(filename), unownedBefore)
+        assert(!conversations.readDashboardChatConversations(id).activeSessionId)
+        ownFixtureConversation(workspacePath, id, sid)
+        const receipt = JSON.stringify(conversations.readDashboardChatConversations(id))
         const rebuilding = new DatabaseSync(filename)
         rebuilding.prepare('UPDATE session_transcript_index_state SET needs_rebuild = 1 WHERE session_id = ?').run(sid)
         rebuilding.close()
         const unavailable = makeRes()
         await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), unavailable)
-        assert.strictEqual(unavailable.statusCode, 500, 'A stale legacy index must be reported, not silently treated as empty')
-        assert(!conversations.readDashboardChatConversations(id).activeSessionId, 'Failed recovery cannot pin an unusable session')
+        assert.strictEqual(unavailable.statusCode, 500, 'An owned but unreadable native index must fail clearly')
+        assert.strictEqual(JSON.stringify(conversations.readDashboardChatConversations(id)), receipt, 'A failed read cannot replace the ownership receipt')
         const ready = new DatabaseSync(filename)
         ready.prepare('UPDATE session_transcript_index_state SET needs_rebuild = 0 WHERE session_id = ?').run(sid)
         ready.close()
@@ -3078,41 +3110,21 @@ async function run() {
           const invalid = new DatabaseSync(filename)
           invalid.prepare('INSERT INTO session_nodes VALUES (?, ?)').run(`agent:${id}:dashboard-chat`, pointer)
           invalid.close()
-          const unsafePointer = makeRes()
-          await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), unsafePointer)
-          assert.strictEqual(unsafePointer.statusCode, 500)
-          assert.match(unsafePointer.jsonBody.error, /Invalid stored session id/)
-          assert(!conversations.readDashboardChatConversations(id).activeSessionId)
+          const pointerBytes = fs.readFileSync(filename)
+          const isolated = makeRes()
+          await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), isolated)
+          assert.strictEqual(isolated.statusCode, 200)
+          assert.deepStrictEqual(isolated.jsonBody.messages.map((m: any) => m.content), ['Remember this conversation', reply], 'A global pointer must not redirect an explicitly owned conversation')
+          assert.deepStrictEqual(fs.readFileSync(filename), pointerBytes)
+          assert.strictEqual(JSON.stringify(conversations.readDashboardChatConversations(id)), receipt)
           const remove = new DatabaseSync(filename)
           remove.prepare('DELETE FROM session_nodes WHERE session_key = ?').run(`agent:${id}:dashboard-chat`)
           remove.close()
         }
-        const cleanPointer = new DatabaseSync(filename)
-        cleanPointer.prepare('DELETE FROM session_nodes WHERE session_key = ?').run(`agent:${id}:dashboard-chat`)
-        cleanPointer.close()
-        const matches = new DatabaseSync(filename)
-        const alternate = scopeSessionIdToModel(seed, model)
-        assert.notStrictEqual(alternate, sid)
-        matches.prepare('INSERT INTO session_windows VALUES (?)').run(alternate)
-        matches.prepare('INSERT INTO session_transcript_index_state VALUES (?, 0)').run(alternate)
-        matches.prepare('INSERT INTO transcript_events VALUES (?, 1, ?, NULL)').run(alternate, event('assistant', 'Another exact legacy match'))
-        matches.prepare('INSERT INTO session_transcript_active_events VALUES (?, 1, 0)').run(alternate)
-        matches.close()
-        const ambiguous = makeRes()
-        await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), ambiguous)
-        assert.strictEqual(ambiguous.statusCode, 500)
-        assert.match(ambiguous.jsonBody.error, /multiple matching sessions/)
-        assert(!conversations.readDashboardChatConversations(id).activeSessionId)
-        const removeAlternate = new DatabaseSync(filename)
-        for (const table of ['session_windows', 'session_transcript_index_state', 'transcript_events', 'session_transcript_active_events']) {
-          removeAlternate.prepare(`DELETE FROM ${table} WHERE session_id = ?`).run(alternate)
-        }
-        removeAlternate.close()
         fs.utimesSync(identityPath, 1782864001, 1782864001)
         const changedIdentity = makeRes()
         await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), changedIdentity)
-        assert.deepStrictEqual(changedIdentity.jsonBody.messages, [], 'Unverifiable old seeds cannot select an unrelated or guessed conversation')
-        assert(!conversations.readDashboardChatConversations(id).activeSessionId)
+        assert.deepStrictEqual(changedIdentity.jsonBody.messages.map((m: any) => m.content), ['Remember this conversation', reply], 'A verified workspace receipt survives identity edits')
         fs.utimesSync(identityPath, 1782864000, 1782864000)
       }
       const before = fs.readFileSync(filename)
@@ -3157,7 +3169,7 @@ async function run() {
     const { DatabaseSync } = require('node:sqlite')
     const dbPath = path.join(nativeDir, 'openclaw-agent.sqlite')
     const db = new DatabaseSync(dbPath)
-    const sid = scopeSessionIdToModel(`agent:${nativeId}:dashboard-chat`, 'openai/gpt-4o-mini')
+    const sid = scopeSessionIdToModel(defaultDashboardChatSeed(nativeId), 'openai/gpt-4o-mini')
     db.exec(`
       CREATE TABLE session_nodes (session_key TEXT, current_session_id TEXT);
       CREATE TABLE session_windows (session_id TEXT);
@@ -3177,7 +3189,7 @@ async function run() {
     // runtime reset moves, so Reset must archive it the way Clear does.
     const runtimeId = 'reset-runtime-agent'
     writeAgent(workspacePath, runtimeId, '**Name:** Reset runtime\n**Model:** anthropic/claude-sonnet-4-20250514\n**Runtime:** claude\n')
-    const runtimeSid = scopeSessionIdToModel(`agent:${runtimeId}:dashboard-chat`, 'anthropic/claude-sonnet-4-20250514')
+    const runtimeSid = scopeSessionIdToModel(defaultDashboardChatSeed(runtimeId), 'anthropic/claude-sonnet-4-20250514')
     const transcriptDir = path.join(workspacePath, 'SYSTEM', 'runtime-transcripts', runtimeId)
     fs.mkdirSync(transcriptDir, { recursive: true })
     fs.writeFileSync(path.join(transcriptDir, `${runtimeSid}.jsonl`), JSON.stringify({ role: 'user', content: 'Runtime question', ts: 1 }) + '\n')
@@ -3251,7 +3263,7 @@ async function run() {
         filename: '../escape.jsonl',
       },
     }), res)
-    assert.strictEqual(res.statusCode, 400, 'Expected archive path traversal delete to return HTTP 400')
+    assert.strictEqual(res.statusCode, 404, 'Unowned or traversing archive deletes must not disclose a target')
   })
 
   // The history route normalizes stored replies: a JSON example or a code block the agent wrote
@@ -3266,13 +3278,14 @@ async function run() {
     db.exec(`
       CREATE TABLE session_nodes (session_key TEXT, current_session_id TEXT);
       CREATE TABLE transcript_events (session_id TEXT, seq INTEGER, event_json TEXT);
-      INSERT INTO session_nodes VALUES ('agent:fenced-history-agent:dashboard-chat', 'fenced-window');
+      INSERT INTO session_nodes VALUES ('${defaultDashboardChatSeed('fenced-history-agent')}', 'fenced-window');
     `)
     const answer = 'Request:\n\n```json\n{\n  "target_url": "https://example.com/a",\n  "tags": ["a", "b"]\n}\n```\n\n```ts\nconst first = items[m]\n```'
     const insert = db.prepare('INSERT INTO transcript_events VALUES (?, ?, ?)')
     insert.run('fenced-window', 1, JSON.stringify({ type: 'message', message: { role: 'user', content: 'Show the request', timestamp: 1 } }))
     insert.run('fenced-window', 2, JSON.stringify({ type: 'message', message: { role: 'assistant', content: [{ type: 'text', text: answer }], timestamp: 2 } }))
     db.close()
+    ownFixtureConversation(workspacePath, 'fenced-history-agent', 'fenced-window')
 
     const res = makeRes()
     await getRouteHandler('get', '/:id/chat/messages')(makeReq({ params: { id } }), res)
@@ -3752,7 +3765,7 @@ async function run() {
       const { scopeSessionIdToModel, resolveAgentExecutionConfig } = require('../lib/agent-execution')
       assert.strictEqual(
         spawnArgs[spawnArgs.indexOf('--session-id') + 1],
-        scopeSessionIdToModel('agent:openclaw-dashboard-chat:dashboard-chat', resolveAgentExecutionConfig('openclaw-dashboard-chat').model),
+        scopeSessionIdToModel(defaultDashboardChatSeed('openclaw-dashboard-chat'), resolveAgentExecutionConfig('openclaw-dashboard-chat').model),
       )
 
       // Prove there is no timer standing between "still working" and "killed": letting the fake
