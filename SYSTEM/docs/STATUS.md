@@ -2,17 +2,19 @@
 
 **Maintenance source version**: v1.9.12
 **Development line**: 2.0.0 on main / RC103
-**Updated**: December 19, 2026
+**Updated**: December 21, 2026
 
 1.9.12 repairs Cognee duplicate discovery and maintenance dependency advisories,
 while preserving explicit plugin choices and persisted state. The pinned runtime
 remains OpenClaw v2026.6.11. The owner authorized a mock Cognee backend because
 no live test backend is available; this is not live embedding/graph acceptance.
 
-[Current release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md) records
+[Current release evidence](planning/COGNEE_RELEASE_2026-12-20.md) records
 source validation, images, mirror digests and default activation independently.
 A version heading or successful build does not establish fleet deployment.
-RC103 remains a separate candidate and retains its own acceptance gates.
+1.9.12 publication, both architectures and both GCP mirrors passed verification.
+Paid deployment and CLI/Web catalog activation remain unverified.
+RC103 remains untagged; see [current qualification and remaining gates](planning/RC103_QUALIFICATION_2026-12-21.md).
 
 ## Historical July 20 checkpoint
 

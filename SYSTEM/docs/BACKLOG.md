@@ -1,7 +1,9 @@
 # Backlog
 
-December 19 maintenance checkpoint: use the [1.9.12 release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
+December 21 status: 1.9.12 is published and verified as GHCR latest and the stable GitHub release. Use the [1.9.12 release evidence](planning/COGNEE_RELEASE_2026-12-20.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
 
+
+Current remaining work: complete [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md), obtain deployment/owner acceptance through CLI/Web, and review the remaining dependency Moderate findings during the week of December 21. Superseded Cognee snapshots are in the [planning archive](planning/archive/README.md).
 
 > Last updated: July 20, 2026
 > Completed and verified work is archived into [CHANGELOG.md](/Users/maximilien/github/Maximilien-ai/clawmax-codex/CHANGELOG.md) and historical notes under `SYSTEM/docs/**/archive/`

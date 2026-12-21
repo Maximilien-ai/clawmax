@@ -1,5 +1,7 @@
 # Cognee repair stopping point — December 18, 2026
 
+Historical stopping point; see [current publication evidence](../COGNEE_RELEASE_2026-12-20.md) and [remaining RC103 gates](../RC103_QUALIFICATION_2026-12-21.md).
+
 Owner requested RC103 plus maintenance 1.9.12 intended for 1.9 defaults, then
 requested a stopping point within ten minutes. Source repair is committed/pushed;
 release publication/default activation is still pending validation.

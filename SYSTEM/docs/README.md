@@ -1,9 +1,11 @@
 # ClawMax Documentation
 
-> Last updated: December 19, 2026
+> Last updated: December 21, 2026
 
-This source branch maintains **1.9.12** on OpenClaw v2026.6.11. The separate main/RC103 line owns 2.0. Start with [Status](STATUS.md) and [Cognee release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md); publication, defaults and deployment are distinct gates.
+This source branch maintains **1.9.12** on OpenClaw v2026.6.11. The separate main/RC103 line owns 2.0. Start with [Status](STATUS.md) and [Cognee release evidence](planning/COGNEE_RELEASE_2026-12-20.md); publication, defaults and deployment are distinct gates.
 
+
+See also [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md) and [archived release snapshots](planning/archive/README.md).
 
 ## Active Documents
 

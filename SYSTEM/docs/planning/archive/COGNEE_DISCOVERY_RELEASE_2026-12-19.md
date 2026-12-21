@@ -1,6 +1,6 @@
 # Cognee managed-install repair — December 19, 2026
 
-This is the current execution record; December 18 checkpoint files are historical.
+Historical execution snapshot, superseded by the [December 20 publication record](../COGNEE_RELEASE_2026-12-20.md) and [December 21 RC103 qualification](../RC103_QUALIFICATION_2026-12-21.md).
 No 1.9.12 stable/default or RC103 publication is established by this document.
 
 ## Correct root cause and implementation

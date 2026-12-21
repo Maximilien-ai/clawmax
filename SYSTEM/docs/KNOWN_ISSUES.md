@@ -1,7 +1,9 @@
 # ClawMax Known Issues & Limitations
 
-December 19 maintenance checkpoint: use the [1.9.12 release evidence](planning/COGNEE_DISCOVERY_RELEASE_2026-12-19.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
+December 21 status: 1.9.12 is published and verified as GHCR latest and the stable GitHub release. Use the [1.9.12 release evidence](planning/COGNEE_RELEASE_2026-12-20.md) for Cognee, dependency, image and default gates. Older dated entries below retain their original scope. Main/RC103 is separate 2.0 development.
 
+
+Current limits: live Cognee embedding/graph acceptance is unverified (mock authorized); customer rollout/acceptance remains separate. The maintenance production dependency audit retains 14 Moderate findings for Dashboard review during the week of December 21. [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md) tracks its distinct release gates.
 
 **Last Updated**: July 16, 2026
 **Current Version**: v1.9.8 release-candidate line

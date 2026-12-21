@@ -1,6 +1,6 @@
 # Changelog
 
-## [v1.9.12] - 2026-12-19
+## [v1.9.12] - 2026-12-20
 
 - Fix duplicate Cognee discovery between the packaged fallback and an existing global installation without an install receipt. Preserve installed files and explicit plugin policy, configuration and memory-slot selection.
 - Validate the selected plugin with native discovery, repeated startup, HTTP ingestion, memory_search/memory_get and backend-denial checks against the owner-authorized mock backend; keep fresh installs inactive by default.
