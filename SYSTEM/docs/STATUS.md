@@ -12,9 +12,9 @@ on both architectures and both GCP mirrors. [Publication evidence](planning/COGN
 separates source, tests, image digests, mirrors and defaults. Customer deployment
 and owner acceptance remain unverified.
 
-RC104 candidate source `2038b398` contains the startup validation-scope correction
-and representative synthetic persisted Cognee fixtures. Focused SDK, upstream
-recovery, TypeScript and all three Cognee layout tests pass. Full integration,
+RC104 candidate source `7e8c6222` contains the startup validation-scope correction
+and representative synthetic persisted Cognee fixtures. Independent runtime and acceptance-cleanup review passed. Focused SDK, upstream
+recovery, TypeScript, all three Cognee layouts and native probe ownership contracts pass. Full integration,
 validation, coverage and source CI are running; immutable publication, mirror and
 published-image native acceptance remain pending. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
 
