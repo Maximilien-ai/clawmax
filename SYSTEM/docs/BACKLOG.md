@@ -1,5 +1,8 @@
 # Backlog
 
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
 ## December 21 release follow-through
 
 [RC103 publication qualification](planning/RC103_QUALIFICATION_2026-12-21.md) passed, including both publishers, both mirror regions and native populated-persistence acceptance. CLI/Web own catalog, deployment and canary gates; protection/restore and owner acceptance remain explicit. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md) is complete and is not a pending image task.

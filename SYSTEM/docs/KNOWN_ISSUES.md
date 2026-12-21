@@ -1,5 +1,8 @@
 # ClawMax Known Issues And Limitations
 
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
 **Updated**: December 21, 2026
 **Stable version**: v1.9.12
 **Development track**: 2.0.0 / RC103

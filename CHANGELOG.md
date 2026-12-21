@@ -11,8 +11,9 @@ All notable changes to ClawMax are documented here.
 
 ## [Unreleased]
 
-### RC103 publication (December 21, 2026)
+### RC103 publication and subsequent actual-canary hold (December 21, 2026)
 
+- Hold further promotion after the actual MBP14 canary failed startup before authenticated readiness. A synthetic SDK reproduction demonstrates that mixed core-only/full-plugin validation can produce the selected-config-changed refusal without authored file changes; the actual profile cause remains unclassified. No retry or recovery is implied.
 - Publish immutable `v2.0.0-test-rc103` at `ce277b19` from the candidate line, with full 587/587 integration/validation/coverage, both public/combined publishers, both regional mirrors and native AMD64/ARM64 populated-persistence acceptance passing.
 - Retain exact [publication receipts](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md) and [security findings/limits](SYSTEM/docs/planning/RC103_SECURITY_2026-12-21.md). Installed acceptance and normal canary approvals remain separate; the broader candidate batch is not implied merged into main.
 

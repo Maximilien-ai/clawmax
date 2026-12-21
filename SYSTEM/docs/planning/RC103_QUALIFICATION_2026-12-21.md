@@ -1,9 +1,11 @@
 # RC103 qualification — December 21, 2026
 
-Status: source CI, full integration/validation/coverage, public and combined
-publishers, both images in both mirror regions, and native AMD64/ARM64 populated
-persistence/startup acceptance all passed. Publication is qualified for normal
-exact-image security/canary review; no canary or customer deployment is approved here.
+Status: **PROMOTION HOLD — actual MBP14 canary failed before authenticated readiness.**
+Earlier source/build/mirror/generic native checks remain recorded below, but do
+not establish actual-canary readiness. See the [concrete startup source finding](RC103_STARTUP_REFUSAL_2026-12-21.md).
+The exact emitted refusal is reproducible without authored file changes; the
+actual profile's underlying validation failure remains unresolved. CLI owns the
+original action's failure/rollback observation. No blind retry is qualified.
 
 ## Fixed source and completed gates
 
