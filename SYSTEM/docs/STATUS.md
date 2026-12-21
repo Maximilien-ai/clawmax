@@ -4,7 +4,7 @@
 
 
 **Stable version**: v1.9.12
-**Development line**: 2.0.0 / RC103
+**Development line**: 2.0.0 / RC104 qualification; RC103 unaccepted
 **Updated**: December 21, 2026
 
 1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
@@ -12,12 +12,18 @@ on both architectures and both GCP mirrors. [Publication evidence](planning/COGN
 separates source, tests, image digests, mirrors and defaults. Customer deployment
 and owner acceptance remain unverified.
 
-RC103 is published as `v2.0.0-test-rc103`, with both public/combined images, both
-mirror regions and native AMD64/ARM64 persistence/startup acceptance verified. Corrected source `ce277b19` passes full integration,
-validation and coverage (587/587; all 80% gates). [Qualification](planning/RC103_QUALIFICATION_2026-12-21.md)
-records successful source CI, publication/native gates and exact security limits. Relayed rollout
-order is Macs first, then Paid as Civo canary; TE needs its separate agreed window.
-No installed-instance state is inferred here.
+RC104 candidate source `2038b398` contains the startup validation-scope correction
+and representative synthetic persisted Cognee fixtures. Focused SDK, upstream
+recovery, TypeScript and all three Cognee layout tests pass. Full integration,
+validation, coverage and source CI are running; immutable publication, mirror and
+published-image native acceptance remain pending. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
+
+RC103 is published but unaccepted after the actual MBP14 failure. Its earlier
+587-check and image results remain historical automated evidence, not canary
+acceptance. CLI reports recovery to RC102 and cleared automatic retries; Dashboard
+did not independently inspect the customer runtime. RC104 qualification on MBP14
+first, then MBA13, belongs to CLI. Paid needs separate protection gates; no fleet
+rollout is implied by publication. The actual MBP14 validation trigger is unconfirmed.
 
 ## Historical November 16 checkpoint
 

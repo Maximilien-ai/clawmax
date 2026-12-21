@@ -92,3 +92,12 @@ its outcome and preservation evidence are not inferred here.
 No further MBA13/Paid/TE promotion is justified by earlier generic green runs.
 Requalification needs the actual failure class corrected and representative
 populated/profile startup acceptance, with normal protection and owner gates.
+
+## RC104 forward correction
+
+The demonstrated mismatch is now corrected in PR 467, candidate source
+`2038b39848c378095806a4c2afa3aed47a9a4211`. Focused regressions and representative
+synthetic persisted Cognee startup/restart fixtures pass; full qualification and
+publication are in progress. See [RC104 evidence](RC104_QUALIFICATION_2026-12-21.md).
+This does not resolve or identify the actual MBP14 validation issue by inference.
+RC103 remains unaccepted and its immutable identities remain unchanged.

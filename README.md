@@ -30,10 +30,13 @@ ghcr.io/maximilien-ai/clawmax-dashboard:1.9.12
 See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-12-20.md).
 Publication does not establish a customer deployment or owner acceptance.
 
-Development remains **2.0.0** on OpenClaw `2026.9.7`. RC103 is published as `v2.0.0-test-rc103`. Its corrected source passes 587/587 full integration/validation checks
-and all coverage gates; both publishers, both mirror regions and native AMD64/ARM64
-persistence/startup acceptance passed. Deployment and owner acceptance remain separate.
-See [RC103 qualification](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md).
+Development remains **2.0.0** on OpenClaw `2026.9.7`. RC104 is being qualified
+for the demonstrated startup validation-scope mismatch; it is not tagged or
+published yet. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md)
+separates focused source tests from pending full release and image gates.
+RC103 remains unaccepted after the actual MBP14 startup failure; its earlier
+[automated publication results](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md)
+do not override that failure. Its existing tags and image bytes are preserved.
 
 ## 🛠 Current Development Line: 2.0.0
 

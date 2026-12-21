@@ -11,6 +11,12 @@ All notable changes to ClawMax are documented here.
 
 ## [Unreleased]
 
+### RC104 startup correction in qualification (December 21, 2026)
+
+- Correct the demonstrated core/full validation-scope mismatch without disabling authored, environment or selection drift protection; invalid full validation remains stopped with bounded diagnostics.
+- Add actual-Cognee persisted explicit/global/managed-npm fixtures, mock ingest/recall and two authenticated gateway boots per layout. Focused checks pass; full release/image qualification remains pending.
+- Preserve RC103 tags/image bytes and its actual-canary rejection. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md) does not imply customer acceptance or fleet rollout.
+
 ### RC103 publication and subsequent actual-canary hold (December 21, 2026)
 
 - Hold further promotion after the actual MBP14 canary failed startup before authenticated readiness. A synthetic SDK reproduction demonstrates that mixed core-only/full-plugin validation can produce the selected-config-changed refusal without authored file changes; the actual profile cause remains unclassified. No retry or recovery is implied.

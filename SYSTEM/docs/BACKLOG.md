@@ -5,9 +5,19 @@
 
 ## December 21 release follow-through
 
-[RC103 publication qualification](planning/RC103_QUALIFICATION_2026-12-21.md) passed, including both publishers, both mirror regions and native populated-persistence acceptance. CLI/Web own catalog, deployment and canary gates; protection/restore and owner acceptance remain explicit. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md) is complete and is not a pending image task.
+Finish [RC104 qualification](planning/RC104_QUALIFICATION_2026-12-21.md): full
+integration/validation/coverage and source CI, independent source review, immutable
+public/combined publication, actual two-region mirrors and both-platform published
+startup acceptance. Then CLI qualifies MBP14 first and MBA13 second; Paid follows
+only after separate protection requirements. RC103 remains unaccepted, with its
+existing tags/image bytes preserved. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md)
+is complete and remains the stable default.
 
-During the week of December 21, review remaining dependency Moderate findings and respond to verified canary feedback. Main security/fixture PR #466 is CI-green but needs GitHub-required maintainer review; this documentation update depends on its normal merge. That review does not block the already-qualified RC103 artifacts. The soft plan for the week of December 28 is follow-up on unresolved stability/acceptance results before expanding scope. Older inventories below preserve their dated counts rather than claiming a new triage census.
+Review remaining Moderate dependencies by December 27 and respond to verified
+canary feedback. Main security/fixture PR #466 is CI-green but requires normal
+maintainer review; this docs PR depends on its main backport, while RC104 work is
+independent. Next week's soft plan is unresolved stability/acceptance follow-up
+before expanding scope. Historical inventories below retain their dated counts.
 
 ## Historical November 20 priorities: Now, Next and Future
 
