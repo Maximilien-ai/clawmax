@@ -2,9 +2,9 @@
 
 ## December 21 release follow-through
 
-Complete [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md) and the normal immutable publisher/mirror evidence. CLI/Web own catalog, deployment and canary gates; protection/restore and owner acceptance remain explicit. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md) is complete and is not a pending image task.
+[RC103 publication qualification](planning/RC103_QUALIFICATION_2026-12-21.md) passed, including both publishers, both mirror regions and native populated-persistence acceptance. CLI/Web own catalog, deployment and canary gates; protection/restore and owner acceptance remain explicit. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md) is complete and is not a pending image task.
 
-During the week of December 21, review remaining dependency Moderate findings and respond to verified canary feedback. The soft plan for the week of December 28 is follow-up on unresolved stability/acceptance results before expanding scope. Older inventories below preserve their dated counts rather than claiming a new triage census.
+During the week of December 21, review remaining dependency Moderate findings and respond to verified canary feedback. Main security/fixture PR #466 is CI-green but needs GitHub-required maintainer review; this documentation update depends on its normal merge. That review does not block the already-qualified RC103 artifacts. The soft plan for the week of December 28 is follow-up on unresolved stability/acceptance results before expanding scope. Older inventories below preserve their dated counts rather than claiming a new triage census.
 
 ## Historical November 20 priorities: Now, Next and Future
 

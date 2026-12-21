@@ -27,8 +27,9 @@ ghcr.io/maximilien-ai/clawmax-dashboard:1.9.12
 See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-12-20.md).
 Publication does not establish a customer deployment or owner acceptance.
 
-Development remains **2.0.0** on OpenClaw `2026.9.7`. RC103 is tagged; image publication and qualification remain pending. Its corrected source passes 587/587 full integration/validation checks
-and all coverage gates; source CI passed; matching image qualification remains separate.
+Development remains **2.0.0** on OpenClaw `2026.9.7`. RC103 is published as `v2.0.0-test-rc103`. Its corrected source passes 587/587 full integration/validation checks
+and all coverage gates; both publishers, both mirror regions and native AMD64/ARM64
+persistence/startup acceptance passed. Deployment and owner acceptance remain separate.
 See [RC103 qualification](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md).
 
 ## 🛠 Current Development Line: 2.0.0

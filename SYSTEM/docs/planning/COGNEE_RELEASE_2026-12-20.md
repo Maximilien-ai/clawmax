@@ -4,6 +4,8 @@ Current status supersedes the December 18/19 stopping-point snapshots. Version
 1.9.12 is the verified GHCR latest and stable GitHub release. Fleet deployment
 and CLI/Web catalog activation remain separate and unverified.
 
+For current RC103 source/publication/security results, see the [December 21 qualification](RC103_QUALIFICATION_2026-12-21.md); the RC103 section below retains its December 20 scope.
+
 ## Verified source and image
 
 - Exact publication source `d31185fd812002795a937ac336bda8fc931961f6`, immutable

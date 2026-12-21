@@ -11,6 +11,11 @@ All notable changes to ClawMax are documented here.
 
 ## [Unreleased]
 
+### RC103 publication (December 21, 2026)
+
+- Publish immutable `v2.0.0-test-rc103` at `ce277b19` from the candidate line, with full 587/587 integration/validation/coverage, both public/combined publishers, both regional mirrors and native AMD64/ARM64 populated-persistence acceptance passing.
+- Retain exact [publication receipts](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md) and [security findings/limits](SYSTEM/docs/planning/RC103_SECURITY_2026-12-21.md). Installed acceptance and normal canary approvals remain separate; the broader candidate batch is not implied merged into main.
+
 ### Historical RC98 source work (November 16, 2026)
 - Merge accepted provider-default fixes: use available OpenAI-compatible models without an OpenAI key and restore automatic OpenAI precedence when the key returns; retain explicit model choices and model-policy boundaries.
 - Recover verifiable older native chat sessions with durable exact continuation and preserve mixed-store precedence without rewriting runtime transcripts.
