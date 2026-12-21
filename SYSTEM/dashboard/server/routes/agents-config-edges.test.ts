@@ -1,4 +1,5 @@
 import assert from 'assert'
+import { prepareProvisionDirectory } from '../lib/provision-directory'
 import fs from 'fs'
 import os from 'os'
 import path from 'path'
@@ -404,6 +405,43 @@ async function run() {
     })
   })
 
+  for (const method of ['patch', 'put'] as const) {
+    await test(method + ' preserves roster and workspace files after session reset failure', async () => {
+      const dir = path.join(workspacePath, 'AGENTS', 'plain-agent')
+      const files = [path.join(tmpHome, '.openclaw', 'openclaw.json'), ...['IDENTITY.md', 'SOUL.md', 'TOOLS.md'].map(name => path.join(dir, name))]
+      const before = files.map(file => fs.readFileSync(file))
+      let resets = 0
+      await withAgentModelOverrides({
+        resetAgentSessionsForModelChange: () => { resets++; return { ok: false, error: 'synthetic reset failure' } },
+      }, async () => {
+        const configEdit = method === 'put'
+        const res = makeRes()
+        await getRouteHandler(method, configEdit ? '/:id/config' : '/:id/model')(makeReq({
+          params: { id: 'plain-agent' },
+          body: configEdit ? { identity: '# IDENTITY.md\n- **Name:** plain-agent\n- **Model:** openai/gpt-5\n', soul: '# SOUL\nChanged', tools: '# TOOLS\nChanged' } : { model: 'openai/gpt-5' },
+        }), res)
+        assert.strictEqual(resets, 1)
+        assert.strictEqual(res.statusCode, 500)
+        files.forEach((file, index) => assert.deepStrictEqual(fs.readFileSync(file), before[index]))
+      })
+    })
+  }
+
+  await test('missing identity fails before a model change can write runtime config', async () => {
+    let writes = 0
+    await withAgentModelOverrides({
+      upsertAgentModelInConfigFile: () => { writes++; return { ok: true } },
+    }, async () => {
+      const res = makeRes()
+      await getRouteHandler('patch', '/:id/model')(makeReq({
+        params: { id: 'missing-agent' }, body: { model: 'openai/gpt-5.4-mini' },
+      }), res)
+      assert.equal(res.statusCode, 404)
+      assert.equal(res.jsonBody.code, 'agent_identity_missing')
+      assert.equal(writes, 0)
+    })
+  })
+
   await test('model route updates IDENTITY.md and skips runtime reset when the model is unchanged', async () => {
     let resetCalls = 0
     await withAgentModelOverrides({
@@ -600,6 +638,32 @@ async function run() {
     })
     } finally {
       workspaceState.clearPinnedOpenClawWorkspaceState = originalClear
+    }
+  })
+
+  await test('failed or cancelled provisioning releases only its own empty workspace', () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'provision-directory-'))
+    const directory = path.join(root, 'agent')
+    try {
+      const fail = prepareProvisionDirectory(directory)
+      assert.throws(() => prepareProvisionDirectory(directory), /in progress/)
+      fail(false)
+      assert.ok(!fs.existsSync(directory))
+      const cancel = prepareProvisionDirectory(directory)
+      fail(false)
+      assert.ok(fs.existsSync(directory))
+      cancel(false)
+      assert.ok(!fs.existsSync(directory))
+      prepareProvisionDirectory(directory)(true)
+      prepareProvisionDirectory(directory)(false)
+      assert.ok(fs.existsSync(directory))
+      fs.rmdirSync(directory)
+      const partial = prepareProvisionDirectory(directory)
+      fs.writeFileSync(path.join(directory, 'notes.md'), 'keep')
+      partial(false)
+      assert.equal(fs.readFileSync(path.join(directory, 'notes.md'), 'utf8'), 'keep')
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
     }
   })
 

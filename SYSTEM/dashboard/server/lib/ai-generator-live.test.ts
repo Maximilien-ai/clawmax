@@ -36,22 +36,17 @@ async function main() {
     setRequestByokKeys({ openai: openaiKey } as any)
     const client = new OpenAI({ apiKey: openaiKey })
     const completion = await createChatCompletionWithCompatibilityRetry(client, {
-      model: 'gpt-5',
+      model: 'gpt-5.4-mini',
       messages: [{ role: 'user', content: 'Reply with OK' }],
-      max_completion_tokens: 5,
+      max_completion_tokens: 64,
+      reasoning_effort: 'none',
       temperature: 0,
     })
     const content = extractSmokeContent(completion)
     if (!content) {
-      const finishReason = String(completion?.choices?.[0]?.finish_reason || '').trim()
-      if (finishReason) {
-        console.log(`${GREEN}✓${RESET} Explicit GPT-5 completion succeeded (finish_reason=${finishReason})`)
-        console.log(`${GREEN}All tests passed${RESET}`)
-        return
-      }
-      throw new Error('Empty response from GPT-5 live smoke test')
+      throw new Error('Empty response from GPT-5.4 mini live smoke test')
     }
-    console.log(`${GREEN}✓${RESET} Explicit GPT-5 completion succeeded: ${content}`)
+    console.log(`${GREEN}✓${RESET} Explicit GPT-5.4 mini completion succeeded: ${content}`)
     console.log(`${GREEN}All tests passed${RESET}`)
   } catch (err: any) {
     const message = String(err?.message || '')

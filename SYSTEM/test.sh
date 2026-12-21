@@ -2474,6 +2474,11 @@ else
 fi
 
 echo -e "${YELLOW}→ Running AI Builder routing unit tests...${NC}"
+if node client/src/lib/dashboard-panels-render.test.mjs; then
+  pass "Builder prompt and agent chat initial render"
+else
+  fail "Builder prompt and agent chat initial render"
+fi
 if node client/src/lib/builderFallback.test.mjs; then
   pass "Builder local recommendation fallback"
 else
@@ -4009,17 +4014,17 @@ else
   fail "AI route unit tests"
 fi
 
-echo -e "${YELLOW}→ Running AI generator live GPT-5 smoke test...${NC}"
+echo -e "${YELLOW}→ Running AI generator live GPT-5.4 mini smoke test...${NC}"
 npx ts-node --transpileOnly server/lib/ai-generator-live.test.ts > /tmp/clawmax-ai-generator-live.out 2>&1 || true
 if grep -q "All tests passed" /tmp/clawmax-ai-generator-live.out; then
   if grep -q "Skipped" /tmp/clawmax-ai-generator-live.out; then
-    warn "AI generator live GPT-5 smoke test skipped (no SYSTEM_OPENAI_API_KEY configured)"
+    warn "AI generator live GPT-5.4 mini smoke test skipped (see provider diagnostic)"
   else
-    pass "AI generator live GPT-5 smoke test"
+    pass "AI generator live GPT-5.4 mini smoke test"
   fi
 else
   tail -n 40 /tmp/clawmax-ai-generator-live.out
-  fail "AI generator live GPT-5 smoke test"
+  fail "AI generator live GPT-5.4 mini smoke test"
 fi
 
 echo ""
