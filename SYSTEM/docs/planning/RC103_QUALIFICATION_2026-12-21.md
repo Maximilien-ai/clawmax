@@ -1,8 +1,9 @@
 # RC103 qualification — December 21, 2026
 
-Status: full integration/validation/coverage, source CI, public image publication
-and both public GCP mirror pulls passed. Combined publisher is running; its
-mirrors and native acceptance remain pending. Not canary-qualified yet.
+Status: source CI, full integration/validation/coverage, public and combined
+publishers, both images in both mirror regions, and native AMD64/ARM64 populated
+persistence/startup acceptance all passed. Publication is qualified for normal
+exact-image security/canary review; no canary or customer deployment is approved here.
 
 ## Fixed source and completed gates
 
@@ -87,50 +88,89 @@ Local diagnostics (temporary, not published release artifacts):
   The stable latest-release API still selects v1.9.12. Keep the RC draft until its
   matching combined qualification completes.
 
-## Combined qualification in progress
+## Combined publication and native acceptance verified
 
-- Normal [combined publisher 50896748716](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50896748716)
-  is running from private source `4e61ebb2afe817fd21099571d5472bef1328abc4`.
-  Both `base_tag` and `image_tag` are `2.0.0-test-rc103`; expected output is
-  `ghcr.io/maximilien-ai/clawmax-plugins:2.0.0-test-rc103`.
-- The combined tag was confirmed absent immediately before its single dispatch.
-  Record actual combined index/child digests and the original structured artifact
-  when the publisher succeeds. Prior observed duration: approximately 13 minutes.
-- Actual combined-image mirrors/pulls in both regions remain pending.
-- Then run normal Native Published Image Acceptance against the exact combined
-  digest with `public_ref=refs/tags/v2.0.0-test-rc103`. Its runners are native
-  ubuntu-24.04 amd64 and ubuntu-24.04-arm, with populated persistence/startup
-  checks; prior observed duration was approximately ten minutes.
-- Main-line documentation [PR #465](https://github.com/Maximilien-ai/clawmax/pull/465)
-  awaits focused [PR #466](https://github.com/Maximilien-ai/clawmax/pull/466),
-  source `0cd0eb64a7eb9bbac36274432834bc13bdce1468`. Its independently committed
-  dependency fix and test-only ownership fixture correction pass TypeScript,
-  audit, functional invocation, 92 agent routes, eight chat-turn checks and the
-  unchanged workspace-isolation regression. Normal
-  [CI 50892678801](https://github.com/Maximilien-ai/clawmax/actions/runs/50892678801)
-  remains pending; no main gate is waived and no broader RC batch is merged.
-  Maintenance active links are updated and three superseded snapshots archived.
+- Original [combined publisher 50896748716](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50896748716)
+  passed validation, runtime acceptance, build, native AMD64/ARM64 registry smoke
+  and original mirror-target recording. Private source:
+  `4e61ebb2afe817fd21099571d5472bef1328abc4`. Both dispatch inputs were
+  `2.0.0-test-rc103`, extending the exact public base above.
+- Image: `ghcr.io/maximilien-ai/clawmax-plugins:2.0.0-test-rc103`.
+- Index: `sha256:8abed6aeaa8dba7e0d52c09fe2589568f505ee3cbb4e5e37f4d39fc92b2c4336`.
+- amd64: `sha256:793c9554daa9a18ab000e70a0297f2c36e0d5da66fa4699dbb79f2280d43d225`.
+- arm64: `sha256:7d21661610480f361bb7c9ed5a24f544d888fe617941f787345c484070b31f62`.
+- [Combined mirror 50899504200](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50899504200)
+  passed both actual regional jobs. Each real receipt reports the exact combined
+  index, both architectures and `pullVerified: true`. Destinations:
+  `us-east1-docker.pkg.dev/clawmax-ai/clawmax-private/clawmax-plugins` and
+  `us-west1-docker.pkg.dev/clawmax-ai/clawmax-private/clawmax-plugins`.
+- [Native acceptance 50899588150](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50899588150)
+  passed populated persistence/startup on native `ubuntu-24.04` amd64 and
+  `ubuntu-24.04-arm` runners. Input was the exact combined digest above and
+  `public_ref=refs/tags/v2.0.0-test-rc103`. Workflow source is the private SHA above;
+  the checked acceptance script comes from the pinned public tag.
 
-## Publication and rollout boundaries
+## Original publisher-issued structured receipts
 
-The fixed source tag and public publication above are complete. The matching
-private combined publisher is already running; obtain its remaining qualification
-evidence without dispatching a duplicate build. Record original public/private sources,
-publisher runs, index and architecture digests, structured receipt, actual mirror
-jobs and verified pulls in both admitted regions. A green source CI alone is not
-that deliverable. Prior public image workflow duration was approximately 55 minutes.
+These are unchanged copies of the original successful publishers' downloaded
+`gcp-mirror-target` artifacts. Platform digests above were independently read from
+GHCR and matched to these index digests. Normal catalog verification uses the
+original run/artifact authority; no catalog import was constructed by Dashboard.
 
-The candidate's automatic asset workflow does not classify prereleases when it
-creates a missing GitHub release. Before pushing an approved RC tag, first create
-its draft prerelease at the exact candidate source, explicitly excluding it from
-latest selection. The asset workflow can then attach to that existing release.
-Publish the release as a prerelease after image qualification and recheck that
-the stable latest-release API still selects v1.9.12. Do not change the fixed source
-or briefly promote an RC to the stable default. The draft safeguard was applied
-before the RC103 tag push; do not create or move the tag again.
+Public:
 
-Relayed owner rollout order: MBP14 and MBA13 first, then Paid as the first Civo
-canary; TE volunteer only in a separately agreed window with 30 minutes' notice.
-CLI/Web own catalog registration and deployment gates. Protection, restore and
-customer acceptance remain separate. No deployment, restart or customer
-configuration change is performed by this qualification work.
+```json
+{"image_tag":"2.0.0-test-rc103","image_digest":"sha256:dfae9eb3f2a1b6247fc9e98f4505cb53365179cfc9e6871b7cf5c5dbdff6ca59","source_sha":"ce277b196985f5e482730053eafbf18ba94be522","run_id":"50885138712","workflow":"Test Container Image"}
+```
+
+Combined:
+
+```json
+{"image_tag":"2.0.0-test-rc103","image_digest":"sha256:8abed6aeaa8dba7e0d52c09fe2589568f505ee3cbb4e5e37f4d39fc92b2c4336","source_sha":"4e61ebb2afe817fd21099571d5472bef1328abc4","run_id":"50896748716","workflow":"Private ClawMax Plugins Image"}
+```
+
+## Security and approval boundaries
+
+The [exact RC103 dependency/security packet](RC103_SECURITY_2026-12-21.md) records
+fresh 21:14 UTC audits on public source `ce277b19`: Dashboard production has four
+Moderate, full graph eleven Moderate including production, zero High/Critical;
+optional Cognee production has zero findings. Expired legacy exceptions are not
+active RC103 waivers. Remaining Moderate findings need normal risk review;
+private/OS/toolchain graphs and the complete 2.0 audit are not claimed covered.
+Dashboard follow-up review is due during December 21–27, by December 27.
+
+Cognee actual-plugin ingest/recall used the owner-authorized mock; no live
+embedding/graph backend was available. Source provider-backed chat/workflow
+acceptance and native image persistence are separate verified gates. Neither
+establishes customer acceptance or a live Cognee backend.
+
+Web reports normal registrar `50900371712` succeeded and catalog publication
+`8bcb98fc-8d80-44ea-b8b2-1efc07cfe2ae` matches this combined source/index and both
+mirrors. This is attributed Web evidence, not a Dashboard catalog mutation or a
+claim of approval. Web reports `not_approved` and `canary=false`. Do not duplicate
+that registration. Exact-image security/profile/access/canary approval remains
+with the normal CLI/Web process.
+
+Relayed owner order is MBP14/MBA13 first, then Paid as the first Civo canary.
+Protection/restore and installed owner acceptance remain separate; TE needs a
+separate agreed window with 30 minutes' notice. Dashboard performed no customer
+restart, configuration suppression, catalog import or deployment.
+
+## Documentation follow-through and main review blocker
+
+Maintenance active release links are updated; three superseded Cognee snapshots
+are archived. Main-line [docs PR #465](https://github.com/Maximilien-ai/clawmax/pull/465)
+awaits focused [PR #466](https://github.com/Maximilien-ai/clawmax/pull/466).
+The latter has two independent commits: compatible cross-spawn remediation and
+test-only ownership fixtures, with no production privacy change or broader RC
+batch merge. Focused TypeScript/audit/invocation, 92 agent routes, eight chat-turn
+checks and unchanged isolation regression passed. Full
+[CI 50892678801](https://github.com/Maximilien-ai/clawmax/actions/runs/50892678801)
+and CodeQL passed at `0cd0eb64a7eb9bbac36274432834bc13bdce1468`.
+
+GitHub main policy reports `REVIEW_REQUIRED`; normal merge was blocked despite
+all checks passing. Repository auto-merge is disabled. No administrator bypass or
+policy change was used. PR #466 needs maintainer review/normal merge, then update
+#465 from main and rerun its normal checks. This main review is not a prerequisite
+to acceptance of the immutable RC103 source/images, which already contain the
+qualified remediation.
