@@ -780,6 +780,17 @@ if node --test "$SYSTEM_DIR/test-provider-keys.test.cjs"; then
 else
   fail "Integration provider credential parsing"
 fi
+if node "$SYSTEM_DIR/patch-openclaw-startup-validation.test.mjs"; then
+  pass "OpenClaw startup validation patch contracts"
+else
+  fail "OpenClaw startup validation patch contracts"
+fi
+if node "$SYSTEM_DIR/openclaw-startup-validation.integration.mjs" > /tmp/clawmax-startup-validation-sdk.out 2>&1; then
+  pass "OpenClaw startup validation scope, input drift and authenticated startup"
+else
+  cat /tmp/clawmax-startup-validation-sdk.out
+  fail "OpenClaw startup validation scope, input drift and authenticated startup"
+fi
 if bash "$SYSTEM_DIR/test-unit-environment.test.sh"; then
   pass "Unit/live environment separation"
 else

@@ -184,6 +184,7 @@ prepare_checkout() {
   # Rebuild cached artifacts when the maintained source compatibility patch changes.
   current_commit="${current_commit}:$(cksum < "$SCRIPT_DIR/patch-openclaw-roster-removal.mjs")"
   current_commit="${current_commit}:$(cksum < "$SCRIPT_DIR/patch-openclaw-fs-safe.mjs")"
+  current_commit="${current_commit}:$(cksum < "$SCRIPT_DIR/patch-openclaw-startup-validation.mjs")"
   current_commit="${current_commit}:source-plugins-v1:$(cksum < "$SCRIPT_DIR/verify-openclaw-plugin-entries.mjs")"
   if [ ! -f "${src_dir}/dist/index.js" ] || [ ! -f "$prepared_stamp" ] || [ "$(cat "$prepared_stamp" 2>/dev/null || true)" != "$current_commit" ] || ! node "$SCRIPT_DIR/verify-openclaw-plugin-entries.mjs" "$src_dir" >&2; then
     clawmax_cache_assert_idle "$work_root"
@@ -194,6 +195,7 @@ prepare_checkout() {
       ensure_pnpm_on_path "${work_root}/bin"
       run_pnpm install --frozen-lockfile --ignore-scripts >&2
       node "$SCRIPT_DIR/patch-openclaw-roster-removal.mjs" "$src_dir" >&2
+      node "$SCRIPT_DIR/patch-openclaw-startup-validation.mjs" "$src_dir" >&2
       run_pnpm run build:docker >&2
       # The Docker lane omits standalone first-party plugin graphs. A local
       # source checkout must build them too, before advertising cache readiness.
