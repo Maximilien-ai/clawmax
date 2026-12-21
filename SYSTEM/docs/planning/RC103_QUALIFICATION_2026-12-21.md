@@ -1,8 +1,8 @@
 # RC103 qualification — December 21, 2026
 
-Status: full integration/validation/coverage and source CI passed. Immutable
-`v2.0.0-test-rc103` is pushed; public image publication is in progress.
-Combined image and mirror receipts remain pending; not canary-qualified.
+Status: full integration/validation/coverage, source CI, public image publication
+and both public GCP mirror pulls passed. Combined publisher is running; its
+mirrors and native acceptance remain pending. Not canary-qualified yet.
 
 ## Fixed source and completed gates
 
@@ -63,33 +63,59 @@ Local diagnostics (temporary, not published release artifacts):
 `/private/tmp/clawmax-rc103-provider-validation-20261221.log`, and
 `/private/tmp/clawmax-rc103-corrected-validation-20261221.log` (with matching `.exit`).
 
-## Publication in progress
+## Public publication verified
 
 - Immutable Git tag: `v2.0.0-test-rc103` →
   `ce277b196985f5e482730053eafbf18ba94be522`.
-- Public [publisher 50885138712](https://github.com/Maximilien-ai/clawmax/actions/runs/50885138712)
-  dispatched through the checked helper from the full tag ref. Expected public
-  image tag is `ghcr.io/maximilien-ai/clawmax-dashboard:2.0.0-test-rc103`;
-  this is not yet a published-image claim.
-- Before dispatch, authenticated/read-only registry preflight found both public
-  and combined index/architecture tag names absent. No existing tag was overwritten.
-- GitHub release was created as an explicit draft prerelease before tag push;
-  the stable latest-release API still returned v1.9.12 afterward.
-- Matching private publisher is not dispatched yet: wait for the public base,
-  then use both `base_tag` and `image_tag` = `2.0.0-test-rc103`. Prior observed
-  private publication duration was approximately 13 minutes. Record actual
-  private source/run and index/child digests from that run, not this plan.
-- Both-region actual mirror/pull receipts and canary qualification are pending.
+- Original [publisher 50885138712](https://github.com/Maximilien-ai/clawmax/actions/runs/50885138712)
+  passed both builds, packaged Cognee checks, registry smoke and both lifecycle
+  acceptance jobs. Public image:
+  `ghcr.io/maximilien-ai/clawmax-dashboard:2.0.0-test-rc103`.
+- Index: `sha256:dfae9eb3f2a1b6247fc9e98f4505cb53365179cfc9e6871b7cf5c5dbdff6ca59`.
+- amd64: `sha256:0c0adf3c59112889d7b3932338a02dd275e9d4bd91a161199df7006c2061115d`.
+- arm64: `sha256:9ad4402e02dbf58f8e9a2664cb25c3051b2d435b8ded822c79a6c3250eac1a01`.
+- Original `gcp-mirror-target` artifact downloaded from that successful publisher;
+  tag, index, source SHA and run ID match. This is publisher-issued evidence,
+  not a locally constructed catalog receipt.
+- [Public mirror 50896333300](https://github.com/Maximilien-ai/clawmax/actions/runs/50896333300)
+  passed both actual regional jobs. Their receipts independently report the exact
+  index above, amd64+arm64 and `pullVerified: true` at both destinations:
+  `us-east1-docker.pkg.dev/clawmax-ai/clawmax-public/clawmax-dashboard` and
+  `us-west1-docker.pkg.dev/clawmax-ai/clawmax-public/clawmax-dashboard`.
+  Contract-test fixture logs were excluded from this verification.
+- Draft prerelease has all three source assets; downloaded archive checksum passed.
+  The stable latest-release API still selects v1.9.12. Keep the RC draft until its
+  matching combined qualification completes.
+
+## Combined qualification in progress
+
+- Normal [combined publisher 50896748716](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50896748716)
+  is running from private source `4e61ebb2afe817fd21099571d5472bef1328abc4`.
+  Both `base_tag` and `image_tag` are `2.0.0-test-rc103`; expected output is
+  `ghcr.io/maximilien-ai/clawmax-plugins:2.0.0-test-rc103`.
+- The combined tag was confirmed absent immediately before its single dispatch.
+  Record actual combined index/child digests and the original structured artifact
+  when the publisher succeeds. Prior observed duration: approximately 13 minutes.
+- Actual combined-image mirrors/pulls in both regions remain pending.
+- Then run normal Native Published Image Acceptance against the exact combined
+  digest with `public_ref=refs/tags/v2.0.0-test-rc103`. Its runners are native
+  ubuntu-24.04 amd64 and ubuntu-24.04-arm, with populated persistence/startup
+  checks; prior observed duration was approximately ten minutes.
 - Main-line documentation [PR #465](https://github.com/Maximilien-ai/clawmax/pull/465)
-  is independently blocked by main's existing cross-spawn High/Critical dependency
-  gate. CodeQL passed. Candidate-to-main also contains the broader RC102 batch;
-  do not bypass that gate or imply the docs are merged. Maintenance active links
-  are updated and three superseded Cognee snapshots are archived.
+  awaits focused [PR #466](https://github.com/Maximilien-ai/clawmax/pull/466),
+  source `0cd0eb64a7eb9bbac36274432834bc13bdce1468`. Its independently committed
+  dependency fix and test-only ownership fixture correction pass TypeScript,
+  audit, functional invocation, 92 agent routes, eight chat-turn checks and the
+  unchanged workspace-isolation regression. Normal
+  [CI 50892678801](https://github.com/Maximilien-ai/clawmax/actions/runs/50892678801)
+  remains pending; no main gate is waived and no broader RC batch is merged.
+  Maintenance active links are updated and three superseded snapshots archived.
 
 ## Publication and rollout boundaries
 
-The fixed source tag and public dispatch above are complete. Continue with the
-matching private combined publisher using identical base/image tags. Record original public/private sources,
+The fixed source tag and public publication above are complete. The matching
+private combined publisher is already running; obtain its remaining qualification
+evidence without dispatching a duplicate build. Record original public/private sources,
 publisher runs, index and architecture digests, structured receipt, actual mirror
 jobs and verified pulls in both admitted regions. A green source CI alone is not
 that deliverable. Prior public image workflow duration was approximately 55 minutes.
