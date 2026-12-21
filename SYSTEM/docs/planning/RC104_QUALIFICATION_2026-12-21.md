@@ -7,9 +7,13 @@ cleared. Dashboard makes no independent fleet-state claim.
 
 ## Source and behavior
 
-Candidate `release/rc104`: `2038b39848c378095806a4c2afa3aed47a9a4211`, merged through
-[PR 467](https://github.com/Maximilien-ai/clawmax/pull/467). Its tree equals the
-focused-tested head `ec416d88933dc8938ceca9289ef0cb2eb1b84283`.
+Candidate `release/rc104`: `7e8c6222111880cfeed6319493a9b4a3241a9e7a`.
+[PR 467](https://github.com/Maximilien-ai/clawmax/pull/467) contains the independently
+approved runtime at focused-tested head `ec416d88933dc8938ceca9289ef0cb2eb1b84283`.
+[PR 468](https://github.com/Maximilien-ai/clawmax/pull/468) adds exact-image native
+Cognee acceptance; [PR 469](https://github.com/Maximilien-ai/clawmax/pull/469) adds
+independently approved owned-container cleanup. Only three acceptance-harness files
+differ from the initial merged runtime source `2038b398`; product/package files are unchanged.
 
 - Runtime correction: `5d9489da8bcb919db4d86381be0c81c0a066296b`.
 - Persisted Cognee upgrade fixtures: `ec416d88933dc8938ceca9289ef0cb2eb1b84283`.
@@ -39,13 +43,32 @@ See [the original failure finding](RC103_STARTUP_REFUSAL_2026-12-21.md).
 | Actual Cognee explicit/extensions/managed-npm layouts | All 3 pass discovery, mock ingest/recall, backend denial and 2 authenticated gateway boots |
 | Persisted fixture preservation | Config, workspace files, synthetic key marker, owner-settings bytes and selected plugin implementation bytes preserved |
 | Cognee transport/hardening tests | 8/8 pass |
-| Full integration/validation/coverage | Running; no release qualification claimed |
-| Exact-source CI | [50927634390](https://github.com/Maximilien-ai/clawmax/actions/runs/50927634390), running on candidate 2038b398 |
-| Independent source review | Requested against PR 467 / focused-tested head |
+| Full integration/validation/coverage | Rerunning on exact final source after correcting temporary launcher SDK-root binding; no release qualification claimed |
+| Exact-source CI | [50929519687](https://github.com/Maximilien-ai/clawmax/actions/runs/50929519687), running on candidate 7e8c6222 |
+| Independent source review | Web independently approves runtime ec416d88 and cleanup correction 1f9bed06; no blocking finding remains |
+| Native probe ownership contracts | 8 cases pass, including daemon-owned container after client timeout/kill, early failure, INT/TERM and cleanup refusal; unrelated fixture preserved |
+| Local candidate version | API and headless-rendered desktop header both show 2.0.0-test-rc104 |
 | Public and combined immutable images | Pending, no RC104 digests exist yet |
 | Published AMD64/ARM64 authenticated startup and persistence | Pending |
 | Public and combined GCP mirror destination/pull receipts | Pending |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed by Dashboard; publication does not dispatch these |
+
+The shared native acceptance script now requires the packaged new Cognee upgrade
+fixture before running generic populated persistence on the exact image/platform.
+A unique owned probe name, independent bounded removal and EXIT/INT/TERM cleanup
+avoid relying on the Docker client to stop the container. Execution is bounded at
+600 seconds plus kill-after 10 seconds; cleanup at 20 seconds plus kill-after 5.
+A successful fixture cannot qualify when cleanup is unconfirmed.
+
+Earlier CI runs 50927634390 and 50928589964 were superseded/cancelled while acceptance
+was tightened; neither is a final passing source receipt. The first local full run
+stopped after live paths exposed a temporary launcher missing OPENCLAW_PACKAGE_ROOT.
+Its failed log is retained as `...-attempt1-sdk-root-missing.log`; this was not
+accepted as a product pass. The corrected launcher explicitly binds the same SDK
+for CLI and native storage, passes an actual native credential-store preflight
+using a synthetic credential, and starts a fresh full run on 7e8c6222.
+A fresh isolated Vite cache resolves the copied local dependency-cache requests;
+the successful displayed-version screenshot is retained privately.
 
 Synthetic fixture tests are not customer-profile acceptance. The key-marker check
 proves byte preservation for that fixture; full product encryption tests remain
@@ -92,3 +115,13 @@ No tag or digest should be inferred from a successful source test.
 After qualification/publication, CLI owns MBP14 first, then MBA13. Paid follows
 only after its separate protection requirements; no fleet rollout, protection,
 restore or user acceptance is implied. TechEquity requires its separate window.
+
+Candidate content bindings (SHA-256):
+
+- Dashboard lockfile: `67b2eb700189cced7b5f9a60d8dff32e7c4f1faf092f9fbd2f6735249611188b`.
+- Cognee lockfile: `bb8bc0b603fb60949e3b27a85bf5be98bcdbfd6ddec1fe9f0369d69eca2ba706`.
+- Dockerfile: `418f8e2f9c2715e11772276b9d80e88a2f54b6a7d8f79ea668fae69d9be4243c`.
+
+These bind the public dependency/build assessment to source, not to an unpublished
+image. Combined publisher main was read as `4e61ebb2afe817fd21099571d5472bef1328abc4`;
+reconfirm its exact build source at dispatch and from the original receipt.
