@@ -1,0 +1,43 @@
+export async function recheckGatewayRunBootstrap(
+  params: GatewayRunGuardParams & { snapshot?: ConfigFileSnapshot },
+): Promise<boolean> {
+  // This callback can run while startup preflight owns the shared preparation lease.
+  // Throw a typed exit so its finally releases the lease before the CLI exits.
+  const deferredExitRuntime: RuntimeEnv = {
+    ...params.runtime,
+    exit: (code) => {
+      throw new ExitError(code);
+    },
+  };
+  const expected = preparedGatewayRunBootstrap?.snapshot;
+  if (!expected) {
+    params.runtime.error(
+      "Refusing to run gateway state preparation without a prepared config snapshot. Retry startup.",
+    );
+    throw new ExitError(1);
+  }
+  const current = params.snapshot
+    ? enforceGatewayRunFutureConfigGuard({
+        opts: params.opts,
+        runtime: deferredExitRuntime,
+        snapshot: params.snapshot,
+      })
+      ? params.snapshot
+      : null
+    : await readGuardedGatewayRunConfig({ ...params, runtime: deferredExitRuntime });
+  if (!current) {
+    return false;
+  }
+  // Selection already admitted any current-config backup. Later authored drift
+  // must be validated by a new startup attempt.
+  const change = describeGatewayRunConfigChange(expected, current, {
+    allowPathChange: params.snapshot !== undefined,
+  });
+  if (!change) {
+    return true;
+  }
+  params.runtime.error(
+    `Refusing to run gateway state preparation because the selected config changed during startup (${change}). Retry startup so the new config can be validated.`,
+  );
+  throw new ExitError(1);
+}
