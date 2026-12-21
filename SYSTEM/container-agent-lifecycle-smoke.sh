@@ -69,6 +69,16 @@ fail() {
   exit 1
 }
 
+verify_cognee_upgrade() {
+  # Run the packaged fixture on this native platform and this exact image,
+  # including combined images. Generic persistence alone misses plugin profiles.
+  timeout 600s "$container_cli" run --rm --platform "$platform" \
+    --entrypoint node "$image" -e '
+      require("node:fs").accessSync("/opt/clawmax-cognee/gateway-upgrade.test.cjs");
+      require("/opt/clawmax-cognee/smoke.cjs");
+    ' || fail 'packaged Cognee persisted-profile authenticated upgrade acceptance failed'
+}
+
 start_dashboard() {
   local started_at now elapsed gateway_timeout
   local health_timeout="${1:-40}"
@@ -354,6 +364,7 @@ assert_populated_fixture() {
   assert_agent_session_state
 }
 
+verify_cognee_upgrade
 "$container_cli" volume create "$volume_name" >/dev/null
 node "$script_dir/mock-ollama-server.mjs" "$mock_ollama_port" >/tmp/clawmax-mock-ollama.log 2>&1 &
 mock_ollama_pid=$!
