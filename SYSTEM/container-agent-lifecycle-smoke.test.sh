@@ -57,37 +57,8 @@ if grep -Fq 'for arch in amd64 arm64' "$image_workflow"; then
 fi
 assertions=$((assertions + 1))
 
-# Execute the packaged-upgrade probe and require failure propagation.
-python3 - "$smoke" <<'PYTEST'
-import os, pathlib, subprocess, sys, tempfile
-source = pathlib.Path(sys.argv[1]).read_text()
-start = source.index('verify_cognee_upgrade() {')
-end = source.index('\nstart_dashboard() {', start)
-probe = source[start:end]
-assert source.index('\nverify_cognee_upgrade\n') < source.index('"$container_cli" volume create')
-with tempfile.TemporaryDirectory(prefix='clawmax-native-cognee-contract-') as root:
-    root = pathlib.Path(root)
-    container = root / 'container'
-    container.write_text('''#!/usr/bin/env python3
-import json, os, sys
-a = sys.argv[1:]
-assert a[:7] == ['run', '--rm', '--platform', 'linux/arm64', '--entrypoint', 'node', 'fixture@sha256:immutable']
-assert a[7] == '-e'
-assert 'accessSync("/opt/clawmax-cognee/gateway-upgrade.test.cjs")' in a[8]
-assert 'require("/opt/clawmax-cognee/smoke.cjs")' in a[8]
-sys.exit(int(os.environ['FIXTURE_STATUS']))
-''')
-    container.chmod(0o755)
-    # The probe's host deadline is separate from the image command contract.
-    timeout = root / 'timeout'
-    timeout.write_text('#!/bin/sh\n[ "$1" = 600s ] || exit 99\nshift\nexec "$@"\n')
-    timeout.chmod(0o755)
-    for status, expected in [(0, 0), (1, 33), (124, 33), (137, 33)]:
-        script = 'set -euo pipefail\ncontainer_cli="$FIXTURE_CONTAINER"\nplatform=linux/arm64\nimage=fixture@sha256:immutable\nfail() { exit 33; }\n' + probe + '\nverify_cognee_upgrade\n'
-        result = subprocess.run(['bash', '-c', script], env={**os.environ, 'PATH': str(root) + os.pathsep + os.environ['PATH'], 'FIXTURE_CONTAINER': str(container), 'FIXTURE_STATUS': str(status)}, capture_output=True, text=True)
-        assert result.returncode == expected, (status, result.returncode, result.stderr)
-print('Native packaged Cognee acceptance: platform/image binding and fail-closed fixture cases pass')
-PYTEST
+# Execute real probe/EXIT/signal logic with an owned-container daemon fixture.
+python3 "$script_dir/container-cognee-probe.test.py" "$smoke"
 assertions=$((assertions + 1))
 
 # Execute the real scheduler assertions against missing/duplicate/legacy fixtures.

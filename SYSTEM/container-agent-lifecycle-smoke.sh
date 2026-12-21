@@ -6,6 +6,8 @@ platform="${2:-linux/amd64}"
 container_cli="${CONTAINER_CLI:-docker}"
 run_key="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-0}-$$"
 container_name="clawmax-agent-lifecycle-${run_key}"
+cognee_probe_name="clawmax-cognee-upgrade-${run_key}"
+cognee_probe_pending=false
 volume_name="clawmax-agent-lifecycle-${run_key}"
 base_url=''
 dashboard_health_elapsed=''
@@ -14,7 +16,18 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 mock_ollama_port="$((19000 + ($$ % 1000)))"
 mock_ollama_pid=''
 
+cleanup_cognee_upgrade() {
+  [ "$cognee_probe_pending" = true ] || return 0
+  # The daemon can outlive a stopped Docker client. Remove only our named probe.
+  if timeout --kill-after=5s 20s "$container_cli" rm -f "$cognee_probe_name" >/dev/null 2>&1; then
+    cognee_probe_pending=false
+    return 0
+  fi
+  return 1
+}
+
 cleanup() {
+  cleanup_cognee_upgrade || echo 'Owned Cognee probe cleanup could not be confirmed within its deadline' >&2
   if [ -n "$mock_ollama_pid" ]; then
     kill "$mock_ollama_pid" >/dev/null 2>&1 || true
   fi
@@ -22,6 +35,8 @@ cleanup() {
   "$container_cli" volume rm "$volume_name" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 report_gateway_lease() {
   local label="$1"
@@ -72,11 +87,15 @@ fail() {
 verify_cognee_upgrade() {
   # Run the packaged fixture on this native platform and this exact image,
   # including combined images. Generic persistence alone misses plugin profiles.
-  timeout 600s "$container_cli" run --rm --platform "$platform" \
+  local probe_status=0
+  cognee_probe_pending=true
+  timeout --kill-after=10s 600s "$container_cli" run --name "$cognee_probe_name" --platform "$platform" \
     --entrypoint node "$image" -e '
       require("node:fs").accessSync("/opt/clawmax-cognee/gateway-upgrade.test.cjs");
       require("/opt/clawmax-cognee/smoke.cjs");
-    ' || fail 'packaged Cognee persisted-profile authenticated upgrade acceptance failed'
+    ' || probe_status=$?
+  cleanup_cognee_upgrade || fail 'owned Cognee upgrade probe cleanup could not be confirmed'
+  [ "$probe_status" -eq 0 ] || fail 'packaged Cognee persisted-profile authenticated upgrade acceptance failed'
 }
 
 start_dashboard() {
