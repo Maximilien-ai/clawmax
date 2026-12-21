@@ -1,6 +1,7 @@
 # RC103 qualification — December 21, 2026
 
-Status: untagged candidate; image publication is not qualified yet.
+Status: corrected full integration/validation/coverage passed; source CI pending.
+Candidate remains untagged and images unpublished.
 
 ## Fixed source and completed gates
 
@@ -45,10 +46,13 @@ The focused repair uses documented `gpt-5.4-mini`, disables reasoning for the
 minimal request, allows 64 completion tokens, and requires nonempty content rather
 than accepting only a finish reason. Production model selection is unchanged.
 TypeScript and the actual repaired live request passed (response `OK`). A fresh
-full run on `ce277b19` and
-[source CI 50879373595](https://github.com/Maximilien-ai/clawmax/actions/runs/50879373595)
-are in progress. Keep the original failed runs in the record; do not combine their
-totals with a focused rerun to claim a wholly successful full run.
+full run on `ce277b196985f5e482730053eafbf18ba94be522` passed **587/587**, exit 0.
+Coverage: statements/lines 82.38%, branches 81.07%, functions 85.63%; every 80% gate
+passed. This includes actual provider-backed generator content, agent chat,
+channel isolation and managed-workflow completion.
+[Source CI 50879373595](https://github.com/Maximilien-ai/clawmax/actions/runs/50879373595)
+is still running tests. Keep the original failed runs in the record; the successful
+full rerun is separate evidence, not a combination of prior totals.
 
 Local diagnostics (temporary, not published release artifacts):
 `/private/tmp/clawmax-rc103-full-validation-20261221.log`,
