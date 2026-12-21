@@ -4,14 +4,19 @@ Status: untagged candidate; image publication is not qualified yet.
 
 ## Fixed source and completed gates
 
-- Public candidate source: `5517b7179c3f08922b73cb5e97b987f896334b77`
-  on `release/rc103`. No published RC tag has been moved.
+- Merged baseline: `5517b7179c3f08922b73cb5e97b987f896334b77`
+  on `release/rc103`. Follow-up validation repair source:
+  `ce277b196985f5e482730053eafbf18ba94be522`,
+  [PR #464](https://github.com/Maximilien-ai/clawmax/pull/464).
+  No published RC tag has been moved.
 - Merged-source [CI 50668300957](https://github.com/Maximilien-ai/clawmax/actions/runs/50668300957)
   passed: 446 top-level checks, build, lint and dependency gates. This CI invocation
   does not establish live integration or validation-section acceptance.
 - December 21 refreshed Dashboard dependency gate, `npm run security:audit`, passed
-  with zero High/Critical advisories. This is dependency evidence, not a complete
-  security audit or acceptance of private plugins.
+  with zero High/Critical advisories. Production has four Moderate findings;
+  the full graph has 11 Moderate findings (including production). Dashboard owns
+  review during the week of December 21. This is dependency evidence, not a
+  complete security audit or acceptance of private plugins.
 - The isolated Dashboard reports `2.0.0-test-rc103` through `/api/system`.
 - Read-only GHCR preflight found the proposed RC103 public index, amd64 and arm64
   tags absent. Repeat the immutable-tag preflight immediately before publication.
@@ -31,16 +36,25 @@ Two failures remain distinct:
    output and correctly persisted a failure. That run does not establish provider
    acceptance; chat and channel-isolation skips also remain explicit.
 
-A full rerun with a configured test provider and corrected runner environment is
-in progress. A separate minimal provider request returned HTTP 200 with a nonempty
-reply; this is connectivity evidence, not managed-workflow acceptance.
-Keep the original failed run in the record; do not combine its totals
-with a focused rerun to claim a wholly successful full run.
+The configured-provider rerun finished **586/587**, with statements/lines 82.38%,
+branches 81.08% and functions 85.63%. Managed workflow completion, agent chat and
+channel-isolation checks passed. Its single failure was the AI-generator smoke's
+hardcoded `gpt-5`, which the provider rejected as deprecated.
+
+The focused repair uses documented `gpt-5.4-mini`, disables reasoning for the
+minimal request, allows 64 completion tokens, and requires nonempty content rather
+than accepting only a finish reason. Production model selection is unchanged.
+TypeScript and the actual repaired live request passed (response `OK`). A fresh
+full run on `ce277b19` and
+[source CI 50879373595](https://github.com/Maximilien-ai/clawmax/actions/runs/50879373595)
+are in progress. Keep the original failed runs in the record; do not combine their
+totals with a focused rerun to claim a wholly successful full run.
 
 Local diagnostics (temporary, not published release artifacts):
 `/private/tmp/clawmax-rc103-full-validation-20261221.log`,
 `/private/tmp/clawmax-rc103-entrypoint-clean-env-20261221.log`, and
-`/private/tmp/clawmax-rc103-provider-validation-20261221.log`.
+`/private/tmp/clawmax-rc103-provider-validation-20261221.log`, and
+`/private/tmp/clawmax-rc103-corrected-validation-20261221.log` (with matching `.exit`).
 
 ## Publication and rollout boundaries
 
