@@ -32,7 +32,9 @@ Two failures remain distinct:
    acceptance; chat and channel-isolation skips also remain explicit.
 
 A full rerun with a configured test provider and corrected runner environment is
-in progress. Keep the original failed run in the record; do not combine its totals
+in progress. A separate minimal provider request returned HTTP 200 with a nonempty
+reply; this is connectivity evidence, not managed-workflow acceptance.
+Keep the original failed run in the record; do not combine its totals
 with a focused rerun to claim a wholly successful full run.
 
 Local diagnostics (temporary, not published release artifacts):
@@ -48,6 +50,14 @@ publisher with identical base/image tags. Record original public/private sources
 publisher runs, index and architecture digests, structured receipt, actual mirror
 jobs and verified pulls in both admitted regions. A green source CI alone is not
 that deliverable. Prior public image workflow duration was approximately 55 minutes.
+
+The candidate's automatic asset workflow does not classify prereleases when it
+creates a missing GitHub release. Before pushing an approved RC tag, first create
+its draft prerelease at the exact candidate source, explicitly excluding it from
+latest selection. The asset workflow can then attach to that existing release.
+Publish the release as a prerelease after image qualification and recheck that
+the stable latest-release API still selects v1.9.12. Do not change the fixed source
+or briefly promote an RC to the stable default.
 
 Relayed owner rollout order: MBP14 and MBA13 first, then Paid as the first Civo
 canary; TE volunteer only in a separately agreed window with 30 minutes' notice.
