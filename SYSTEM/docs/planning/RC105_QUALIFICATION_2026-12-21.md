@@ -226,3 +226,36 @@ created04:11:53UTC December22, actual source d6740e50. Expected20–30minutes;
 check near midpoint and completion. Original combined receipt/index, both native
 combined acceptance jobs, actual private mirrors and final source/layer/security
 binding remain required. The GitHub prerelease stays a draft; no customer dispatch.
+
+
+## Combined image and mirrors passed; final native gate running
+
+Normal combined publisher50969829135 completed SUCCESS on reviewed private source
+d6740e5034eaa1b4bd1f8bd38799997fe07b727e: validate, host runtime acceptance,
+build, both native registry-smoke jobs and original mirror receipt all passed.
+Strictly verified original receipt binds version2.0.0-test-rc105, that private
+source, actual run50969829135 and workflow Private ClawMax Plugins Image to index
+`sha256:2cbb9e9290c122da5f40d205bd52689c86e7597a36a4b8c45bb856ff5740cf2e`.
+Combined platform manifests:
+
+- AMD64: `sha256:f70f7f18167f0bdf3109631ad72ac9ce404cf7b74cd05e86be6f73504bba86d5`.
+- ARM64: `sha256:76cc42303c5f6ce321e01cd91d1b0c207d726e483e03cf43cd487af5c136dea4`.
+
+Actual private mirror50972112865 completed SUCCESS. Both actual region-job JSON
+receipts match that index, both architectures and pullVerified=true under
+us-east1/us-west1 clawmax-private/clawmax-plugins. Final read-only OCI verification
+confirms both combined platforms extend the exact corresponding public base
+layers, packaged RC105 version matches, and public source label is86f0cb2c.
+Stable1.9.12/latest, RC103 indexes/platforms and RC104 original architecture bytes
+and absent parent index were reverified unchanged; all three Git tags remain pinned.
+
+Dispatched normal private native-image-acceptance once on reviewed main source
+d6740e50 with exact combined digest and public_ref=refs/tags/v2.0.0-test-rc105:
+[51063011021](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/51063011021),
+created12:56:22UTC December22. Expected10–15minutes. Both native populated-state
+startup/persistence jobs must pass before publishing the GitHub draft.
+
+Fresh December22 public npm audits repeat4production Dashboard Moderate entries,
+11full including those4, zero High/Critical; Cognee zero. Raw Dashboard audits
+exit1 for Moderate findings; Cognee exits0. Existing graph/image/service exclusions
+and December27 review deadline remain. No inherited whole-image waiver is claimed.
