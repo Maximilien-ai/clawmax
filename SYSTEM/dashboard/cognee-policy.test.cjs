@@ -64,7 +64,7 @@ try {
   assert.deepEqual(run(false, true, bundle), bundled, 'preserve explicit enablement and configuration')
   const customInstall = { agents: {}, plugins: { installs: { 'cognee-openclaw': { installPath: '/custom/plugin' } } } }
   fs.writeFileSync(configPath, JSON.stringify(customInstall))
-  assert.deepEqual(run(false, true, bundle), customInstall, 'do not shadow existing installations')
+  assert.deepEqual(run(false, true, bundle), { ...customInstall, plugins: { ...customInstall.plugins, entries: { 'cognee-openclaw': { enabled: false } } } }, 'do not shadow existing installations; unset enablement defaults off')
   const globalPlugin = path.join(root, 'extensions', 'renamed-cognee')
   fs.mkdirSync(globalPlugin, { recursive: true })
   const globalManifest = JSON.stringify({ id: 'cognee-openclaw', synthetic: true })

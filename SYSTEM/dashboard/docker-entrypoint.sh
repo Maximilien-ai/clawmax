@@ -149,16 +149,28 @@ if (bundledCogneePath) {
   const explicitPath = retainedPaths.some(value => typeof value === 'string' && isCognee(canonical(value)))
   // Remove only our generated fallback path. An existing global installation,
   // operator install receipt or explicit path is authoritative. Never delete or
-  // relocate installed plugin data, nor alter its enablement/configuration.
+  // relocate installed plugin data. Normalize only unset enablement below.
   if (existingGlobal || explicitInstall || explicitPath) {
     if (working.plugins.load?.paths) working.plugins.load.paths = retainedPaths
   } else {
     working.plugins.load = working.plugins.load || {}
     working.plugins.load.paths = [...retainedPaths, bundledCogneePath]
-    working.plugins.entries = working.plugins.entries || {}
-    const entry = working.plugins.entries['cognee-openclaw'] || {}
-    // Presence of a key or partner selection is not memory-access consent.
-    working.plugins.entries['cognee-openclaw'] = { ...entry, enabled: entry.enabled === true }
+  }
+  working.plugins.entries = working.plugins.entries || {}
+  const cogneeId = 'cognee-openclaw'
+  const entry = working.plugins.entries[cogneeId]
+  // Installed packages, paths, credentials and backend selection are not an
+  // enablement choice. Apply the release default to fallback and global installs.
+  // Preserve explicit enable/disable and selections; leave invalid values for
+  // the gateway validator instead of silently repairing owner configuration.
+  const selected = (Array.isArray(working.plugins.allow) && working.plugins.allow.includes(cogneeId))
+    || working.plugins.slots?.memory === cogneeId
+    || working.plugins.slots?.contextEngine === cogneeId
+  if (entry === undefined) {
+    working.plugins.entries[cogneeId] = { enabled: selected }
+  } else if (entry && typeof entry === 'object' && !Array.isArray(entry)
+      && !Object.hasOwn(entry, 'enabled')) {
+    working.plugins.entries[cogneeId] = { ...entry, enabled: selected }
   }
 }
 
