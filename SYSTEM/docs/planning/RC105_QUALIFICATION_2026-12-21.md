@@ -1,7 +1,7 @@
 # RC105 default-off correction — qualification in progress
 
-Updated December 21, 2026 local (December 22 UTC). No RC105 tag, image,
-publication, deployment or customer acceptance exists yet.
+Updated December 21, 2026 local (December 22 UTC). RC105 is tagged at the qualified source and its prerelease remains a draft.
+Normal image qualification is running; no image/customer acceptance is inferred.
 
 ## Why a forward patch candidate
 
@@ -50,8 +50,8 @@ MBP14 invalidity class remains unknown; there is no safe-retry claim.
 | Hook-counter regression | 2/2 pass, including two calls in boot 0 and no new calls in boot 1 |
 | Independent review | Web independently approves runtime 3a0a6ba7, final tests 1341ae87 and actual compiled managed fixture |
 | Full local integration/validation/coverage | PASS on frozen 86f0cb2c: 589/589, wrapper exit 0; coverage statements/lines 82.36%, branches 81.05%, functions 85.63%, unchanged all-80% gates. Prior stale-dependency failure retained separately |
-| Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), running on frozen 86f0cb2c; pre-merge 50951227969 superseded/cancelled |
-| Immutable publication, both architectures, combined and mirrors | Not started |
+| Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), SUCCESS on frozen86f0cb2c:448/448, coverage81.57% statements/lines,80.96% branches,85.10% functions; pre-merge50951227969 superseded/cancelled |
+| Immutable publication, both architectures, combined and mirrors | Public publisher [50958297131](https://github.com/Maximilien-ai/clawmax/actions/runs/50958297131) dispatched normally; combined/mirrors pending |
 | RC105 native published-image authenticated startup/persistence | Not started |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed; not implied by publication |
 
@@ -162,3 +162,26 @@ Evidence: `/private/tmp/clawmax-rc105-source-local-receipt.json`,
 `/private/tmp/clawmax-rc104-1-final-validation.log`, and
 `/private/tmp/clawmax-rc105-version-desktop.png`. Earlier stale-dependency failed
 run/coverage remain retained and are not counted as passing qualification.
+
+
+## Immutable tag and normal publisher dispatch
+
+All final source gates passed before tagging. Pinned Node24.22.3 CI50952371962
+passes448/448 with all unchanged80% coverage gates. Local full589/589 and RC105
+API/rendered identity pass separately. Final preflight confirmed unused public/
+combined RC105 parent identities and absent Git tag; candidate branch remained86.
+Created the GitHub prerelease as a draft with latest=false, then pushed
+`v2.0.0-test-rc105` once at `86f0cb2c8278ab0604cdfd287d9525a908817348`.
+The maintained helper verified the exact remote tag, passed dry-run and dispatched
+the normal public publisher once: [50958297131](https://github.com/Maximilien-ai/clawmax/actions/runs/50958297131),
+created02:54:55UTC December22. No reconciliation inputs or old104 reuse were used.
+
+Native public publisher expectation:45–60minutes. Check around its midpoint and
+completion window, then additional sparse checks only as warranted. Tag CI
+50958275432 and Release Assets50958275437 run separately. The draft must remain
+unpublished until normal public/combined/native/mirror gates and original receipts
+are complete. Matching combined source must be reconfirmed at dispatch; expected
+main metadata source is d6740e5034eaa1b4bd1f8bd38799997fe07b727e.
+
+No RC104.1 tag/image was created. RC103/RC104 and stable1.9.12/latest remain
+unchanged. Publication does not approve catalog/canary/customer operations.
