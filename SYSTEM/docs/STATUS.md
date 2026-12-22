@@ -4,7 +4,7 @@
 
 
 **Stable version**: v1.9.12
-**Development line**: 2.0.0 / RC104.1 qualification; RC103 and RC104 held
+**Development line**: 2.0.0 / RC105 qualification; RC103 and RC104 held
 **Updated**: December 21, 2026
 
 1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
@@ -12,14 +12,14 @@ on both architectures and both GCP mirrors. [Publication evidence](planning/COGN
 separates source, tests, image digests, mirrors and defaults. Customer deployment
 and owner acceptance remain unverified.
 
-RC104.1 source is frozen at `86f0cb2c` after independent review and normal merges.
+RC105 source is frozen at `86f0cb2c` after independent review and normal merges.
 It retains the startup validation-scope correction and fixes an additional
 owner-policy gap: existing global Cognee without an enablement entry could load
 on RC104, despite fresh fallback defaults being off. Forty layout/choice tests
 and real SDK fixtures pass default-off discovery plus explicitly enabled mock
 functionality and authenticated per-boot plugin hooks. Final full local and
-pinned-runtime CI 50952371962 are running. No RC104.1 tag or image exists yet.
-[RC104.1 evidence](planning/RC104_1_QUALIFICATION_2026-12-21.md).
+pinned-runtime CI 50952371962 are running. No RC105 tag or image exists yet.
+[RC105 evidence](planning/RC105_QUALIFICATION_2026-12-21.md).
 
 RC104's tag and uploaded architecture images remain pinned. Its original publisher
 failed ARM startup under emulation; native acceptance later passed both platforms,

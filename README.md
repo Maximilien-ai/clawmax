@@ -30,10 +30,10 @@ ghcr.io/maximilien-ai/clawmax-dashboard:1.9.12
 See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-12-20.md).
 Publication does not establish a customer deployment or owner acceptance.
 
-Development remains **2.0.0** on OpenClaw `2026.9.7`. RC104.1 is under final
+Development remains **2.0.0** on OpenClaw `2026.9.7`. RC105 is under final
 qualification for the startup validation-scope correction and consistent Cognee
-default-off behavior across fresh and existing installations. No RC104.1 tag or
-image exists yet. [RC104.1 evidence](SYSTEM/docs/planning/RC104_1_QUALIFICATION_2026-12-21.md)
+default-off behavior across fresh and existing installations. No RC105 tag or
+image exists yet. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
 separates passed focused tests from pending full source and publication gates.
 RC104 remains held, with its tag and uploaded architecture image bytes preserved.
 Cognee defaults off for this and future RCs; explicit owner choices are preserved.

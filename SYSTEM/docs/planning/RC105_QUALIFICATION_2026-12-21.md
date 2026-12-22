@@ -1,0 +1,147 @@
+# RC105 default-off correction — qualification in progress
+
+Updated December 21, 2026 local (December 22 UTC). No RC105 tag, image,
+publication, deployment or customer acceptance exists yet.
+
+## Why a forward patch candidate
+
+The owner requires Cognee disabled by default for this and every future RC unless
+explicitly requested otherwise, preserving existing explicit opt-ins and opt-outs.
+RC104 source `7e8c6222111880cfeed6319493a9b4a3241a9e7a` defaults the generated
+fallback off, but an existing global installation without an enablement entry
+still reports `enabled: true`, `status: loaded` in actual SDK discovery. Merely
+installing/configuring a backend is not enablement consent. RC104 therefore remains
+unqualified for this policy even though its native generic acceptance passed.
+
+RC104's tag and both uploaded architecture manifests are occupied and immutable;
+no parent index was published. Corrected bytes require a new immutable candidate. The owner selected RC105,
+superseding the unpublished RC104.1 name. No RC104.1 tag or image was created.
+RC103's original tags/image bytes remain unchanged and its actual MBP14 startup
+failure remains rejected. [RC104 history](RC104_QUALIFICATION_2026-12-21.md) retains
+the original publisher failure and subsequent native classification separately.
+
+## Focused source and review
+
+- Default-off runtime: `3a0a6ba7607b08b4cbb273846cb18d94ab099457`.
+- Stronger layout/actual-gateway fixtures: `65fecfd26b34beeecd5f7aa97c7628aec7d4a021`.
+- Per-boot observation correction: `1341ae876d971a9950ad58bb7c996acd76f56d91`.
+- [PR 472](https://github.com/Maximilien-ai/clawmax/pull/472), branch
+  `fix/rc104-cognee-default-off`; merged/frozen candidate is `86f0cb2c8278ab0604cdfd287d9525a908817348`.
+
+The entrypoint applies unset enablement defaults to bundled fallback, explicit,
+global extensions and managed npm selections. It preserves explicit boolean
+values and allowlist/slot choices, backend config and installed package bytes.
+Invalid authored enablement values remain for normal validation; no silent repair
+is introduced. Existing deny/global-disable policy still governs activation.
+
+The maintained startup scope correction from RC104 remains: equivalent core
+snapshots establish drift, invalid full validation has a separate bounded refusal,
+and real authored/environment/selection drift still stops startup. The exact
+MBP14 invalidity class remains unknown; there is no safe-retry claim.
+
+## Validation
+
+| Gate | Evidence |
+| --- | --- |
+| Regression on original RC104 | Fails extensions/missing enablement assertion; separate actual SDK probe reports enabled/loaded |
+| Config transform cases | 40/40 across four layouts; missing entries, missing/empty entry, backend-only, explicit true/false, allowlist/slots and invalid values |
+| Existing entrypoint suite and builder/packaging | Pass |
+| Actual compiled SDK layout fixtures on 1341ae87 | All three pass: default-off inventory; explicitly enabled actual-plugin mock ingest/search/get/denial; two authenticated boots with a new mock-health hook on each boot |
+| Hook-counter regression | 2/2 pass, including two calls in boot 0 and no new calls in boot 1 |
+| Independent review | Web independently approves runtime 3a0a6ba7, final tests 1341ae87 and actual compiled managed fixture |
+| Full local integration/validation/coverage | Corrected clean-dependency run on frozen 86f0cb2c running; first final attempt failed 17/589 checks with stale borrowed dependencies and is not accepted |
+| Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), running on frozen 86f0cb2c; pre-merge 50951227969 superseded/cancelled |
+| Immutable publication, both architectures, combined and mirrors | Not started |
+| RC105 native published-image authenticated startup/persistence | Not started |
+| CLI MBP14, MBA13 and Paid acceptance | Not performed; not implied by publication |
+
+The managed-npm test fixture now includes the host SDK peer link created by the
+normal installer. Earlier missing-link failures are retained as fixture fidelity
+failures; no peer audit or installed owner state was changed. Gateway tests use
+an explicit local mock and disable session capture. Direct module functionality
+and actual gateway plugin hooks are separately asserted. These tests do not
+establish live embedding/graph backend acceptance.
+
+Separate stronger compiled RC103-to-RC104 local probes already passed actual SDK
+journal-key byte preservation, native credential readback and encrypted Dashboard
+broker readback for explicit/extensions/managed layouts. Their source/runtime
+scope is retained in RC104 history; they do not substitute for new image gates.
+
+## Workflow qualification and immutable boundaries
+
+[PR 471](https://github.com/Maximilien-ai/clawmax/pull/471), validation source
+`a963e4fb636f1055b8137939e5d207e0480917ec`, moves publisher and registry checks to
+native runners and adds guarded reconciliation of existing immutable children.
+For a new RC105 build the normal build path is intended, without reconciliation
+inputs. The old RC104 reconciliation must not be activated. Twenty-one local
+publication contracts pass. Initial image-action CI passed at a90642c5; final-head
+CI 50950307120 failed synthetic artifact download visibility and only that failed
+synthetic job passed on attempt 2. Attempt 1 remains a failed artifact-visibility
+observation; this does not rewrite its result. PR 471 merged normally into 86f0cb2c. No image rebuild is part of that retry.
+
+Private [workflow-only PR 12](https://github.com/Maximilien-ai/clawmax-plugins/pull/12)
+at `484097540bb4eaeecf7bbb45fb26e68e671c26a4` admits full numeric RC patch tag refs
+in the existing native acceptance gate. Exact digest and both-platform admission
+remain required. Input contracts and existing root image suite pass; normal
+review, all normal private validation/runtime checks and CodeQL passed; PR 12
+merged normally at `d6740e5034eaa1b4bd1f8bd38799997fe07b727e`. No private
+implementation was changed or copied public.
+
+Before tagging: freeze the final source after approved workflow changes, complete
+required source/integration/validation/coverage gates, verify displayed/API version,
+then dispatch normal public and matching combined publishers. Record exact public,
+combined and validation sources; original successful publisher receipts; parent and
+platform digests; actual pulls from both admitted mirror regions; native startup
+and persistence evidence. Do not overwrite RC104 or RC103 tags/bytes.
+
+## Security and operational limits
+
+Dependency lockfiles are unchanged from the recorded RC104 audits: four production
+Dashboard Moderate entries, eleven full-graph Moderate entries including those
+four, zero Cognee findings, zero High/Critical in those public npm graphs. Fresh audits on frozen 86f0cb2c repeat those counts: raw production/full Dashboard
+audit exits 1 for Moderate findings; Cognee exits 0. Bind final image evidence
+after publication. TypeScript passes. Rendered/API version was verified under the earlier local
+name `2.0.0-test-rc104.1`; RC105 identity verification remains pending until
+the active full run ends. Dashboard owns Moderate remediation
+review by December 27. These counts exclude assembled OS/SBOM, separately installed
+SDK/CLI/private-plugin graphs, external services and arbitrary owner installations.
+No previous waiver or security acceptance automatically carries forward.
+
+Stable 1.9.12/latest remain unchanged. CLI qualifies MBP14 first, then MBA13; Paid
+follows only after separate protection requirements. TechEquity needs its separate
+window. No customer dispatch, repair, restart, protection or acceptance is implied.
+
+
+## Clean dependency correction during final qualification
+
+The first final local attempt exited 1: 572/589 passed and 17 failed, with old
+archiver exports and a missing marked installation in the borrowed primary
+node_modules tree. Its independent coverage report exceeded all unchanged 80%
+gates, but that did not qualify the failed suite. The failed log and coverage
+summary are retained separately. Installed the exact frozen candidate lockfile
+with `npm ci`, then verified installed archiver/marked/c8 versions against that
+lock and the required ZipArchive constructor. TypeScript and representative ZIP,
+Markdown and initial-render failures now pass. The corrected full wrapper refuses
+symlinked/borrowed dependencies and is rerunning with the same flags/thresholds.
+Source/image bytes and lockfiles are unchanged. Pinned source CI has its own clean
+installation and remains a separate gate.
+
+Final-entrypoint 86f0cb2c supplemental old/new compiled-runtime probes now pass
+all three layouts with initially missing enablement kept off, then explicit
+opt-in functionality and two authenticated boots with fresh plugin health hooks.
+Actual SDK journal-key bytes, native credential readback and encrypted Dashboard
+broker readback remain preserved. Logs: `/private/tmp/clawmax-rc104-1-{explicit,extensions,managed-npm}-real-preservation-final.log`.
+
+
+## Owner naming decision
+
+The owner selected `2.0.0-test-rc105`. Candidate branch `release/rc105` points
+to the unchanged frozen source `86f0cb2c8278ab0604cdfd287d9525a908817348`.
+Existing source CI and full test execution continue on the same source. Their
+earlier local RC104.1 environment and scratch log names remain historical
+provenance; they are not relabeled as RC105 image or displayed-version acceptance.
+No RC104.1 release/tag/image exists. The already merged private patch-tag workflow
+support is retained but is no longer a prerequisite for the selected base RC105.
+Normal tag/public+combined publication, native image acceptance and actual mirrors
+will use RC105 after qualification. Cognee remains default-off for this and all
+future RCs unless explicitly changed by the owner, preserving explicit choices.
