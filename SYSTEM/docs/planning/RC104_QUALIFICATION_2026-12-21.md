@@ -1,6 +1,7 @@
 # RC104 startup correction — qualification in progress
 
-Updated December 21, 2026. RC104 has not been tagged or published. RC103 remains
+Updated December 22 at 00:36 UTC (December 21 local). RC104 is tagged at the
+qualified source; its GitHub prerelease is a draft while image qualification runs. RC103 remains
 rejected after its actual MBP14 startup failure; its existing tags and image bytes
 are preserved. CLI reports MBP14 recovered to RC102 and automatic RC103 retries
 cleared. Dashboard makes no independent fleet-state claim.
@@ -45,11 +46,12 @@ See [the original failure finding](RC103_STARTUP_REFUSAL_2026-12-21.md).
 | Cognee transport/hardening tests | 8/8 pass |
 | Full integration/validation | 589/589 pass on exact final source, including provider-backed chat/history/channel/workflow paths |
 | Coverage | Statements/lines 82.46%, branches 81.09%, functions 85.61%; all unchanged 80% gates pass from the same raw data |
-| Exact-source CI | [50929519687](https://github.com/Maximilien-ai/clawmax/actions/runs/50929519687), running on candidate 7e8c6222 |
+| Exact-source CI | [50929519687](https://github.com/Maximilien-ai/clawmax/actions/runs/50929519687), SUCCESS on 7e8c6222; pinned Node24.22.3,448/448, all80% gates |
 | Independent source review | Web independently approves runtime ec416d88 and cleanup correction 1f9bed06; no blocking finding remains |
 | Native probe ownership contracts | 8 cases pass, including daemon-owned container after client timeout/kill, early failure, INT/TERM and cleanup refusal; unrelated fixture preserved |
 | Local candidate version | API and headless-rendered desktop header both show 2.0.0-test-rc104 |
-| Public and combined immutable images | Pending, no RC104 digests exist yet |
+| Public immutable image | [Normal publisher50936621117](https://github.com/Maximilien-ai/clawmax/actions/runs/50936621117), running from refs/tags/v2.0.0-test-rc104 at7e8c6222; digest pending |
+| Combined immutable image | Pending the complete public publisher result; normal matching publisher only |
 | Published AMD64/ARM64 authenticated startup and persistence | Pending |
 | Public and combined GCP mirror destination/pull receipts | Pending |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed by Dashboard; publication does not dispatch these |
@@ -73,8 +75,9 @@ while merging approximately 3.1 GiB of raw process coverage. Reporter-only retry
 with `NODE_OPTIONS=--max-old-space-size=16384` exits 0 using those same 1,351 raw
 files and the same `--check-coverage --statements=80 --branches=80 --functions=80
 --lines=80` flags. The wrapper failure and successful report are retained separately;
-this is not a claim that the original wrapper exited 0. The pinned-runtime CI
-result remains required before tagging.
+this is not a claim that the original wrapper exited 0. Pinned-runtime CI subsequently passed before tagging; its448/448 default checks
+retain separate scope from the589-check provider-backed local run. CI coverage is
+81.57% statements/lines,80.96% branches and85.10% functions, above all80% gates.
 A fresh isolated Vite cache resolves the copied local dependency-cache requests;
 the successful displayed-version screenshot is retained privately.
 
@@ -154,3 +157,17 @@ global plugin/dependency graphs.
 Read-only pre-publication checks additionally confirm stable 1.9.12/latest still
 resolve to index 6206fd09 and both RC103 indexes/platforms retain their original
 identities. Evidence: `/private/tmp/clawmax-rc104-all-preservation-before.json`.
+
+## Immutable tag and publication dispatch
+
+After source qualification, preflight confirmed absence of the Git tag/release and
+public/combined index and architecture tag names. Created draft prerelease first
+with `--prerelease --latest=false`, then pushed `v2.0.0-test-rc104` once at
+`7e8c6222111880cfeed6319493a9b4a3241a9e7a`. The maintained dispatch helper verified
+that exact remote tag, passed dry-run and dispatched the normal public publisher
+50936621117 at00:36UTC. No image publication/acceptance is inferred from dispatch.
+
+Tag-triggered source CI50936621986 and Release Assets50936621839 run separately.
+Public build expectation is60–75minutes with expanded Cognee fixtures; planned
+checks near the midpoint and completion window. Matching combined publication,
+original receipts, actual mirror pulls and native combined acceptance remain open.
