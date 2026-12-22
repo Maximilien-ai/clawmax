@@ -1,7 +1,9 @@
-# RC105 default-off correction — qualification in progress
+# RC105 default-off correction — qualification history
 
-Updated December 21, 2026 local (December 22 UTC). RC105 is tagged at the qualified source and its prerelease remains a draft.
-Normal image qualification is running; no image/customer acceptance is inferred.
+Updated December 21, 2026 local (December 22 UTC). RC105 was published as a prerelease on December22 at13:08:12UTC after all
+required automated gates passed. The entries below retain chronological evidence;
+[the publication packet](RC105_PUBLICATION_2026-12-22.md) is the current result.
+Customer-profile acceptance remains separate.
 
 ## Why a forward patch candidate
 
@@ -271,3 +273,8 @@ in addition to generic populated persistence/startup acceptance. All required
 engineering gates now pass. Exact immutable sources/indexes/children/mirrors,
 security limits and operational boundaries are in
 [the release packet](RC105_PUBLICATION_2026-12-22.md).
+
+
+Published RC105 at2026-12-22T13:08:12Z with prerelease=true and latest=false.
+Verified isDraft=false and GitHub latest=v1.9.12. All image/source identities remain
+pinned. Final result: [publication packet](RC105_PUBLICATION_2026-12-22.md).

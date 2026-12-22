@@ -1,3 +1,4 @@
+- [RC105 immutable publication packet](planning/RC105_PUBLICATION_2026-12-22.md) — exact sources, images, native/mirror receipts and limits.
 # ClawMax Documentation
 
 - [RC105 default-off correction and qualification](planning/RC105_QUALIFICATION_2026-12-21.md) — frozen source, tests and pending publication.

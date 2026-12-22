@@ -33,9 +33,11 @@ Publication does not establish a customer deployment or owner acceptance.
 Development remains **2.0.0** on OpenClaw `2026.9.7`. RC105 is under final
 qualification for the startup validation-scope correction and consistent Cognee
 default-off behavior across fresh and existing installations. Its immutable tag is
-pinned at86f0cb2c after full source qualification; normal image publication is
-running and its prerelease remains a draft. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
-separates passed source gates from pending public/combined/native/mirror gates.
+pinned at86f0cb2c and its [prerelease is published](https://github.com/Maximilien-ai/clawmax/releases/tag/v2.0.0-test-rc105)
+after all required public/combined/native/mirror qualification passed. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
+records automated results; [the publication packet](SYSTEM/docs/planning/RC105_PUBLICATION_2026-12-22.md)
+contains exact sources, digests, mirrors and security limits. Customer acceptance
+remains separate.
 RC104 remains held, with its tag and uploaded architecture image bytes preserved.
 Cognee defaults off for this and future RCs; explicit owner choices are preserved.
 RC103 remains unaccepted after the actual MBP14 startup failure; its earlier

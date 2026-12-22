@@ -1,6 +1,6 @@
 # RC105 immutable release packet
 
-**Status:** All required source, image, native and mirror gates passed. GitHub prerelease publication authorized; receipt below records qualification.
+**Status:** [RC105 prerelease published](https://github.com/Maximilien-ai/clawmax/releases/tag/v2.0.0-test-rc105) at 2026-12-22T13:08:12Z after all required source, image, native and mirror gates passed. Stable GitHub latest remains v1.9.12; customer acceptance is separate.
 
 Version/tag: `2.0.0-test-rc105` / `v2.0.0-test-rc105`. Cognee is disabled by default for this and future RCs unless explicitly changed by the owner; existing explicit opt-ins/outs remain intact.
 

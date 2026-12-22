@@ -5,14 +5,13 @@
 
 ## December 21 release follow-through
 
-Finish [RC105 qualification](planning/RC105_QUALIFICATION_2026-12-21.md) on
-frozen source86f0cb2c: source gates pass and its tag is pinned; finish normal native public/combined
-publication, actual two-region mirrors and both-platform published startup.
-RC104 remains held after a global implicit-enablement policy gap; its occupied
-tag/image bytes cannot be rebuilt. Then CLI qualifies MBP14 first and MBA13
-second; Paid follows only after separate protection requirements. RC103 remains
-unaccepted and preserved. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md)
-is complete and remains the stable default.
+[RC105 publication](planning/RC105_PUBLICATION_2026-12-22.md) is complete after
+all required engineering gates. Next: CLI qualifies MBP14 first, then MBA13; Paid
+follows only after separate protection requirements. Do not infer installed-profile
+acceptance or fleet rollout. RC103/RC104 identities remain held and preserved.
+Stable1.9.12/latest remain unchanged. Carry the reviewed startup/default-off fixes
+and mandatory fixtures into every future RC source; normal main backport review
+remains separate from this immutable release.
 
 Review remaining Moderate dependencies by December 27 and respond to verified
 canary feedback. Main security/fixture PR #466 is CI-green but requires normal

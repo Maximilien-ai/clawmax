@@ -5,7 +5,7 @@
 
 **Updated**: December 21, 2026
 **Stable version**: v1.9.12
-**Development track**: 2.0.0 / RC105 qualification; RC103 and RC104 held
+**Development track**: 2.0.0 / RC105 published; customer acceptance pending
 
 The confirmed startup defect compares core-only and plugin-aware validation
 validity as though both had the same scope. [RC104](planning/RC104_QUALIFICATION_2026-12-21.md)
@@ -19,7 +19,7 @@ inferred from that correction.
 RC104 also leaves an existing global Cognee installation implicitly enabled when
 no explicit entry exists. The owner requires default-off for this and future RCs.
 [RC105](planning/RC105_QUALIFICATION_2026-12-21.md) fixes that gap while preserving
-explicit opt-ins/outs; full source gates pass; image/combined/native/mirror qualification remain pending.
+explicit opt-ins/outs; all required source/image/native/mirror gates pass and RC105 is published; installed-profile acceptance remains pending.
 RC104 tag/image bytes remain immutable; no old-image retry is qualified.
 
 Current limits: Cognee functionality is verified against an authorized mock, not a

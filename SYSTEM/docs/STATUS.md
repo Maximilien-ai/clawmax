@@ -4,7 +4,7 @@
 
 
 **Stable version**: v1.9.12
-**Development line**: 2.0.0 / RC105 qualification; RC103 and RC104 held
+**Development line**: 2.0.0 / RC105 published; customer acceptance pending
 **Updated**: December 21, 2026
 
 1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
@@ -21,8 +21,9 @@ functionality and authenticated per-boot plugin hooks. Full local589/589 and
 pinned-runtime CI50952371962 (448/448) pass all coverage gates. RC105 is tagged
 at86f0cb2c. Public publisher50958297131, both native platform acceptance jobs
 and actual two-region public mirrors pass. Matching combined publisher50969829135
-is running; combined native/mirror and final receipt qualification remain pending.
-Its prerelease remains a draft.
+and final combined native acceptance51063011021 pass; both private mirror pulls
+are verified. RC105 was published as a prerelease at2026-12-22T13:08:12Z.
+[Exact publication packet](planning/RC105_PUBLICATION_2026-12-22.md).
 [RC105 evidence](planning/RC105_QUALIFICATION_2026-12-21.md).
 
 RC104's tag and uploaded architecture images remain pinned. Its original publisher
