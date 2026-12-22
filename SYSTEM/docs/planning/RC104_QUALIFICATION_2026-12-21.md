@@ -1,7 +1,10 @@
 # RC104 startup correction — qualification in progress
 
-Updated December 22 at 00:36 UTC (December 21 local). RC104 is tagged at the
-qualified source; its GitHub prerelease is a draft while image qualification runs. RC103 remains
+Updated December 22 after 01:54 UTC (December 21 local). **Publication HOLD:**
+RC104 is tagged at the qualified source and its GitHub prerelease remains a draft.
+The original public publisher failed ARM startup under emulation after uploading
+both architecture images. Subsequent native acceptance passed both architectures;
+the parent index, normal successful publisher authority and mirrors remain pending. RC103 remains
 rejected after its actual MBP14 startup failure; its existing tags and image bytes
 are preserved. CLI reports MBP14 recovered to RC102 and automatic RC103 retries
 cleared. Dashboard makes no independent fleet-state claim.
@@ -50,9 +53,9 @@ See [the original failure finding](RC103_STARTUP_REFUSAL_2026-12-21.md).
 | Independent source review | Web independently approves runtime ec416d88 and cleanup correction 1f9bed06; no blocking finding remains |
 | Native probe ownership contracts | 8 cases pass, including daemon-owned container after client timeout/kill, early failure, INT/TERM and cleanup refusal; unrelated fixture preserved |
 | Local candidate version | API and headless-rendered desktop header both show 2.0.0-test-rc104 |
-| Public immutable image | [Normal publisher50936621117](https://github.com/Maximilien-ai/clawmax/actions/runs/50936621117), running from refs/tags/v2.0.0-test-rc104 at7e8c6222; digest pending |
+| Public immutable image | [Original publisher 50936621117](https://github.com/Maximilien-ai/clawmax/actions/runs/50936621117) FAILED: ARM packaged Cognee readiness timed out under QEMU; both architecture images uploaded; parent index absent |
 | Combined immutable image | Pending the complete public publisher result; normal matching publisher only |
-| Published AMD64/ARM64 authenticated startup and persistence | Pending |
+| Published AMD64/ARM64 authenticated startup and persistence | [Native acceptance 50947503466](https://github.com/Maximilien-ai/clawmax/actions/runs/50947503466) SUCCESS on exact image source 7e8c6222, both architecture jobs |
 | Public and combined GCP mirror destination/pull receipts | Pending |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed by Dashboard; publication does not dispatch these |
 
@@ -171,3 +174,56 @@ Tag-triggered source CI50936621986 and Release Assets50936621839 run separately.
 Public build expectation is60–75minutes with expanded Cognee fixtures; planned
 checks near the midpoint and completion window. Matching combined publication,
 original receipts, actual mirror pulls and native combined acceptance remain open.
+
+
+## Publisher failure and immutable reconciliation
+
+The original publisher failure is retained. Its ARM build/push succeeded, but
+`gateway-upgrade.test.cjs` reached its 90-second readiness deadline while the ARM
+image ran under x86/QEMU. Manifest, registry and lifecycle jobs were skipped.
+Independent normal native run 50947503466 subsequently passed on both architectures
+at 01:54 UTC. That passing run does not turn the original publisher green.
+
+Existing public architecture manifests (read-only identity checks passed):
+
+- AMD64: `sha256:be94f5bd01e04898a5d3e56889da04d9dc91281ede6066dc2ecaa62dc68c714e`.
+- ARM64: `sha256:c9967d688c1751cb07d9b9a28e9945fbac1d60bbc021a8970d2ed50fbbb142de`.
+
+No parent index exists yet. Neither occupied architecture tag may be rebuilt.
+Validation-only source `a90642c524ed314188af888dfb6575596d1c4001` on
+`ci/rc104-native-reconciliation` is committed/pushed for independent review before
+activation. It moves publisher checks to native runners and adds normal-workflow
+reconciliation of those exact children, requiring the original source/run and
+successful build steps, refusing occupied parent tags, and retaining normal
+registry/lifecycle/mirror gates plus distinct validation provenance. Fourteen
+focused tests, builder/packaging contracts, YAML parse and diff checks pass.
+It has not been dispatched. Production image/tag source stays 7e8c6222.
+
+The source archive job 50936621839 and tag CI 50936621986 passed. The downloaded
+archive checksum and embedded source were verified; archive SHA-256 is
+`d4cb547680b3563f577e1458f688608b4cafe1cb623045998b928827e8c7866a`.
+These assets do not qualify the incomplete image publication.
+
+## Standing Cognee policy and stronger fixture limits
+
+Owner policy: Cognee is disabled by default for RC104 and every future RC unless
+explicitly changed by the owner. Preserve existing explicit opt-ins and opt-outs;
+URLs, credentials and partner selection are not consent. PR 470 merged the
+mandatory release-procedure rule at 58d317c6; the same rule is pushed in main docs
+PR 465. Fresh image smoke asserts disabled registration and inactive discovery.
+
+Additional synthetic RC103-to-RC104 compiled-runtime upgrade probes passed for
+explicit and extensions layouts, with actual Cognee gateway mock-health hooks,
+SDK journal-key byte preservation, native credential roundtrip and encrypted
+Dashboard broker readback. Managed npm initially failed at the old-runtime boot
+because the synthetic npm installation lacked the SDK peer link required by the
+normal installer. Correcting only that fixture to model the stable runtime-host
+path made the managed npm forward-upgrade probe pass with the same stronger
+assertions. Missing-peer failure is retained as fixture evidence; no SDK peer
+protection or customer configuration was changed. Earlier raw-source gateway
+checks had module-alias limitations; these compiled-runtime results have separate
+scope. The packaged baseline managed fixture proves direct-module functionality
+and authenticated gateway health; it does not alone prove plugin gateway hooks.
+The stronger local fixture is separate from native packaged-image acceptance.
+Actual MBP14's invalidity class remains unconfirmed. No live Cognee backend was
+used; all ingest/recall and hook checks use synthetic local mocks.
