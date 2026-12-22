@@ -146,3 +146,11 @@ reconstruct lost failure-time state. The library does not collect those inputs,
 build an observer, prefetch an image or authorize any capture. An additional
 no-profile manifest reader cannot identify the two actual profile issues and is
 not part of this deliverable. All retry/promotion/new-release holds remain intact.
+
+
+Independent Web review approved frozen classifier source
+3ae8ec4177988fc7884e722f29abdaea87f25eb3 in its JSON-data-only library scope;
+a clean git-archive export passed eleven tests and pinned emitter checks. That
+approval does not approve caller integration, capture/provenance, confinement,
+profile reads, execution, retry or a release. The actual historical issue codes
+remain unavailable.
