@@ -85,3 +85,16 @@ for already available fixed source subcodes, or an explicit unavailable result.
 No new run, profile read, config/log export or credential acquisition is authorized
 by that request. Actual rule diagnosis remains blocked until those facts exist or
 a separate bounded diagnostic grant is obtained.
+
+## Source-only taxonomy prepared; actual issue data unavailable
+
+CLI now confirms that the captured receipt contains no individual issue subcodes.
+The [fixed taxonomy and pure classifier](RC105_PLUGIN_ISSUE_TAXONOMY_2026-12-22.md)
+are prepared for independent review at source3ae8ec41, with eleven synthetic tests
+passing. The module classifies already permitted plugin-validation issue data;
+it is not an image-manifest reader, profile observer or execution envelope.
+An aggregate family/count without issue rows returns INCOMPLETE, not invented
+subcodes. No actual owner issue was classified. A post-rollback copy cannot be
+called the failed-attempt snapshot; CLI's source-only input-graph availability,
+time relation and completeness plan remains required before any new capture.
+All retry, promotion and new-release holds remain unchanged.
