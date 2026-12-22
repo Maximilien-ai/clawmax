@@ -110,4 +110,5 @@ session. Dashboard did not independently probe health or inspect private inputs.
 This narrows the current supplied validation context, not the original two rules.
 The [entrypoint-versus-validator source comparison](RC105_ENTRYPOINT_VS_VALIDATOR_2026-12-22.md)
 records supported transform/selection differences and an unexecuted synthetic-only
-repro proposal. The current copy is not the failed-attempt snapshot; holds remain.
+repro proposal. The admitted current read-only view has no established global consistency or
+failed-attempt snapshot equivalence; holds remain.
