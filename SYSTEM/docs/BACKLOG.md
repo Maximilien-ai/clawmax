@@ -5,12 +5,13 @@
 
 ## December 21 release follow-through
 
-Finish [RC104 qualification](planning/RC104_QUALIFICATION_2026-12-21.md): full
-source gates and native AMD64/ARM64 startup/persistence have passed. Reconcile the
-original publisher ARM-emulation failure without rebuilding occupied image tags,
-then complete normal public/combined publication and actual two-region mirrors. Then CLI qualifies MBP14 first and MBA13 second; Paid follows
-only after separate protection requirements. RC103 remains unaccepted, with its
-existing tags/image bytes preserved. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md)
+Finish [RC104.1 qualification](planning/RC104_1_QUALIFICATION_2026-12-21.md) on
+frozen source 86f0cb2c: final full source gates, normal native public/combined
+publication, actual two-region mirrors and both-platform published startup.
+RC104 remains held after a global implicit-enablement policy gap; its occupied
+tag/image bytes cannot be rebuilt. Then CLI qualifies MBP14 first and MBA13
+second; Paid follows only after separate protection requirements. RC103 remains
+unaccepted and preserved. [1.9.12 publication](planning/COGNEE_RELEASE_2026-12-20.md)
 is complete and remains the stable default.
 
 Review remaining Moderate dependencies by December 27 and respond to verified

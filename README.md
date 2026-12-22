@@ -30,12 +30,13 @@ ghcr.io/maximilien-ai/clawmax-dashboard:1.9.12
 See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-12-20.md).
 Publication does not establish a customer deployment or owner acceptance.
 
-Development remains **2.0.0** on OpenClaw `2026.9.7`. RC104 is being qualified
-for the demonstrated startup validation-scope mismatch. Its tag is pinned, but
-publication remains on hold after an ARM emulation check failed. Native image
-startup checks passed on both architectures; the prerelease remains a draft. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md)
-separates passed source/native tests from pending publisher and mirror gates.
-Cognee defaults off for RC104 and future RCs; explicit owner choices are preserved.
+Development remains **2.0.0** on OpenClaw `2026.9.7`. RC104.1 is under final
+qualification for the startup validation-scope correction and consistent Cognee
+default-off behavior across fresh and existing installations. No RC104.1 tag or
+image exists yet. [RC104.1 evidence](SYSTEM/docs/planning/RC104_1_QUALIFICATION_2026-12-21.md)
+separates passed focused tests from pending full source and publication gates.
+RC104 remains held, with its tag and uploaded architecture image bytes preserved.
+Cognee defaults off for this and future RCs; explicit owner choices are preserved.
 RC103 remains unaccepted after the actual MBP14 startup failure; its earlier
 [automated publication results](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md)
 do not override that failure. Its existing tags and image bytes are preserved.

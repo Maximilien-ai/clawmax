@@ -1,5 +1,6 @@
 # ClawMax Documentation
 
+- [RC104.1 default-off correction and qualification](planning/RC104_1_QUALIFICATION_2026-12-21.md) — frozen source, tests and pending publication.
 - [RC104 startup correction and pending qualification](planning/RC104_QUALIFICATION_2026-12-21.md) — source tests, release gates and security limits.
 
 **RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.

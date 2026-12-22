@@ -227,3 +227,12 @@ and authenticated gateway health; it does not alone prove plugin gateway hooks.
 The stronger local fixture is separate from native packaged-image acceptance.
 Actual MBP14's invalidity class remains unconfirmed. No live Cognee backend was
 used; all ingest/recall and hook checks use synthetic local mocks.
+
+## Owner policy blocker — forward RC104.1
+
+A subsequent actual SDK probe found that an existing global Cognee installation
+with no explicit enablement entry still loads (`enabled: true`, `status: loaded`).
+Fresh fallback default-off checks do not cover that case. RC104 remains unqualified
+for the owner's standing default-off policy. Do not activate its reconciliation,
+move its tag or rebuild its occupied children. The focused correction and new
+qualification are tracked in [RC104.1 evidence](RC104_1_QUALIFICATION_2026-12-21.md).

@@ -4,7 +4,7 @@
 
 
 **Stable version**: v1.9.12
-**Development line**: 2.0.0 / RC104 qualification; RC103 unaccepted
+**Development line**: 2.0.0 / RC104.1 qualification; RC103 and RC104 held
 **Updated**: December 21, 2026
 
 1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
@@ -12,22 +12,25 @@ on both architectures and both GCP mirrors. [Publication evidence](planning/COGN
 separates source, tests, image digests, mirrors and defaults. Customer deployment
 and owner acceptance remain unverified.
 
-RC104 candidate source `7e8c6222` contains the startup validation-scope correction
-and representative synthetic persisted Cognee fixtures. Independent runtime and acceptance-cleanup review passed. Focused SDK, upstream
-recovery, TypeScript, all three Cognee layouts and native probe ownership contracts pass. Full integration/validation passes 589/589 and all coverage gates pass (82.46%
-statements/lines, 81.09% branches, 85.61% functions). Exact-source CI passed (448/448 and all coverage gates). RC104 is tagged at
-7e8c6222; its prerelease remains a draft. Native AMD64/ARM64 image startup and
-persistence passed in run 50947503466. The original publisher failed ARM startup
-under emulation after uploading both architecture images; parent-index publication
-and normal public/combined publisher/mirror completion remain on hold. A
-validation-only reconciliation patch is under independent review; existing image
-bytes will be preserved. Cognee defaults off for this and future RCs, preserving
-existing explicit choices. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
+RC104.1 source is frozen at `86f0cb2c` after independent review and normal merges.
+It retains the startup validation-scope correction and fixes an additional
+owner-policy gap: existing global Cognee without an enablement entry could load
+on RC104, despite fresh fallback defaults being off. Forty layout/choice tests
+and real SDK fixtures pass default-off discovery plus explicitly enabled mock
+functionality and authenticated per-boot plugin hooks. Final full local and
+pinned-runtime CI 50952371962 are running. No RC104.1 tag or image exists yet.
+[RC104.1 evidence](planning/RC104_1_QUALIFICATION_2026-12-21.md).
+
+RC104's tag and uploaded architecture images remain pinned. Its original publisher
+failed ARM startup under emulation; native acceptance later passed both platforms,
+but the subsequent policy finding prevents qualification. Its prerelease stays a
+draft; no parent-index reconciliation is authorized. [RC104 history](planning/RC104_QUALIFICATION_2026-12-21.md).
+Cognee defaults off for this and future RCs; existing explicit opt-ins/outs survive.
 
 RC103 is published but unaccepted after the actual MBP14 failure. Its earlier
 587-check and image results remain historical automated evidence, not canary
 acceptance. CLI reports recovery to RC102 and cleared automatic retries; Dashboard
-did not independently inspect the customer runtime. RC104 qualification on MBP14
+did not independently inspect the customer runtime. Forward-candidate qualification on MBP14
 first, then MBA13, belongs to CLI. Paid needs separate protection gates; no fleet
 rollout is implied by publication. The actual MBP14 validation trigger is unconfirmed.
 
