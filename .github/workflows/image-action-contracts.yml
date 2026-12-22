@@ -7,6 +7,8 @@ on:
       - .github/workflows/mirror-gcp-image.yml
       - .github/workflows/container-image.yml
       - .github/workflows/test-container-image.yml
+      - SYSTEM/reconcile-test-image*.mjs
+      - SYSTEM/dispatch-test-image*.mjs
   push:
     branches: [main]
     paths:
@@ -14,6 +16,8 @@ on:
       - .github/workflows/mirror-gcp-image.yml
       - .github/workflows/container-image.yml
       - .github/workflows/test-container-image.yml
+      - SYSTEM/reconcile-test-image*.mjs
+      - SYSTEM/dispatch-test-image*.mjs
 
 permissions:
   contents: read
@@ -35,7 +39,7 @@ jobs:
         with:
           node-version: 24.22.3
       - name: Validate mirror ownership and image evidence contracts
-        run: node --test SYSTEM/mirror-gcp-target.test.mjs SYSTEM/mirror-gcp-image.test.mjs
+        run: node --test SYSTEM/mirror-gcp-target.test.mjs SYSTEM/mirror-gcp-image.test.mjs SYSTEM/reconcile-test-image.test.mjs SYSTEM/dispatch-test-image.test.mjs
       - name: Create synthetic mirror evidence
         env:
           CONTRACT_ROOT: ${{ runner.temp }}/image-action-contract

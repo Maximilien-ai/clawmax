@@ -428,6 +428,7 @@ jobs:
           node -e 'require("fs").writeFileSync("publication-provenance.json",JSON.stringify({imageSource:process.env.IMAGE_SOURCE,validationSource:process.env.VALIDATION_SOURCE,originalBuildRun:process.env.ORIGINAL_BUILD_RUN||null,existingChildren:{amd64:process.env.AMD64||null,arm64:process.env.ARM64||null},publisherRun:process.env.GITHUB_RUN_ID},null,2))'
       - uses: actions/upload-artifact@v7
         with:
+          archive: true
           name: publication-provenance
           path: publication-provenance.json
           if-no-files-found: error
