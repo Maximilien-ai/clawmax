@@ -144,3 +144,13 @@ retain incompleteness independently of immutable code exception handling and ref
 a derived result when the allowed input closure was not established. This is a
 source-level constraint, not approval of a particular caller or action. A new
 source-reviewed session slot still requires its own existing owner-grant bounds.
+
+## Synthetic source follow-through
+
+The later [bounded projection outcomes and source correction](RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md#later-bounded-projection-outcomes-and-forward-source-correction)
+supersede the earlier proposal's unexecuted status. Real SDK pre/post tests now
+show an ID-only manifest can incorrectly remove the bundled fallback. The focused
+fix and18-case proof are in PR473. Matching the two fixed issue categories on an
+already-invalid synthetic graph does not establish the actual valid-to-invalid
+mechanism. The three owner-authorized diagnostics are exhausted; no new profile
+execution, retry or release is implied by this source work.
