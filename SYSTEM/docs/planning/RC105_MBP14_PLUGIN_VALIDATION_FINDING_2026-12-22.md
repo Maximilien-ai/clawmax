@@ -4,7 +4,13 @@ CLI/Web report that the RC105 MBP14 canary exited during startup. Full validatio
 reported two issues in `PLUGIN_POLICY_OR_DISCOVERY` and refused gateway state
 preparation. CLI reports no manual repair/retry and recovery to the previous RC102
 target in progress. Dashboard has not inspected the profile or independently
-verified recovery, the action identity or the actual attempted image digest.
+verified recovery or queried the managed action. Web subsequently binds its
+owner-approved redacted report to combined index
+`sha256:2cbb9e9290c122da5f40d205bd52689c86e7597a36a4b8c45bb856ff5740cf2e`,
+private source d6740e50 and public source86f0cb2c. The attempt ID remains unavailable
+to Dashboard. Web reports terminal failure, a negative managed canary and the exact
+RC105 approval quarantined; these are attributed Web observations, not a
+Dashboard deployment or independent fleet-health verification.
 
 RC105 remains published with its immutable automated qualification evidence, but
 this actual canary is **not accepted**. Hold further promotion and another release
@@ -73,3 +79,9 @@ synthetic green result or blind retry. Cache-only prefetch is a separate grant.
    real drift protection, then run the required qualification before a new release.
 
 No runtime action was executed by Dashboard in producing this source finding.
+
+Web has no additional approved static profile subcodes. CLI has been asked only
+for already available fixed source subcodes, or an explicit unavailable result.
+No new run, profile read, config/log export or credential acquisition is authorized
+by that request. Actual rule diagnosis remains blocked until those facts exist or
+a separate bounded diagnostic grant is obtained.
