@@ -19,8 +19,10 @@ on RC104, despite fresh fallback defaults being off. Forty layout/choice tests
 and real SDK fixtures pass default-off discovery plus explicitly enabled mock
 functionality and authenticated per-boot plugin hooks. Full local589/589 and
 pinned-runtime CI50952371962 (448/448) pass all coverage gates. RC105 is tagged
-at86f0cb2c; normal public publisher50958297131 is running. Its prerelease remains
-a draft pending image, combined, native and actual mirror qualification.
+at86f0cb2c. Public publisher50958297131, both native platform acceptance jobs
+and actual two-region public mirrors pass. Matching combined publisher50969829135
+is running; combined native/mirror and final receipt qualification remain pending.
+Its prerelease remains a draft.
 [RC105 evidence](planning/RC105_QUALIFICATION_2026-12-21.md).
 
 RC104's tag and uploaded architecture images remain pinned. Its original publisher

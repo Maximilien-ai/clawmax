@@ -51,8 +51,8 @@ MBP14 invalidity class remains unknown; there is no safe-retry claim.
 | Independent review | Web independently approves runtime 3a0a6ba7, final tests 1341ae87 and actual compiled managed fixture |
 | Full local integration/validation/coverage | PASS on frozen 86f0cb2c: 589/589, wrapper exit 0; coverage statements/lines 82.36%, branches 81.05%, functions 85.63%, unchanged all-80% gates. Prior stale-dependency failure retained separately |
 | Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), SUCCESS on frozen86f0cb2c:448/448, coverage81.57% statements/lines,80.96% branches,85.10% functions; pre-merge50951227969 superseded/cancelled |
-| Immutable publication, both architectures, combined and mirrors | Public publisher [50958297131](https://github.com/Maximilien-ai/clawmax/actions/runs/50958297131) dispatched normally; combined/mirrors pending |
-| RC105 native published-image authenticated startup/persistence | Not started |
+| Immutable publication, both architectures, combined and mirrors | Public publisher50958297131 SUCCESS, public two-region mirror50965947542 SUCCESS; matching combined50969829135 in progress |
+| RC105 native published-image authenticated startup/persistence | Public AMD64/ARM64 PASS in50958297131; combined native acceptance pending |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed; not implied by publication |
 
 The managed-npm test fixture now includes the host SDK peer link created by the
@@ -192,3 +192,37 @@ verified archive checksum `390a51b5b9935b49f225cf178689b96c754aaec55961a58afcb9f
 startup patch presence and exact corrected entrypoint SHA-256a41c9a4b.
 Receipt: `/private/tmp/clawmax-rc105-release-assets-receipt.json`. The installer
 was not executed. Source archive qualification does not qualify an image.
+
+
+## Public image qualified; matching combined publisher started
+
+Normal public publisher [50958297131](https://github.com/Maximilien-ai/clawmax/actions/runs/50958297131)
+completed SUCCESS. Both native builds, both registry smokes, both native lifecycle
+acceptance jobs, parent manifest and publication provenance passed. Tag-triggered
+CI50958275432 also completed SUCCESS on exact source86f0cb2c.
+
+Original `gcp-mirror-target` artifact was downloaded and strictly checked: version
+2.0.0-test-rc105, image source86f0cb2c8278ab0604cdfd287d9525a908817348,
+run50958297131, workflow Test Container Image. Public index:
+`sha256:1410f4c1c71f7a1e21f315e8275bef02a704c59f2700f4f35cf3da0ce0ab2cc8`.
+
+Public platform manifests, independently read with matching source/version labels:
+
+- AMD64: `sha256:0db00f93e403f712daca4572f21483564e9bebc01ea75f4f73dcc4ab740a6b03`.
+- ARM64: `sha256:76082372485901c0d8d2ecc0a7aa999259f576e89e65daee685ee1be989720a9`.
+
+Actual public mirror [50965947542](https://github.com/Maximilien-ai/clawmax/actions/runs/50965947542)
+completed SUCCESS. Parsed only the two actual region-job JSON receipts, excluding
+contract fixtures: us-east1/us-west1 destinations under clawmax-public, same exact
+index above, both architectures, pullVerified=true. Mirror workflow source is
+1c7e79bb61cace6132b8990b239ff5b271a3d032, separate from image source.
+Receipt: `/private/tmp/clawmax-rc105-public-mirror-receipts.json`.
+
+Reconfirmed reviewed private main d6740e5034eaa1b4bd1f8bd38799997fe07b727e
+and absence of another manual combined publisher. Dispatched the normal matching
+private publisher once with base_tag=image_tag=2.0.0-test-rc105:
+[50969829135](https://github.com/Maximilien-ai/clawmax-plugins/actions/runs/50969829135),
+created04:11:53UTC December22, actual source d6740e50. Expected20–30minutes;
+check near midpoint and completion. Original combined receipt/index, both native
+combined acceptance jobs, actual private mirrors and final source/layer/security
+binding remain required. The GitHub prerelease stays a draft; no customer dispatch.
