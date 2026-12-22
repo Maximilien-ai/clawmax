@@ -259,3 +259,15 @@ Fresh December22 public npm audits repeat4production Dashboard Moderate entries,
 11full including those4, zero High/Critical; Cognee zero. Raw Dashboard audits
 exit1 for Moderate findings; Cognee exits0. Existing graph/image/service exclusions
 and December27 review deadline remain. No inherited whole-image waiver is claimed.
+
+
+## Final automated qualification complete
+
+Native combined acceptance51063011021 completed SUCCESS on both platforms at
+reviewed workflow source d6740e50. Original job receipt and logs are retained.
+Both logs contain actual packaged explicit/extensions/managed-npm passes,
+inactive default registration and six total two-authenticated-boot fixtures,
+in addition to generic populated persistence/startup acceptance. All required
+engineering gates now pass. Exact immutable sources/indexes/children/mirrors,
+security limits and operational boundaries are in
+[the release packet](RC105_PUBLICATION_2026-12-22.md).
