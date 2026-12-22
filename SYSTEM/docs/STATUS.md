@@ -17,8 +17,10 @@ It retains the startup validation-scope correction and fixes an additional
 owner-policy gap: existing global Cognee without an enablement entry could load
 on RC104, despite fresh fallback defaults being off. Forty layout/choice tests
 and real SDK fixtures pass default-off discovery plus explicitly enabled mock
-functionality and authenticated per-boot plugin hooks. Final full local and
-pinned-runtime CI 50952371962 are running. No RC105 tag or image exists yet.
+functionality and authenticated per-boot plugin hooks. Full local589/589 and
+pinned-runtime CI50952371962 (448/448) pass all coverage gates. RC105 is tagged
+at86f0cb2c; normal public publisher50958297131 is running. Its prerelease remains
+a draft pending image, combined, native and actual mirror qualification.
 [RC105 evidence](planning/RC105_QUALIFICATION_2026-12-21.md).
 
 RC104's tag and uploaded architecture images remain pinned. Its original publisher

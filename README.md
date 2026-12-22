@@ -32,9 +32,10 @@ Publication does not establish a customer deployment or owner acceptance.
 
 Development remains **2.0.0** on OpenClaw `2026.9.7`. RC105 is under final
 qualification for the startup validation-scope correction and consistent Cognee
-default-off behavior across fresh and existing installations. No RC105 tag or
-image exists yet. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
-separates passed focused tests from pending full source and publication gates.
+default-off behavior across fresh and existing installations. Its immutable tag is
+pinned at86f0cb2c after full source qualification; normal image publication is
+running and its prerelease remains a draft. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
+separates passed source gates from pending public/combined/native/mirror gates.
 RC104 remains held, with its tag and uploaded architecture image bytes preserved.
 Cognee defaults off for this and future RCs; explicit owner choices are preserved.
 RC103 remains unaccepted after the actual MBP14 startup failure; its earlier

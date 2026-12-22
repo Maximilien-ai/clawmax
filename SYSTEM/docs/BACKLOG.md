@@ -6,7 +6,7 @@
 ## December 21 release follow-through
 
 Finish [RC105 qualification](planning/RC105_QUALIFICATION_2026-12-21.md) on
-frozen source 86f0cb2c: final full source gates, normal native public/combined
+frozen source86f0cb2c: source gates pass and its tag is pinned; finish normal native public/combined
 publication, actual two-region mirrors and both-platform published startup.
 RC104 remains held after a global implicit-enablement policy gap; its occupied
 tag/image bytes cannot be rebuilt. Then CLI qualifies MBP14 first and MBA13

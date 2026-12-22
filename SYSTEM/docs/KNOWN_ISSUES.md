@@ -19,7 +19,7 @@ inferred from that correction.
 RC104 also leaves an existing global Cognee installation implicitly enabled when
 no explicit entry exists. The owner requires default-off for this and future RCs.
 [RC105](planning/RC105_QUALIFICATION_2026-12-21.md) fixes that gap while preserving
-explicit opt-ins/outs; full final qualification/publication remain pending.
+explicit opt-ins/outs; full source gates pass; image/combined/native/mirror qualification remain pending.
 RC104 tag/image bytes remain immutable; no old-image retry is qualified.
 
 Current limits: Cognee functionality is verified against an authorized mock, not a
