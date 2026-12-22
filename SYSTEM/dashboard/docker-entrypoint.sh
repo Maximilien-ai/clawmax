@@ -121,7 +121,14 @@ if (bundledCogneePath) {
     const expanded = value.startsWith('~/') ? path.join(process.env.HOME || path.dirname(path.dirname(workingPath)), value.slice(2)) : value
     try { return fs.realpathSync(expanded) } catch { return path.resolve(expanded) }
   }
-  const isCognee = target => tryReadJson(path.join(target, 'openclaw.plugin.json'))?.id === 'cognee-openclaw'
+  // Identity alone is insufficient: the pinned SDK rejects manifests without
+  // an object configSchema. Such a candidate cannot replace our fallback.
+  // This is a necessary admission check, not a replacement for full SDK validation.
+  const isCognee = target => {
+    const candidate = tryReadJson(path.join(target, 'openclaw.plugin.json'))
+    return candidate?.id === 'cognee-openclaw' && candidate.configSchema !== null
+      && typeof candidate.configSchema === 'object' && !Array.isArray(candidate.configSchema)
+  }
   // Legacy global installs may have no plugins.installs receipt. Discover by
   // manifest identity, including scoped directories, without modifying packages.
   const globalRoot = path.join(process.env.OPENCLAW_STATE_DIR || path.dirname(workingPath), 'extensions')
@@ -145,10 +152,16 @@ if (bundledCogneePath) {
   const existingGlobal = globalPaths.some(isCognee) || existingManaged
   const bundleKey = canonical(bundledCogneePath)
   const retainedPaths = paths.filter(value => typeof value !== 'string' || canonical(value) !== bundleKey)
-  const explicitInstall = working.plugins.installs?.['cognee-openclaw']
+  const receipt = working.plugins.installs?.['cognee-openclaw']
+  // Like SDK discovery, prefer installPath even if missing; sourcePath cannot
+  // rescue a broken preferred installation. A receipt alone is not a plugin.
+  const receiptPath = typeof receipt?.installPath === 'string' && receipt.installPath.trim()
+    ? receipt.installPath : typeof receipt?.sourcePath === 'string' && receipt.sourcePath.trim()
+      ? receipt.sourcePath : undefined
+  const explicitInstall = receiptPath ? isCognee(canonical(receiptPath)) : false
   const explicitPath = retainedPaths.some(value => typeof value === 'string' && isCognee(canonical(value)))
   // Remove only our generated fallback path. An existing global installation,
-  // operator install receipt or explicit path is authoritative. Never delete or
+  // operator receipt target or explicit path must pass the same schema check. Never delete or
   // relocate installed plugin data. Normalize only unset enablement below.
   if (existingGlobal || explicitInstall || explicitPath) {
     if (working.plugins.load?.paths) working.plugins.load.paths = retainedPaths

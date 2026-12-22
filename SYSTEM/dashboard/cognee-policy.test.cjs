@@ -64,16 +64,22 @@ try {
   assert.deepEqual(run(false, true, bundle), bundled, 'preserve explicit enablement and configuration')
   const customInstall = { agents: {}, plugins: { installs: { 'cognee-openclaw': { installPath: '/custom/plugin' } } } }
   fs.writeFileSync(configPath, JSON.stringify(customInstall))
-  assert.deepEqual(run(false, true, bundle), { ...customInstall, plugins: { ...customInstall.plugins, entries: { 'cognee-openclaw': { enabled: false } } } }, 'do not shadow existing installations; unset enablement defaults off')
+  assert.deepEqual(run(false, true, bundle), { ...customInstall, plugins: { ...customInstall.plugins, load: { paths: [bundle] }, entries: { 'cognee-openclaw': { enabled: false } } } }, 'missing receipt target retains fallback; unset enablement defaults off')
   const globalPlugin = path.join(root, 'extensions', 'renamed-cognee')
   fs.mkdirSync(globalPlugin, { recursive: true })
-  const globalManifest = JSON.stringify({ id: 'cognee-openclaw', synthetic: true })
+  const globalManifest = JSON.stringify({ id: 'cognee-openclaw', configSchema: {}, synthetic: true })
   fs.writeFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), globalManifest)
   const upgrade = structuredClone(original)
   upgrade.plugins.load = { paths: ['/unrelated/plugin', bundle] }
   upgrade.plugins.allow = ['cognee-openclaw', 'other']
   upgrade.plugins.slots = { memory: 'cognee-openclaw' }
   upgrade.plugins.entries['cognee-openclaw'] = { enabled: true, config: { datasetName: 'existing-data', apiKey: 'synthetic-only' } }
+  for (const configSchema of [undefined, null, [], 'invalid']) {
+    fs.writeFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), JSON.stringify({ id: 'cognee-openclaw', configSchema }))
+    fs.writeFileSync(configPath, JSON.stringify(upgrade))
+    assert.deepEqual(run(false, true, bundle), upgrade, 'SDK-ineligible global manifest cannot remove fallback or owner choices')
+  }
+  fs.writeFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), globalManifest)
   fs.writeFileSync(configPath, JSON.stringify(upgrade))
   const migrated = structuredClone(upgrade)
   migrated.plugins.load.paths = ['/unrelated/plugin']
@@ -92,7 +98,23 @@ try {
   assert.deepEqual(run(false, true, bundle), migrated, 'scoped global plugin is selected by manifest identity')
   fs.rmSync(scoped, { recursive: true })
   fs.writeFileSync(configPath, JSON.stringify({ plugins: { ...customInstall.plugins, load: { paths: [bundle] } } }))
-  assert.deepEqual(run(false, true, bundle).plugins.load.paths, [], 'install receipt also removes a stale generated bundle path')
+  assert.deepEqual(run(false, true, bundle).plugins.load.paths, [bundle], 'a stale receipt must not remove the generated bundle path')
+  const receiptTarget = path.join(root, 'receipt-target')
+  fs.mkdirSync(receiptTarget)
+  fs.writeFileSync(path.join(receiptTarget, 'openclaw.plugin.json'), globalManifest)
+  for (const [receipt, removesBundle] of [
+    [{ installPath: receiptTarget }, true],
+    [{ sourcePath: receiptTarget }, true],
+    [{}, false],
+    [{ installPath: '/synthetic/missing', sourcePath: receiptTarget }, false],
+  ]) {
+    const input = { plugins: { installs: { 'cognee-openclaw': receipt }, load: { paths: [bundle] }, entries: { 'cognee-openclaw': { enabled: true } } } }
+    fs.writeFileSync(configPath, JSON.stringify(input))
+    const result = run(false, true, bundle)
+    assert.deepEqual(result.plugins.load.paths, removesBundle ? [] : [bundle], 'receipt requires its preferred target')
+    assert.deepEqual(result.plugins.installs, input.plugins.installs, 'never repair receipts')
+    assert.equal(result.plugins.entries['cognee-openclaw'].enabled, true)
+  }
   fs.mkdirSync(globalPlugin, { recursive: true })
   fs.writeFileSync(path.join(globalPlugin, 'openclaw.plugin.json'), JSON.stringify({ id: 'different-plugin' }))
   fs.writeFileSync(configPath, '{}')
