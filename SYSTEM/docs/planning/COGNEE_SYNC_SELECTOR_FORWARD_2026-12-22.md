@@ -96,8 +96,12 @@ Run the default expectations against that old source to observe the regression.
 ## Remaining qualification
 
 Focused policy/default-off tests passed (40 layout/choice cases plus receipt and
-manifest regressions); syntax and whitespace checks passed. TypeScript and the
-broader entrypoint contracts follow after the coherent source commit/push.
+manifest regressions); syntax and whitespace checks passed. After source15273e51 was committed and
+pushed, TypeScript (`tsc --noEmit`) and the broader `docker-entrypoint.test.sh`
+contracts passed (exit0). The branch worktree uses the unchanged lockfile and the
+existing task-owned RC105 npm-ci dependency tree via an ignored symlink.
+PR: https://github.com/Maximilien-ai/clawmax/pull/473. No CI checks/runs were
+reported for the branch when queried; local proof is not a CI success claim.
 Independent source review, complete integration/validation/coverage, final pinned
 runtime CI, both published-image native startup/authentication gates, security
 assessment and normal immutable publication remain separate future gates.
