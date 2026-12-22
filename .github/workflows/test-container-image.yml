@@ -11,8 +11,25 @@ on:
         description: Test image suffix, for example rc1 or qa-max
         required: true
         default: rc1
+      existing_amd64_digest:
+        description: Reconcile only; exact existing AMD64 manifest digest (never rebuild)
+        required: false
+      existing_arm64_digest:
+        description: Reconcile only; exact existing ARM64 manifest digest (never rebuild)
+        required: false
+      original_build_run:
+        description: Reconcile only; original failed publisher run with both build/push steps successful
+        required: false
+      expected_source_sha:
+        description: Reconcile only; exact immutable image source SHA
+        required: false
+
+concurrency:
+  group: test-image-${{ inputs.source_ref }}-${{ inputs.test_tag }}
+  cancel-in-progress: false
 
 permissions:
+  actions: read
   contents: read
   packages: write
 
@@ -21,29 +38,40 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: linux/amd64
             arch_tag: amd64
+            runner: ubuntu-24.04
           - platform: linux/arm64
             arch_tag: arm64
+            runner: ubuntu-24.04-arm
     outputs:
       version: ${{ steps.version.outputs.version }}
       semver: ${{ steps.version.outputs.semver }}
       test_tag: ${{ steps.vars.outputs.test_tag }}
       source_sha: ${{ steps.source.outputs.sha }}
     steps:
+      - name: Checkout publication validation tools
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: publication-tools
+
       - name: Resolve build ref
         id: vars
         shell: bash
+        env:
+          INPUT_SOURCE_REF: ${{ inputs.source_ref }}
+          INPUT_TEST_TAG: ${{ inputs.test_tag }}
         run: |
           set -euo pipefail
 
-          source_ref='${{ inputs.source_ref }}'
-          test_tag="$(printf '%s' '${{ inputs.test_tag }}' | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')"
+          source_ref="$INPUT_SOURCE_REF"
+          test_tag="$(printf '%s' "$INPUT_TEST_TAG" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9._-]/-/g')"
           if [ -z "$test_tag" ]; then
             echo "test_tag cannot be empty after normalization" >&2
             exit 1
@@ -66,20 +94,21 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ steps.vars.outputs.ref }}
+          path: image-source
 
       - name: Record resolved source commit
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git -C image-source rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Resolve packaged release version
         id: version
         shell: bash
         run: |
           set -euo pipefail
-          semver="$(node -p "require('./SYSTEM/dashboard/package.json').version")"
+          semver="$(node -p "require('./image-source/SYSTEM/dashboard/package.json').version")"
           version="v${semver}"
           {
             echo "version=${version}"
@@ -114,11 +143,24 @@ jobs:
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Verify immutable image publication preconditions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+          ORIGINAL_BUILD_RUN: ${{ inputs.original_build_run }}
+          EXISTING_AMD64_DIGEST: ${{ inputs.existing_amd64_digest }}
+          EXISTING_ARM64_DIGEST: ${{ inputs.existing_arm64_digest }}
+          ARCH: ${{ matrix.arch_tag }}
+          IMAGE_TAG: ${{ steps.version.outputs.semver }}-test-${{ steps.vars.outputs.test_tag }}
+        run: node publication-tools/SYSTEM/reconcile-test-image.mjs architecture
+
       - name: Build and push image
+        if: inputs.existing_amd64_digest == '' && inputs.existing_arm64_digest == '' && inputs.original_build_run == '' && inputs.expected_source_sha == ''
         uses: docker/build-push-action@v7
         with:
-          context: .
-          file: ./Dockerfile
+          context: ./image-source
+          file: ./image-source/Dockerfile
           platforms: ${{ matrix.platform }}
           push: true
           provenance: false
@@ -200,6 +242,11 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
+      - name: Checkout publication validation tools
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: publication-tools
       - name: Resolve manifest tags
         id: tags
         shell: bash
@@ -230,33 +277,32 @@ jobs:
         run: |
           set -euo pipefail
 
-          test_tag="${{ needs.build.outputs.test_tag }}"
-          semver="${{ needs.build.outputs.semver }}"
-
-          while IFS= read -r tag; do
-            [ -n "$tag" ] || continue
-            suffix="${tag##*:}"
-            case "$suffix" in
-              "${semver}-test-${test_tag}")
-                source_a="${IMAGE_NAME}:${semver}-test-${test_tag}-amd64"
-                source_b="${IMAGE_NAME}:${semver}-test-${test_tag}-arm64"
-                ;;
-              *)
-                echo "Unknown manifest target: $tag" >&2
-                exit 1
-                ;;
-            esac
-            docker buildx imagetools create -t "$tag" "$source_a" "$source_b"
-          done <<< "${{ steps.tags.outputs.tags }}"
+          node publication-tools/SYSTEM/reconcile-test-image.mjs manifest
+        env:
+          IMAGE_TAG: ${{ needs.build.outputs.semver }}-test-${{ needs.build.outputs.test_tag }}
+          SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+          ORIGINAL_BUILD_RUN: ${{ inputs.original_build_run }}
+          EXISTING_AMD64_DIGEST: ${{ inputs.existing_amd64_digest }}
+          EXISTING_ARM64_DIGEST: ${{ inputs.existing_arm64_digest }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   registry-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.runner }}
     needs: [build, publish-manifest]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
     steps:
       - name: Checkout image publishing tools
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -343,14 +389,14 @@ jobs:
           }
 
           expected_env="${semver}-test-${test_tag}"
-          verify_image "${image}:${semver}-test-${test_tag}" "linux/arm64" "${semver}" "${expected_env}"
-          verify_image "${image}:${semver}-test-${test_tag}-arm64" "linux/arm64" "${semver}" "${expected_env}"
-          verify_image "${image}:${semver}-test-${test_tag}-amd64" "linux/amd64" "${semver}" "${expected_env}"
+          verify_image "${image}:${semver}-test-${test_tag}" "linux/${{ matrix.arch }}" "${semver}" "${expected_env}"
+          verify_image "${image}:${semver}-test-${test_tag}-${{ matrix.arch }}" "linux/${{ matrix.arch }}" "${semver}" "${expected_env}"
 
       - name: Install OCI inspection tool
         run: sudo apt-get update -qq && sudo apt-get install -y skopeo
 
       - name: Record tested image index for GCP mirror
+        if: matrix.arch == 'amd64'
         env:
           IMAGE_TAG: ${{ needs.build.outputs.semver }}-test-${{ needs.build.outputs.test_tag }}
           SOURCE_SHA: ${{ needs.build.outputs.source_sha }}
@@ -358,6 +404,7 @@ jobs:
         run: node SYSTEM/mirror-gcp-target.mjs record
 
       - name: Upload mirror target
+        if: matrix.arch == 'amd64'
         uses: actions/upload-artifact@v7
         with:
           archive: true
@@ -365,6 +412,26 @@ jobs:
           path: ${{ runner.temp }}/gcp-mirror-target.json
           if-no-files-found: error
           retention-days: 7
+
+  publication-provenance:
+    runs-on: ubuntu-latest
+    needs: [build, registry-smoke, lifecycle-acceptance]
+    steps:
+      - name: Record distinct image and validation authorities
+        env:
+          IMAGE_SOURCE: ${{ needs.build.outputs.source_sha }}
+          VALIDATION_SOURCE: ${{ github.sha }}
+          ORIGINAL_BUILD_RUN: ${{ inputs.original_build_run }}
+          AMD64: ${{ inputs.existing_amd64_digest }}
+          ARM64: ${{ inputs.existing_arm64_digest }}
+        run: |
+          node -e 'require("fs").writeFileSync("publication-provenance.json",JSON.stringify({imageSource:process.env.IMAGE_SOURCE,validationSource:process.env.VALIDATION_SOURCE,originalBuildRun:process.env.ORIGINAL_BUILD_RUN||null,existingChildren:{amd64:process.env.AMD64||null,arm64:process.env.ARM64||null},publisherRun:process.env.GITHUB_RUN_ID},null,2))'
+      - uses: actions/upload-artifact@v7
+        with:
+          archive: true
+          name: publication-provenance
+          path: publication-provenance.json
+          if-no-files-found: error
 
   lifecycle-acceptance:
     needs: [build, publish-manifest]
