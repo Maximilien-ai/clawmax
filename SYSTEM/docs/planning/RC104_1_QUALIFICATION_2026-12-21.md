@@ -25,7 +25,7 @@ the original publisher failure and subsequent native classification separately.
 - Stronger layout/actual-gateway fixtures: `65fecfd26b34beeecd5f7aa97c7628aec7d4a021`.
 - Per-boot observation correction: `1341ae876d971a9950ad58bb7c996acd76f56d91`.
 - [PR 472](https://github.com/Maximilien-ai/clawmax/pull/472), branch
-  `fix/rc104-cognee-default-off`; final merged candidate remains to be frozen.
+  `fix/rc104-cognee-default-off`; merged/frozen candidate is `86f0cb2c8278ab0604cdfd287d9525a908817348`.
 
 The entrypoint applies unset enablement defaults to bundled fallback, explicit,
 global extensions and managed npm selections. It preserves explicit boolean
@@ -47,9 +47,9 @@ MBP14 invalidity class remains unknown; there is no safe-retry claim.
 | Existing entrypoint suite and builder/packaging | Pass |
 | Actual compiled SDK layout fixtures on 1341ae87 | All three pass: default-off inventory; explicitly enabled actual-plugin mock ingest/search/get/denial; two authenticated boots with a new mock-health hook on each boot |
 | Hook-counter regression | 2/2 pass, including two calls in boot 0 and no new calls in boot 1 |
-| Independent review | Runtime 3a0a6ba7 has no blocker; final per-boot/real managed fixture review pending |
-| Full local integration/validation/coverage | Running on frozen 65fecfd2; later 1341ae87 changes are test-only and require final affected checks/CI |
-| Pinned-runtime source CI | [50951227969](https://github.com/Maximilien-ai/clawmax/actions/runs/50951227969), running on 65fecfd2; final frozen-source CI remains required |
+| Independent review | Web independently approves runtime 3a0a6ba7, final tests 1341ae87 and actual compiled managed fixture |
+| Full local integration/validation/coverage | Running on frozen 86f0cb2c; earlier pre-merge run was superseded/stopped before final qualification |
+| Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), running on frozen 86f0cb2c; pre-merge 50951227969 superseded/cancelled |
 | Immutable publication, both architectures, combined and mirrors | Not started |
 | RC104.1 native published-image authenticated startup/persistence | Not started |
 | CLI MBP14, MBA13 and Paid acceptance | Not performed; not implied by publication |
@@ -75,13 +75,16 @@ For a new RC104.1 build the normal build path is intended, without reconciliatio
 inputs. The old RC104 reconciliation must not be activated. Twenty-one local
 publication contracts pass. Initial image-action CI passed at a90642c5; final-head
 CI 50950307120 failed synthetic artifact download visibility and only that failed
-synthetic job is being retried. No image rebuild is part of that retry.
+synthetic job passed on attempt 2. Attempt 1 remains a failed artifact-visibility
+observation; this does not rewrite its result. PR 471 merged normally into 86f0cb2c. No image rebuild is part of that retry.
 
 Private [workflow-only PR 12](https://github.com/Maximilien-ai/clawmax-plugins/pull/12)
 at `484097540bb4eaeecf7bbb45fb26e68e671c26a4` admits full numeric RC patch tag refs
 in the existing native acceptance gate. Exact digest and both-platform admission
 remain required. Input contracts and existing root image suite pass; normal
-review/CI remain pending. No private implementation was changed or copied public.
+review, all normal private validation/runtime checks and CodeQL passed; PR 12
+merged normally at `d6740e5034eaa1b4bd1f8bd38799997fe07b727e`. No private
+implementation was changed or copied public.
 
 Before tagging: freeze the final source after approved workflow changes, complete
 required source/integration/validation/coverage gates, verify displayed/API version,
@@ -94,8 +97,9 @@ and persistence evidence. Do not overwrite RC104 or RC103 tags/bytes.
 
 Dependency lockfiles are unchanged from the recorded RC104 audits: four production
 Dashboard Moderate entries, eleven full-graph Moderate entries including those
-four, zero Cognee findings, zero High/Critical in those public npm graphs. Refresh
-and bind final evidence before publication. Dashboard owns Moderate remediation
+four, zero Cognee findings, zero High/Critical in those public npm graphs. Fresh audits on frozen 86f0cb2c repeat those counts: raw production/full Dashboard
+audit exits 1 for Moderate findings; Cognee exits 0. Bind final image evidence
+after publication. TypeScript and rendered/API version 2.0.0-test-rc104.1 pass. Dashboard owns Moderate remediation
 review by December 27. These counts exclude assembled OS/SBOM, separately installed
 SDK/CLI/private-plugin graphs, external services and arbitrary owner installations.
 No previous waiver or security acceptance automatically carries forward.
