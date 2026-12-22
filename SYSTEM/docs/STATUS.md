@@ -14,8 +14,8 @@ and owner acceptance remain unverified.
 
 RC104 candidate source `7e8c6222` contains the startup validation-scope correction
 and representative synthetic persisted Cognee fixtures. Independent runtime and acceptance-cleanup review passed. Focused SDK, upstream
-recovery, TypeScript, all three Cognee layouts and native probe ownership contracts pass. Full integration,
-validation, coverage and source CI are running; immutable publication, mirror and
+recovery, TypeScript, all three Cognee layouts and native probe ownership contracts pass. Full integration/validation passes 589/589 and all coverage gates pass (82.46%
+statements/lines, 81.09% branches, 85.61% functions). Final source CI is running; immutable publication, mirror and
 published-image native acceptance remain pending. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
 
 RC103 is published but unaccepted after the actual MBP14 failure. Its earlier

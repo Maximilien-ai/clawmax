@@ -43,7 +43,8 @@ See [the original failure finding](RC103_STARTUP_REFUSAL_2026-12-21.md).
 | Actual Cognee explicit/extensions/managed-npm layouts | All 3 pass discovery, mock ingest/recall, backend denial and 2 authenticated gateway boots |
 | Persisted fixture preservation | Config, workspace files, synthetic key marker, owner-settings bytes and selected plugin implementation bytes preserved |
 | Cognee transport/hardening tests | 8/8 pass |
-| Full integration/validation/coverage | Rerunning on exact final source after correcting temporary launcher SDK-root binding; no release qualification claimed |
+| Full integration/validation | 589/589 pass on exact final source, including provider-backed chat/history/channel/workflow paths |
+| Coverage | Statements/lines 82.46%, branches 81.09%, functions 85.61%; all unchanged 80% gates pass from the same raw data |
 | Exact-source CI | [50929519687](https://github.com/Maximilien-ai/clawmax/actions/runs/50929519687), running on candidate 7e8c6222 |
 | Independent source review | Web independently approves runtime ec416d88 and cleanup correction 1f9bed06; no blocking finding remains |
 | Native probe ownership contracts | 8 cases pass, including daemon-owned container after client timeout/kill, early failure, INT/TERM and cleanup refusal; unrelated fixture preserved |
@@ -65,8 +66,15 @@ was tightened; neither is a final passing source receipt. The first local full r
 stopped after live paths exposed a temporary launcher missing OPENCLAW_PACKAGE_ROOT.
 Its failed log is retained as `...-attempt1-sdk-root-missing.log`; this was not
 accepted as a product pass. The corrected launcher explicitly binds the same SDK
-for CLI and native storage, passes an actual native credential-store preflight
-using a synthetic credential, and starts a fresh full run on 7e8c6222.
+for CLI and native storage and passes an actual native credential-store preflight
+using a synthetic credential. The complete new run on 7e8c6222 passes 589/589.
+Its automatic coverage merge exits 1 after the default 4 GiB Node heap is exhausted
+while merging approximately 3.1 GiB of raw process coverage. Reporter-only retry
+with `NODE_OPTIONS=--max-old-space-size=16384` exits 0 using those same 1,351 raw
+files and the same `--check-coverage --statements=80 --branches=80 --functions=80
+--lines=80` flags. The wrapper failure and successful report are retained separately;
+this is not a claim that the original wrapper exited 0. The pinned-runtime CI
+result remains required before tagging.
 A fresh isolated Vite cache resolves the copied local dependency-cache requests;
 the successful displayed-version screenshot is retained privately.
 
@@ -79,7 +87,8 @@ Local evidence: `/private/tmp/clawmax-rc104-regression-before.log`,
 `/private/tmp/clawmax-rc104-sdk-startup-tests.log`,
 `/private/tmp/clawmax-rc104-sdk-upstream-tests.log`,
 `/private/tmp/clawmax-rc104-cognee-upgrades.log`, and
-`/private/tmp/clawmax-rc104-full-validation-20261221.log`.
+`/private/tmp/clawmax-rc104-full-validation-20261221.log`, and
+`/private/tmp/clawmax-rc104-coverage-report.log`.
 
 ## Fresh dependency findings and limits
 
@@ -125,3 +134,9 @@ Candidate content bindings (SHA-256):
 These bind the public dependency/build assessment to source, not to an unpublished
 image. Combined publisher main was read as `4e61ebb2afe817fd21099571d5472bef1328abc4`;
 reconfirm its exact build source at dispatch and from the original receipt.
+
+At approximately 00:05 UTC December 22, read-only OCI checks independently verified
+RC103's original public/combined indexes and both architecture manifests, public
+source label ce277b19, packaged version, and exact public-base layer prefix in
+both combined platforms. Evidence: `/private/tmp/clawmax-rc104-rc103-preservation-before.json`.
+Final post-publication preservation/default checks remain pending.
