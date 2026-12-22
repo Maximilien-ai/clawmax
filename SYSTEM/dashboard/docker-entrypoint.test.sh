@@ -515,4 +515,5 @@ fi
 node --test "$ROOT_DIR/dashboard/scripts/entrypoint-shutdown.test.cjs"
 node "$ROOT_DIR/dashboard/cognee-policy.test.cjs"
 node "$ROOT_DIR/dashboard/cognee-default-off.test.cjs"
+node --test "$ROOT_DIR/cognee-bundle/gateway-hook-observation.test.cjs"
 echo "docker-entrypoint gateway tests passed"

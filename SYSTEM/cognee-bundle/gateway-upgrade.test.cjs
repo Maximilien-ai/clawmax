@@ -9,6 +9,8 @@ let healthCalls = 0
 const { spawn, execFile } = require('node:child_process')
 const { promisify } = require('node:util')
 const exec = promisify(execFile)
+function hasNewHealthCall(count, baseline) { return count > baseline }
+module.exports = { hasNewHealthCall }
 async function main() {
   const root = process.env.HOME
   const configPath = process.env.OPENCLAW_CONFIG_PATH
@@ -46,6 +48,7 @@ async function main() {
   preserved[configPath] = fs.readFileSync(configPath, 'utf8')
   const env = { ...process.env, OPENCLAW_NO_RESPAWN: '1', OPENCLAW_SKIP_CHANNELS: '1', OPENCLAW_DISABLE_BONJOUR: '1' }
   for (let boot = 0; boot < 2; boot++) {
+    const healthCallsBeforeBoot = healthCalls
     const logPath = path.join(root, `upgrade-gateway-${boot}.log`)
     const log = fs.openSync(logPath, 'w', 0o600)
     const child = spawn('openclaw', ['gateway', 'run', '--port', String(port), '--bind', 'loopback'], { env, detached: true, stdio: ['ignore', log, log] })
@@ -64,8 +67,8 @@ async function main() {
       const rpc = await exec('openclaw', ['gateway', 'call', 'health', '--json', '--timeout', '5000'], { env, timeout: 30000, maxBuffer: 256 * 1024 })
       assert.equal(JSON.parse(rpc.stdout.slice(rpc.stdout.indexOf('{'))).ok, true, 'Authenticated gateway health')
       const hookDeadline = Date.now() + 5000
-      while (healthCalls < boot + 1 && Date.now() < hookDeadline) await new Promise(resolve => setTimeout(resolve, 50))
-      assert(healthCalls >= boot + 1, 'Selected Cognee gateway plugin must reach the explicit mock backend on each boot')
+      while (!hasNewHealthCall(healthCalls, healthCallsBeforeBoot) && Date.now() < hookDeadline) await new Promise(resolve => setTimeout(resolve, 50))
+      assert(hasNewHealthCall(healthCalls, healthCallsBeforeBoot), 'Selected Cognee gateway plugin must reach the explicit mock backend on each boot')
       assert(!fs.existsSync(path.join(root, '.cognee-plugin/venv')), 'Mock fixture must not bootstrap a local backend')
       for (const [file, bytes] of Object.entries(preserved)) assert.equal(fs.readFileSync(file, 'utf8'), bytes, 'Persisted fixture bytes changed')
       assert(!/duplicate plugin id|plugin will be overridden/.test(fs.readFileSync(logPath, 'utf8')), 'Duplicate plugin discovered during gateway startup')
@@ -80,6 +83,6 @@ async function main() {
   }
   console.log('Cognee persisted upgrade: two authenticated gateway boots; config, workspace, key marker and owner settings preserved')
 }
-main().catch(error => { console.error(error); process.exitCode = 1 }).finally(async () => {
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1 }).finally(async () => {
   if (mockServer) { mockServer.closeAllConnections(); await new Promise(resolve => mockServer.close(resolve)) }
 })
