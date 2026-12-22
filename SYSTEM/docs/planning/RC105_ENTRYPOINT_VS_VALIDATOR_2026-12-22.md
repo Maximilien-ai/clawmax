@@ -10,6 +10,11 @@ repair, runtime retry or promotion occurred in that session. Dashboard accepts
 that bounded report as attributed evidence; it did not inspect private inputs or
 independently probe health. No raw text, paths, identifiers or logs were requested.
 
+The reviewed runner uses a current read-only profile view with private cache
+staging; global input-graph consistency is not established. It is not necessarily
+a single frozen copy. This separately granted current-view check must not be
+relabeled as satisfying the earlier preserved-copy/no-live-mount contract.
+
 This is positive evidence for that current validation context. It is not a
 historical reproduction, proof of the failed input graph, transformed-boot
 validation or startup acceptance. No actual cause is identified for either of
@@ -42,7 +47,7 @@ and the SDK paths at c074824. Inspected SDK paths are unchanged from that pin.
 | Enablement | Lines160–174 apply unset Cognee defaults, retaining explicit booleans and allow/slot selections. | Reads the resulting supplied config under its own validation context; it does not perform this generation step. |
 | Allow/deny policy | Lines177–199 trim strings, remove legacy allow sentinels, and delete an empty allowlist. | Validates the provided policy. It does not first apply this shell-entrypoint normalization. |
 | Other config changes | Agent roster/ownership and obsolete command fields are normalized before the file is written at lines202–203. | SDK may derive compatibility/default values in memory, but that is not proof of the same serialized post-sync graph or discovery scope. |
-| Metadata/time | Boot uses its then-current selected files, namespace and plugin/state facts. | The admitted result uses a current copy with private derived-cache redirection. Neither its time nor its metadata view is automatically the failed boot's view. |
+| Metadata/time | Boot uses its then-current selected files, namespace and plugin/state facts. | The admitted result uses a current read-only view with private derived-cache redirection. Neither its time nor its metadata view is automatically the failed boot's view. |
 
 Canonicalization is comparison-only here: the entrypoint does **not** rewrite all
 retained plugin paths into canonical strings. Realpath availability, link targets,
@@ -116,7 +121,7 @@ proposal. Ordinary source-test execution/integration must be reviewed separately
 
 Current source supports a simple distinction: validation accepted the current
 supplied graph; boot validates a potentially transformed graph under boot facts.
-The current copy might already contain earlier transforms, so it must not simply
+The current read-only view might already contain earlier transforms, so it must not simply
 be labeled pre-sync. The failed-attempt graph is not recovered by applying sync
 again or by relabeling a post-rollback copy. No private inputs are requested here.
 
