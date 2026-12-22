@@ -514,4 +514,5 @@ fi
 
 node --test "$ROOT_DIR/dashboard/scripts/entrypoint-shutdown.test.cjs"
 node "$ROOT_DIR/dashboard/cognee-policy.test.cjs"
+node "$ROOT_DIR/dashboard/cognee-default-off.test.cjs"
 echo "docker-entrypoint gateway tests passed"

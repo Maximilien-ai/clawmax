@@ -9,7 +9,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cognee-default-policy-'))
 let cases = 0
 try {
   for (const layout of ['extensions', 'managed-npm', 'explicit', 'bundle']) {
-    for (const choice of ['missing', 'empty', 'backend-only', true, false, 'allow', 'memory-slot', 'context-slot', 'invalid']) {
+    for (const choice of ['missing-entries', 'missing', 'empty', 'backend-only', true, false, 'allow', 'memory-slot', 'context-slot', 'invalid']) {
       const home = path.join(root, `${layout}-${choice}`)
       const state = path.join(home, '.openclaw')
       const bundle = path.join(home, 'bundle')
@@ -25,7 +25,9 @@ try {
       }
       const plugins = { load: { paths: layout === 'explicit' ? [bundle, global] : [bundle] }, entries: {} }
       const settings = { datasetName: 'synthetic-existing', apiKey: 'synthetic-key', baseUrl: 'http://synthetic.invalid' }
-      if (choice !== 'missing') plugins.entries['cognee-openclaw'] = choice === 'backend-only' ? { config: settings } : typeof choice === 'boolean' ? { enabled: choice, config: settings } : choice === 'invalid' ? { enabled: 'invalid' } : {}
+      if (!['missing-entries', 'missing'].includes(choice)) plugins.entries['cognee-openclaw'] = choice === 'backend-only' ? { config: settings } : typeof choice === 'boolean' ? { enabled: choice, config: settings } : choice === 'invalid' ? { enabled: 'invalid' } : {}
+      if (choice === 'missing-entries') delete plugins.entries
+      if (choice === false) { plugins.allow = ['cognee-openclaw']; plugins.slots = { memory: 'cognee-openclaw' } }
       if (choice === 'allow') plugins.allow = ['cognee-openclaw']
       if (choice === 'memory-slot') plugins.slots = { memory: 'cognee-openclaw' }
       if (choice === 'context-slot') plugins.slots = { contextEngine: 'cognee-openclaw' }
@@ -36,7 +38,7 @@ try {
       const expected = choice === true || ['allow', 'memory-slot', 'context-slot'].includes(choice) ? true : choice === 'invalid' ? 'invalid' : false
       assert.equal(actual.plugins.entries['cognee-openclaw']?.enabled, expected, `${layout}/${choice}: require explicit enablement`)
       for (const key of ['gateway', 'models', 'agents']) assert.deepEqual(actual[key], config[key], `${layout}/${choice}: owner ${key} preserved`)
-      if (config.plugins.entries['cognee-openclaw']?.config) assert.deepEqual(actual.plugins.entries['cognee-openclaw'].config, settings)
+      if (config.plugins.entries?.['cognee-openclaw']?.config) assert.deepEqual(actual.plugins.entries['cognee-openclaw'].config, settings)
       if (layout !== 'bundle') assert.equal(fs.readFileSync(path.join(global, 'openclaw.plugin.json'), 'utf8'), manifest)
       const bytes = fs.readFileSync(configPath, 'utf8'); run(); assert.equal(fs.readFileSync(configPath, 'utf8'), bytes, 'Restart idempotence')
       cases++

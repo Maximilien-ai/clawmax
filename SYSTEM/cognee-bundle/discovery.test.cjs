@@ -48,6 +48,12 @@ try {
       fs.cpSync(path.join(path.resolve(bundle, '../..'), ...name.split('/')), destination, { recursive: true })
     }
   } else if (!explicitOnly) fs.symlinkSync(path.resolve(bundle, '../..'), path.join(globalPlugin, 'node_modules'), 'dir')
+  if (managedLayout) {
+    // The real managed-npm installer links the host SDK peer into the package.
+    // Missing this link can leave discovery healthy while startup skips Cognee.
+    fs.mkdirSync(path.join(globalPlugin, 'node_modules'), { recursive: true })
+    fs.symlinkSync(process.env.CLAWMAX_TEST_OPENCLAW_ROOT || '/usr/local/lib/node_modules/openclaw', path.join(globalPlugin, 'node_modules/openclaw'), 'dir')
+  }
   const selectedRoot = explicitOnly ? bundle : globalPlugin
   const originalManifest = fs.readFileSync(path.join(selectedRoot, 'openclaw.plugin.json'), 'utf8')
   const originalSource = fs.readFileSync(path.join(selectedRoot, 'dist/index.js'), 'utf8')
@@ -56,6 +62,14 @@ try {
   let selected = inventory()
   assert.equal(fs.realpathSync(path.dirname(path.dirname(selected.source))), fs.realpathSync(selectedRoot), 'preserve the selected explicit/global plugin')
   sync(); inventory()
+  const defaultConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'))
+  for (const choice of ['missing', 'empty', 'backend-only']) {
+    const fixture = structuredClone(defaultConfig)
+    fixture.plugins.entries = choice === 'missing' ? {} : { 'cognee-openclaw': choice === 'empty' ? {} : { config: { baseUrl: 'http://synthetic.invalid', apiKey: 'synthetic-no-consent' } } }
+    fs.writeFileSync(configPath, JSON.stringify(fixture))
+    sync()
+    assert.equal(inventory().enabled, false, `${choice}: installed Cognee must remain disabled without an explicit enablement choice`)
+  }
   const config = JSON.parse(fs.readFileSync(configPath, 'utf8'))
   config.plugins.allow = ['cognee-openclaw']
   config.plugins.slots = { memory: 'cognee-openclaw' }
