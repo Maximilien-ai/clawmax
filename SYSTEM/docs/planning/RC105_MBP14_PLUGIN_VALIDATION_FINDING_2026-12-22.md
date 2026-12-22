@@ -98,3 +98,16 @@ subcodes. No actual owner issue was classified. A post-rollback copy cannot be
 called the failed-attempt snapshot; CLI's source-only input-graph availability,
 time relation and completeness plan remains required before any new capture.
 All retry, promotion and new-release holds remain unchanged.
+
+
+## Owner-approved current read-only result
+
+A later owner-approved CLI relay reports current-profile strict config validation
+exit0 / valid=true with zero reported issues, private derived-cache redirection and
+owned cleanup PASS; RC102 serving health PASS. Full image entrypoint/gateway was
+not executed and no profile repair, runtime retry or promotion occurred in that
+session. Dashboard did not independently probe health or inspect private inputs.
+This narrows the current supplied validation context, not the original two rules.
+The [entrypoint-versus-validator source comparison](RC105_ENTRYPOINT_VS_VALIDATOR_2026-12-22.md)
+records supported transform/selection differences and an unexecuted synthetic-only
+repro proposal. The current copy is not the failed-attempt snapshot; holds remain.
