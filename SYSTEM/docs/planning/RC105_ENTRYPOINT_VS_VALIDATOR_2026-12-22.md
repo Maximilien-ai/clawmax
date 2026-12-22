@@ -87,8 +87,11 @@ admitted standalone session; no claim is made that they ran in the failed attemp
 Passing `openclaw config validate --json` as the image CMD under the normal
 entrypoint would not bypass those steps. Disabling automatic gateway startup alone
 also does not make the other steps read-only. The test-mode branch skips `main`;
-it is not a supported full-entrypoint dry run. Do not use a read-only diagnostic
-grant to run the full entrypoint or apply its sync to an owner copy.
+it is not a supported full-entrypoint dry run. This source finding does not authorize running the full entrypoint or allowing
+sync writes to owner/preserved inputs. A separately owner-granted, source-reviewed
+in-memory projection with writes intercepted and derived output confined to owned
+scratch is a different diagnostic scope: IMAGE_SYNC_ONLY, not full entrypoint
+execution, historical equivalence or startup acceptance.
 
 JSON parsing is another difference: sync uses JSON.parse, while the SDK supports
 JSON5. With the normal bundled-path branch, a working-file parse exception would
@@ -129,3 +132,15 @@ The [preserved-copy contract](RC105_PRESERVED_COPY_VALIDATION_CONTRACT_2026-12-2
 [actual failure finding](RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md) and
 [fixed taxonomy](RC105_PLUGIN_ISSUE_TAXONOMY_2026-12-22.md) remain in force.
 Actual rule diagnosis, RC105 retry/promotion and another release remain held.
+
+
+## Projection completeness boundary
+
+The source helper catches read/parse exceptions in tryReadJson and uses lexical
+fallback after realpath failures. An instrumented projection must not let an
+adapter's read-budget exhaustion, denied access or incomplete enumeration become
+a benign missing-host/plugin/path fact through those catches. The caller must
+retain incompleteness independently of immutable code exception handling and refuse
+a derived result when the allowed input closure was not established. This is a
+source-level constraint, not approval of a particular caller or action. A new
+source-reviewed session slot still requires its own existing owner-grant bounds.
