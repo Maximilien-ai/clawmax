@@ -49,7 +49,7 @@ MBP14 invalidity class remains unknown; there is no safe-retry claim.
 | Actual compiled SDK layout fixtures on 1341ae87 | All three pass: default-off inventory; explicitly enabled actual-plugin mock ingest/search/get/denial; two authenticated boots with a new mock-health hook on each boot |
 | Hook-counter regression | 2/2 pass, including two calls in boot 0 and no new calls in boot 1 |
 | Independent review | Web independently approves runtime 3a0a6ba7, final tests 1341ae87 and actual compiled managed fixture |
-| Full local integration/validation/coverage | Corrected clean-dependency run on frozen 86f0cb2c running; first final attempt failed 17/589 checks with stale borrowed dependencies and is not accepted |
+| Full local integration/validation/coverage | PASS on frozen 86f0cb2c: 589/589, wrapper exit 0; coverage statements/lines 82.36%, branches 81.05%, functions 85.63%, unchanged all-80% gates. Prior stale-dependency failure retained separately |
 | Pinned-runtime source CI | [50952371962](https://github.com/Maximilien-ai/clawmax/actions/runs/50952371962), running on frozen 86f0cb2c; pre-merge 50951227969 superseded/cancelled |
 | Immutable publication, both architectures, combined and mirrors | Not started |
 | RC105 native published-image authenticated startup/persistence | Not started |
@@ -100,9 +100,9 @@ Dependency lockfiles are unchanged from the recorded RC104 audits: four producti
 Dashboard Moderate entries, eleven full-graph Moderate entries including those
 four, zero Cognee findings, zero High/Critical in those public npm graphs. Fresh audits on frozen 86f0cb2c repeat those counts: raw production/full Dashboard
 audit exits 1 for Moderate findings; Cognee exits 0. Bind final image evidence
-after publication. TypeScript passes. Rendered/API version was verified under the earlier local
-name `2.0.0-test-rc104.1`; RC105 identity verification remains pending until
-the active full run ends. Dashboard owns Moderate remediation
+after publication. TypeScript passes. Rendered/API version `2.0.0-test-rc105` is verified after the full run,
+using an isolated Dashboard and headless Chrome. The earlier RC104.1 version
+check remains separate historical evidence. Dashboard owns Moderate remediation
 review by December 27. These counts exclude assembled OS/SBOM, separately installed
 SDK/CLI/private-plugin graphs, external services and arbitrary owner installations.
 No previous waiver or security acceptance automatically carries forward.
@@ -145,3 +145,20 @@ support is retained but is no longer a prerequisite for the selected base RC105.
 Normal tag/public+combined publication, native image acceptance and actual mirrors
 will use RC105 after qualification. Cognee remains default-off for this and all
 future RCs unless explicitly changed by the owner, preserving explicit choices.
+
+
+## Final local source gate passed
+
+The corrected full integration/validation run on unchanged frozen source86f0cb2c
+exits0 with589/589 passing. Coverage is82.36% statements/lines,81.05% branches
+and85.63% functions; all unchanged80% thresholds pass without a reporter retry.
+The raw log retains its earlier RC104.1 scratch name and local version setting.
+After completion the ignored local environment was changed to RC105; actual API
+and rendered desktop header both report2.0.0-test-rc105. No source code or
+published identity was changed for that local check. Local Node is24.19.0; pinned
+Node24.22.3 source CI50952371962 remains separately required before tagging.
+
+Evidence: `/private/tmp/clawmax-rc105-source-local-receipt.json`,
+`/private/tmp/clawmax-rc104-1-final-validation.log`, and
+`/private/tmp/clawmax-rc105-version-desktop.png`. Earlier stale-dependency failed
+run/coverage remain retained and are not counted as passing qualification.
