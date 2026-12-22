@@ -15,8 +15,14 @@ and owner acceptance remain unverified.
 RC104 candidate source `7e8c6222` contains the startup validation-scope correction
 and representative synthetic persisted Cognee fixtures. Independent runtime and acceptance-cleanup review passed. Focused SDK, upstream
 recovery, TypeScript, all three Cognee layouts and native probe ownership contracts pass. Full integration/validation passes 589/589 and all coverage gates pass (82.46%
-statements/lines, 81.09% branches, 85.61% functions). Final source CI is running; immutable publication, mirror and
-published-image native acceptance remain pending. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
+statements/lines, 81.09% branches, 85.61% functions). Exact-source CI passed (448/448 and all coverage gates). RC104 is tagged at
+7e8c6222; its prerelease remains a draft. Native AMD64/ARM64 image startup and
+persistence passed in run 50947503466. The original publisher failed ARM startup
+under emulation after uploading both architecture images; parent-index publication
+and normal public/combined publisher/mirror completion remain on hold. A
+validation-only reconciliation patch is under independent review; existing image
+bytes will be preserved. Cognee defaults off for this and future RCs, preserving
+existing explicit choices. [RC104 evidence](planning/RC104_QUALIFICATION_2026-12-21.md).
 
 RC103 is published but unaccepted after the actual MBP14 failure. Its earlier
 587-check and image results remain historical automated evidence, not canary

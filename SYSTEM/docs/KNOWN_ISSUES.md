@@ -10,7 +10,9 @@
 The confirmed startup defect compares core-only and plugin-aware validation
 validity as though both had the same scope. [RC104](planning/RC104_QUALIFICATION_2026-12-21.md)
 separates drift from full validation and preserves invalid-config refusal; focused
-tests pass, while full qualification/publication remain pending. The actual MBP14
+source/full CI and native AMD64/ARM64 image acceptance pass. Publication remains
+on hold after the original publisher ARM-emulation startup timeout; immutable
+reconciliation and matching combined/mirror qualification remain pending. The actual MBP14
 validation trigger remains unconfirmed, so no safe retry or customer acceptance is
 inferred from that correction.
 

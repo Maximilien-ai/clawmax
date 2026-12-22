@@ -31,9 +31,11 @@ See [release identities and evidence](SYSTEM/docs/planning/COGNEE_RELEASE_2026-1
 Publication does not establish a customer deployment or owner acceptance.
 
 Development remains **2.0.0** on OpenClaw `2026.9.7`. RC104 is being qualified
-for the demonstrated startup validation-scope mismatch; it is not tagged or
-published yet. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md)
-separates focused source tests from pending full release and image gates.
+for the demonstrated startup validation-scope mismatch. Its tag is pinned, but
+publication remains on hold after an ARM emulation check failed. Native image
+startup checks passed on both architectures; the prerelease remains a draft. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md)
+separates passed source/native tests from pending publisher and mirror gates.
+Cognee defaults off for RC104 and future RCs; explicit owner choices are preserved.
 RC103 remains unaccepted after the actual MBP14 startup failure; its earlier
 [automated publication results](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md)
 do not override that failure. Its existing tags and image bytes are preserved.
