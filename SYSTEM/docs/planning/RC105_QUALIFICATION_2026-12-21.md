@@ -185,3 +185,10 @@ main metadata source is d6740e5034eaa1b4bd1f8bd38799997fe07b727e.
 
 No RC104.1 tag/image was created. RC103/RC104 and stable1.9.12/latest remain
 unchanged. Publication does not approve catalog/canary/customer operations.
+
+
+Release Assets50958275437 completed successfully. Downloaded all draft assets;
+verified archive checksum `390a51b5b9935b49f225cf178689b96c754aaec55961a58afcb9f73df14ac5ef`, embedded Git source86f0cb2c,
+startup patch presence and exact corrected entrypoint SHA-256a41c9a4b.
+Receipt: `/private/tmp/clawmax-rc105-release-assets-receipt.json`. The installer
+was not executed. Source archive qualification does not qualify an image.
