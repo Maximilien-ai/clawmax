@@ -106,3 +106,17 @@ Independent source review, complete integration/validation/coverage, final pinne
 runtime CI, both published-image native startup/authentication gates, security
 assessment and normal immutable publication remain separate future gates.
 No new dependency or security audit claim is made here. No live backend tested.
+
+## Independent source review
+
+Web independently approved frozen final67d9102ef6965ae1f06076b38aa23eceff21931f
+(production15273e51 unchanged; final delta docs only). Its clean git-archive review
+passed policy tests and18/18 real compiled-SDK strict pre/post cases on Node24.19.
+Immutable105 failed the forward fallback regression as expected; the separate
+historical renamed-package test confirmed valid/0 → invalid/1 memory issue,
+versus corrected valid/0 → valid/0. Genuine global/managed/explicit manifest
+errors and invalid receipt refusal remained. No blocker found within this narrow
+necessary-check correction. This is source approval only: no proof of the actual
+owner valid → invalid/2 cause, full eligibility, release/image qualification or
+installed acceptance. No private input read, new tag/image/runtime action or new
+profile diagnostic was approved. The max3 session remains exhausted.
