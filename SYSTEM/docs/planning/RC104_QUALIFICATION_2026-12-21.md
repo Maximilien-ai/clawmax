@@ -140,3 +140,17 @@ RC103's original public/combined indexes and both architecture manifests, public
 source label ce277b19, packaged version, and exact public-base layer prefix in
 both combined platforms. Evidence: `/private/tmp/clawmax-rc104-rc103-preservation-before.json`.
 Final post-publication preservation/default checks remain pending.
+
+Additional retained-version source-runtime checks passed while CI ran: existing
+public Cognee 2026.9.2 remained authoritative beside the 2026.10.13 fallback in both
+extensions and managed-npm layouts. Each passed actual-module mock ingest/recall,
+backend denial, two authenticated boots and selected-plugin/persisted fixture byte
+preservation. The fixture adaptation was confined to scratch files; the frozen
+candidate was unchanged. Logs: `/private/tmp/clawmax-rc104-legacy-cognee-{extensions,managed-npm}.log`.
+These are source-runtime compatibility results, not published-image older-version
+acceptance. Public bundled-lockfile audit counts do not cover arbitrary owner-installed
+global plugin/dependency graphs.
+
+Read-only pre-publication checks additionally confirm stable 1.9.12/latest still
+resolve to index 6206fd09 and both RC103 indexes/platforms retain their original
+identities. Evidence: `/private/tmp/clawmax-rc104-all-preservation-before.json`.
