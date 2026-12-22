@@ -53,3 +53,14 @@ Earlier stale-dependency full-suite attempt failed and remains retained separate
 RC103 and RC104 source tags and original image bytes were reverified unchanged. Stable 1.9.12/latest remain unchanged. No RC104.1 tag/image was created.
 
 Publication is separate from catalog approval and installed-profile acceptance. CLI qualifies MBP14 first, then MBA13. Paid follows only after its separate protection requirements; TE retains its separate window. No fleet dispatch, protection/restore or customer acceptance is implied. Actual MBP14 invalidity and live Cognee embedding/graph acceptance remain unconfirmed; Cognee uses the owner-authorized mock.
+
+
+## Post-publication MBP14 hold
+
+CLI/Web subsequently report that the actual MBP14 RC105 canary exited on full
+plugin validation: two issues in PLUGIN_POLICY_OR_DISCOVERY. It is not accepted.
+No manual repair/retry is reported; recovery to RC102 is reported in progress,
+not independently verified healthy by Dashboard. Automated publication evidence
+above remains historical; it does not override this customer-profile failure.
+See [the bounded source finding](RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md).
+Further promotion and another release are held pending diagnosis of the two rules.

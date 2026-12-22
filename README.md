@@ -37,7 +37,8 @@ pinned at86f0cb2c and its [prerelease is published](https://github.com/Maximilie
 after all required public/combined/native/mirror qualification passed. [RC105 evidence](SYSTEM/docs/planning/RC105_QUALIFICATION_2026-12-21.md)
 records automated results; [the publication packet](SYSTEM/docs/planning/RC105_PUBLICATION_2026-12-22.md)
 contains exact sources, digests, mirrors and security limits. Customer acceptance
-remains separate.
+remains separate. The actual MBP14 RC105 canary subsequently failed full plugin
+validation; [promotion is held pending diagnosis](SYSTEM/docs/planning/RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md).
 RC104 remains held, with its tag and uploaded architecture image bytes preserved.
 Cognee defaults off for this and future RCs; explicit owner choices are preserved.
 RC103 remains unaccepted after the actual MBP14 startup failure; its earlier
