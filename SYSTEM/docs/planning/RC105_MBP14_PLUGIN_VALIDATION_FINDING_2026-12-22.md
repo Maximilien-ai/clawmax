@@ -112,3 +112,37 @@ The [entrypoint-versus-validator source comparison](RC105_ENTRYPOINT_VS_VALIDATO
 records supported transform/selection differences and an unexecuted synthetic-only
 repro proposal. The admitted current read-only view has no established global consistency or
 failed-attempt snapshot equivalence; holds remain.
+
+## Later bounded projection outcomes and forward source correction
+
+CLI/Web subsequently relayed attempts2/3 under the separate owner grant: image-
+sync-only current-profile projection failed with two issues, fixed categories
+EXPLICIT_MEMORY_SELECTION_UNRESOLVED(1) and UNCLASSIFIED at ENTRY(1); owned cleanup
+passed and CLI reported RC102 health passed. The three-attempt grant is exhausted;
+no fourth diagnostic, reset, runtime retry or release is implied. These are current
+projected-graph facts, not recovery of the original failed-attempt snapshot. No
+raw issue detail, plugin identity, configuration or private trace was supplied.
+
+[Forward source PR473](https://github.com/Maximilien-ai/clawmax/pull/473) contains
+correction15273e51 and
+[synthetic real-SDK evidence](https://github.com/Maximilien-ai/clawmax/blob/67d9102e/SYSTEM/docs/planning/COGNEE_SYNC_SELECTOR_FORWARD_2026-12-22.md).
+The selector now requires a matching manifest with object configSchema before
+removing its bundled fallback, and requires a legacy receipt's preferred target
+instead of accepting a receipt alone. Full SDK refusal, owner choices and data
+remain preserved. This is a necessary contract check, not full eligibility proof.
+
+Eighteen synthetic pre/post validation cases pass against corrected source;
+historical characterization also passes18/18 and the forward regression fails
+against unchanged RC105 as expected. A renamed synthetic manifest gives valid →
+invalid/1 under old sync and valid → valid after the fix. The public package-name
+fixture yields the reported two categories after old sync but is **already
+invalid/1 before sync**; it is not the admitted valid → invalid/2 reproduction
+or attribution of the two actual issues to Cognee. Legacy config receipts remain
+schema-invalid rather than silently repaired. Policy40, focused receipt/schema
+regressions, TypeScript and broader entrypoint contracts passed locally. No CI
+checks were reported on this source-only branch at the initial query.
+
+Independent review and all future release/image/profile gates remain separate.
+No version is assigned and published RC105 remains immutable, unaccepted and held.
+Dashboard performed only synthetic developer validation; no owner profile,
+gateway, backend, runtime retry, package deletion or publication action occurred.
