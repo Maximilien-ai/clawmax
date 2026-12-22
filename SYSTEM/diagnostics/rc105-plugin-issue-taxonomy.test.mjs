@@ -76,3 +76,7 @@ test('recognizable warnings are ignored rather than promoted into failed issue c
   const result=classify({binding:RC105_BINDING,validation:{valid:false,issues:[wrapped('unknown')],warnings:[issue('plugins.slots.memory','plugin not found: '+id)]}})
   assert.equal(result.status,'UNCLASSIFIED');assert.equal(result.total,1);assert.equal(result.counts[0].subcode,'UNCLASSIFIED')
 })
+test('aggregate family/count receipts cannot be expanded into invented issue rows', () => {
+  const result=classify({binding:RC105_BINDING,validation:{valid:false,issueCount:2,classes:['PLUGIN_POLICY_OR_DISCOVERY']}})
+  assert.deepEqual(result,{taxonomy:'rc105-plugin-issue-v1',status:'INCOMPLETE',total:0,truncated:false,counts:[]})
+})

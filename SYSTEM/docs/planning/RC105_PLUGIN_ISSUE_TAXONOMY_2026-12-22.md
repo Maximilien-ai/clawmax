@@ -117,3 +117,32 @@ cache-prefetch authority. Raw inputs and intermediate identifiers remain local.
 The [actual MBP14 finding](RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md)
 still has no actual rule subcodes. Preparing this taxonomy does not diagnose the
 two actual issues or weaken the current hold.
+
+## Captured evidence availability and time boundary
+
+CLI confirms that individual issue subcodes are UNAVAILABLE in the captured
+aggregate receipt. The library cannot expand `issueCount:2` and a family label
+into issue rows; that input returns INCOMPLETE with no classified rows. Its total
+of zero in that case means no supplied rows were classified, not that the original
+startup had zero issues. Keep the original reported count two separately; never
+manufacture two placeholder rows, substitute fixture results, or infer causes.
+The synthetic aggregate-refusal test brings the focused suite to eleven tests.
+
+A post-rollback copy is not the failed-attempt snapshot. Any source-only inventory
+plan should distinguish the following **from already authorized receipts**, not
+by executing a new scan: selected config/include graph; interpolation/dotenv facts;
+consistent database snapshot; explicit/global/managed-npm/workspace plugin roots;
+entrypoint transformation boundary; candidate runtime/user/SDK identity; and
+required local credential-path facts. For each static category, report only
+existing / absent / unavailable, failure-time / pre-attempt / post-rollback /
+unestablished relation, and completeness established / incomplete / unknown.
+No raw paths, IDs, file values, raw diagnostics or profile fingerprints are needed.
+Where the receipt does not establish a fact, mark it unavailable/unknown.
+
+Missing inputs require a minimal, separately reviewed capture/confinement plan
+and the appropriate owner grant before any new read or execution. Even a later
+complete copy can establish only its own time-bound facts; it cannot silently
+reconstruct lost failure-time state. The library does not collect those inputs,
+build an observer, prefetch an image or authorize any capture. An additional
+no-profile manifest reader cannot identify the two actual profile issues and is
+not part of this deliverable. All retry/promotion/new-release holds remain intact.
