@@ -108,3 +108,88 @@ new-format writes, plus unknown target state and private-plugin compatibility.
 CLI/Web own exact worker/PVC/env behavior and installed acceptance. Any acceptance
 of this limited fallback is the owner's decision; this source note requests no
 new full-state executor, customer data, profile probe or deployment action.
+
+## Follow-up: read-only schema inspection contract (source only)
+
+The existing exact RC102 standalone gate is suitable for a **conventional-path
+schema24 check**, without bootstrapping OpenClaw/plugins/gateway:
+
+```sh
+node "$REVIEWED_GATE_FILE" "$LOCALLY_BOUND_STATE_ROOT"
+```
+
+`REVIEWED_GATE_FILE` must be a separately reviewed, unchanged copy of
+`953e4b92011156e685be1485f27f12e60a803d2b:SYSTEM/dashboard/openclaw-schema-gate.cjs`,
+SHA-256 `b2d282c81ab99ba049707fe9c87c256671068298f047a6a939155827f054eca7`.
+It is not asserted to be installed in the currently running RC87 container.
+The state-root argument is bound locally by the owning caller, never exported.
+Node24's `node:sqlite` API supplies `DatabaseSync`; no npm/SDK load is required.
+The module imports only builtin fs/path/sqlite and has no network operation.
+Do **not** use its separate `--verify-runtime` mode for profile inspection.
+
+Fixed metadata and source behavior:
+
+- Enumerates only `agents/*/agent/openclaw-agent.sqlite` beneath the explicit
+  root. It does not read config, credentials, key material, messages or agent
+  names from table rows. Directory/file names necessarily stay local.
+- Rejects symlinked agents/inventory paths. Opens SQLite with `{readOnly:true}`;
+  queries only `PRAGMA user_version` and
+  `SELECT schema_version FROM schema_meta WHERE meta_key = 'primary'`.
+- `ready:true,checked:N` means each inspected conventional store matched24.
+  First mismatch returns `ready:false,checked:N,code:agent_schema_maintenance_required`;
+  read/open/schema/table errors return `agent_schema_inspection_failed`.
+  No state argument returns `state_directory_required`. Exit0 means ready;
+  exit1 means a fixed refusal. Output has no paths or agent IDs.
+- `checked` is a successful **prefix count**, not total inventory. Absent agents
+  root gives ready/0; that is **not completeness or healthy-profile proof**.
+  The module emits neither the actual unmatched version nor counts of21 versus24.
+  A schema-version histogram would require a separately reviewed fixed-output
+  reader; do not pretend this gate already provides it.
+- It does not discover configured/custom external stores, shared-state schema,
+  schema integrity or active ownership. It imposes no hard host deadline itself.
+  An owning caller must separately bound time/resources, validate exact output,
+  establish root/inventory scope and retain incomplete/error results as unknown.
+- SQLite API read-only is not an OS no-write or live-consistency guarantee:
+  enforce read-only source access for a newly authorized run. WAL/SHM access may
+  fail; report inspection unavailable rather than opening writable, checkpointing,
+  deleting sidecars or using immutable-file shortcuts that can miss WAL contents.
+  No marker-only result proves a coherent snapshot while writers are active.
+
+This source contract is not a new profile-filesystem execution grant. A normal
+Kubernetes metadata readiness grant alone does not establish that authority.
+Dashboard ran no profile inspector, SDK, image or gateway for this follow-up.
+
+## Follow-up: supported forward schema path versus an offline command
+
+At pinned SDK `c074824a27c96d3983043f9eeb33823cd1772d8c`, source explicitly supports
+forward conversion of genuine schema21/22 stores to current24:
+
+- [Storage migration tests](https://github.com/openclaw/openclaw/blob/c074824a27c96d3983043f9eeb33823cd1772d8c/src/state/openclaw-agent-db.storage-migration.test.ts#L344)
+  use `describe.each([21,22])`, independently sourced historical layouts, UTF-8
+  and UTF-16 fixtures, current-version publication, preserved rows, and rejection
+  rollback. These are inspected upstream test definitions, **not a new test run
+  or target-specific proof** in this audit.
+- [Maintenance API](https://github.com/openclaw/openclaw/blob/c074824a27c96d3983043f9eeb33823cd1772d8c/src/state/openclaw-agent-db-maintenance.ts#L84)
+  `migrateOpenClawAgentDatabaseForMaintenance` requires current owned maintenance
+  authority, verifies owner/version agreement and supports older matched markers.
+- Doctor-mode [migration prelude](https://github.com/openclaw/openclaw/blob/c074824a27c96d3983043f9eeb33823cd1772d8c/src/infra/state-migrations.prelude.ts#L209)
+  calls `migrateLegacyMediaPersistence`; that implementation converges supported
+  agent storage through `ensureOpenClawAgentDatabaseSchema` under the maintenance
+  lease. Offline SQLite maintenance has a separate gateway lock. Normal gateway
+  startup and the Dashboard gate are not a general stopped-runtime migration tool.
+
+The broad CLI repair spelling already used by RC102's legacy branch is
+`openclaw doctor --fix --non-interactive --yes`. It can change config, auth,
+plugin/session surfaces and storage. It is **not** a qualified narrow, no-network,
+no-other-writes21→24 command. Source registers session-SQLite modes
+`dry-run|import|validate|inspect|compact|restore|recover`, not a dedicated
+`migrate-schema` flag. Do not substitute compact/recover or run general doctor
+merely to inspect current markers.
+
+A Test10 offline migration contract remains unqualified: target ownership/store
+coverage, writer exclusion/leases, preserved state/key/config inputs, candidate
+or in-place write boundary, rollback semantics, interruption behavior and
+post-migration storage/auth/history acceptance must be established by its owning
+plan. No existing source test turns an image/env revert into data restore.
+This is the precise limitation of the requested source answer, not a demand for
+the unfinished generic full-state executor or a new runtime action.
