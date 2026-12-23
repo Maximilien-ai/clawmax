@@ -159,3 +159,61 @@ The source roundtrip/negative cases are complete. Remaining delivery is the
 reviewed CLI worker auth/transfer/archive-scope/persistence/cleanup and fresh
 instance acceptance path. No live export/import/provision/delete has occurred;
 PR474 and in-place attempts remain untouched. Originals remain retained.
+
+## Follow-up: exact local-worker auth and inactive-scheduler proof
+
+The proposed wire operations are `cloud_workspace_export` and
+`cloud_workspace_import`, bound to one workspace/artifact/operation. CLI owns their
+implementation. A fixed Node HTTP bridge inside the exact UID-pinned application
+Pod can read an **existing** `DASHBOARD_TOKEN` locally or the compiled token file.
+RC87's Docker CMD is `/app/SYSTEM/dashboard/dist/server/index.js`; the compiled
+`auth.js` under `dist/server/lib` resolves `../.dashboard-token` to
+`/app/SYSTEM/dashboard/dist/server/.dashboard-token`. Environment token precedence
+still applies. Resolve the actual pinned Pod/container and configured port; do not
+assume another filesystem layout has this path. Read missing auth as a fixed
+refusal, never call `getOrCreateToken` to manufacture worker credentials. Token
+bytes remain inside the Pod bridge and its Authorization header. No environment
+dump, token stdout, package credential, Web-admin credential or auth bypass.
+This is a feasible source contract, **not a claim the worker bridge exists**.
+
+Inactive scheduling was checked beyond the registry pointer:
+
+- Pinned `scheduler.startScheduler` performs one initial `syncAllWorkflows`;
+  `syncAllWorkflows` reads `listWorkflows`, whose directory comes from active/
+  scoped `getWorkspacePath`. The scheduler contains **no periodic all-workspace
+  registry scan**. Cron timers are established from those selected workflows.
+  Its asynchronous gateway-cron synchronization records the selected root and
+  refuses if that workspace changes while waiting.
+- After real inactive import, the synthetic test observes all `readdirSync`
+  accesses to the imported WORKFLOWS tree. Calling the real `startScheduler`
+  (gateway synchronization disabled to avoid any RPC) and another real sync
+  produces **zero inactive imported-workflow scans**. This tests the public
+  selection boundary; it does not launch enabled schedules or a gateway.
+- The explicit activate route calls `syncAllWorkflows({syncCronRegistrations:true})`;
+  import with `activate=false` neither invokes it nor changes the active ID.
+- `dev-brief-delivery-worker` is a distinct15s worker gated by
+  `CLAWMAX_DEV_HOST_SKILL_CHAT=1`. It can explicitly select
+  `CLAWMAX_DEV_HOST_WORKSPACE_ID` with `withWorkspace`, independent of the active
+  ID. A clean target's admitted deployment must leave that development facility
+  disabled/unbound to the import. Do not assert universal inactive execution
+  isolation across custom workers/private plugins from the public scheduler proof.
+
+The source87 export cancellation test uses the actual route/helper and a writable
+stream that fails on its first chunk. Pipeline rejection settles the response as
+destroyed; the helper aborts/destroys the archive and consumes delivery rejection.
+There is no export ZIP staging file in that streaming route. This does not qualify
+worker cancellation cleanup, source TCP/proxy behavior or import temp-file cleanup.
+
+Before dispatch the worker must refuse old runtime state embedded in the ZIP,
+including nested `.openclaw`/agent SQLite, under its declared workspace-only
+archive policy. The immutable102 endpoint itself copies such files; this packet
+has deliberately proven their inclusion instead of pretending a filter exists.
+A private archive inspection/filter policy and independent validation of any
+transformed artifact must precede import. No actual private archive was inspected.
+
+Target import also checks tenant workspace capacity before processing. A clean
+instance already has a default registration; available import capacity and fresh
+persistent target selection must be established without quota bypass or blind
+baseline deletion. A lost POST response is **UNKNOWN/no replay**; reconcile the
+private target/registry/artifact receipt before deciding any next operation.
+Original instances remain intact throughout qualification and replacement trials.

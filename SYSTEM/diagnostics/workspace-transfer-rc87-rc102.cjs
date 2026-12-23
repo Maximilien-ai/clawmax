@@ -40,6 +40,9 @@ async function child(){
  const messages=require(path.join(source,'server/lib/messages.ts'))
  const visible=await manager.withWorkspace(res.value.workspace.id,()=>messages.getMessages('group','team'))
  assert.equal(visible[0].content,'synthetic history','Imported workspace history is readable in its scoped context')
+ const originalRead=fs.readdirSync;let inactiveScans=0
+ fs.readdirSync=function(dir,...args){if(typeof dir==='string'&&path.resolve(dir).startsWith(dest+path.sep)&&path.resolve(dir).includes(path.sep+'WORKFLOWS'))inactiveScans++;return originalRead.call(this,dir,...args)}
+ try{const scheduler=require(path.join(source,'server/lib/scheduler.ts'));scheduler.startScheduler({syncGatewayCron:false});scheduler.syncAllWorkflows({syncCronRegistrations:false});assert.equal(inactiveScans,0,'Public scheduler must not scan inactive imported workflows')}finally{fs.readdirSync=originalRead}
  const leaked=['.env','nested/credentials.json','.openclaw/agents/legacy/agent/openclaw-agent.sqlite'].filter(name=>fs.existsSync(path.join(dest,name)))
  assert.equal(leaked.length,3,'Characterize archive-wide inclusion, not a redaction guarantee')
  assert(!fs.existsSync(path.join(process.env.HOME,'.openclaw/agents')),'No old runtime HOME restored')
@@ -55,7 +58,7 @@ async function child(){
  assert.throws(()=>resolveWorkspaceImportTarget(path.join(root,'outside-home'),'unsafe'))
  const linked=path.join(process.env.HOME,'linked');fs.symlinkSync(root,linked,'dir');assert.throws(()=>resolveWorkspaceImportTarget(path.join(linked,'escaped'),'unsafe'))
  assert(!fs.existsSync(path.join(root,'escape.txt')))
- console.log(JSON.stringify({phase,authCases:3,roundtripFiles:6,documentedExclusions:3,unfilteredSyntheticSensitivePaths:leaked.length,archiveRefusals:refused,workspaceHistoryReadable:true,inactiveImport:true,defaultActivation:true,duplicateRefused:true}))
+ console.log(JSON.stringify({phase,authCases:3,roundtripFiles:6,documentedExclusions:3,unfilteredSyntheticSensitivePaths:leaked.length,archiveRefusals:refused,workspaceHistoryReadable:true,inactiveSchedulerScans:inactiveScans,inactiveImport:true,defaultActivation:true,duplicateRefused:true}))
 }
 if(phase){child().catch(e=>{console.error(e);process.exitCode=1})}else{
  const root=fs.realpathSync(fs.mkdtempSync('/private/tmp/workspace-87-102-qualification-'))
