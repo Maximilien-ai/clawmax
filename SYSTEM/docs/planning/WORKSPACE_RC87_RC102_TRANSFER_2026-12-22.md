@@ -217,3 +217,44 @@ persistent target selection must be established without quota bypass or blind
 baseline deletion. A lost POST response is **UNKNOWN/no replay**; reconcile the
 private target/registry/artifact receipt before deciding any next operation.
 Original instances remain intact throughout qualification and replacement trials.
+
+## Follow-up: executable modes and partial-import reconciliation
+
+An additional synthetic `scripts/probe.sh` is chmod0755 before real RC87 export.
+The ZIP Unix mode is verified as0755. Its bytes survive real RC102 import, but
+its destination mode is **0644 under umask022**, with no execute bits. The pinned
+extractor creates files with Python `open(destination, 'xb')` and does not apply
+ZIP Unix permission bits; the later copy preserves the extracted file mode.
+Generally extraction mode follows0666 masked by the process umask, not the
+archived0755. This is a compatibility limitation of immutable RC102, not a fix.
+A worker must report/refuse unsupported executable-mode requirements or use a
+separately declared and qualified preservation step; no blanket chmod or running
+imported scripts is authorized by this source test. Seven files now roundtrip
+byte-for-byte, with script mode loss explicitly asserted.
+
+Existing supported reads are authenticated `GET /api/workspaces` and
+`GET /api/workspaces/:id`. They return registrations, not an import-operation
+receipt, archive identity, verified filesystem inventory or durable transaction
+status. There is no dedicated import reconcile/status/rollback/temp-cleanup API
+in the pinned route/helper. Source-inspected DELETE only removes a registration;
+it does not remove copied workspace data, upload ZIP or extracted temporary tree,
+and it rejects active/default workspaces. It is not partial-import rollback.
+
+A real handler test injects a synthetic registry-save failure after the copy.
+The result is500; the copied destination remains, and registration is present in
+the manager's in-memory array but absent from the on-disk registry. Thus even a
+same-process GET can see a non-durable registration. This is stronger evidence
+for UNKNOWN/no replay, not a cleanup command. Worker-owned reconciliation must
+bind exact candidate/operation/destination/archive, compare durable state and
+owned files without exporting contents, and avoid deleting originals or unrelated
+data. If no supported reviewed candidate-local path exists, keep UNKNOWN held;
+do not substitute DELETE or repeated POST. Server-generated temporary paths are
+not returned as cleanup receipts, so their ownership/lifetime needs an explicit
+execution-envelope design rather than an unrelated-directory sweep.
+
+The first new synthetic query test accidentally selected the same-path DELETE
+handler because its helper did not distinguish HTTP methods. It affected only a
+disposable fixture registration and failed its assertion; the log is retained.
+The test dispatcher now selects GET explicitly. The corrected final export/import
+phases both exit0, verify actual GET registration reads and the partial-save
+failure described above. No live/customer operation occurred in either run.
