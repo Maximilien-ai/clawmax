@@ -13,7 +13,7 @@ async function child(){
  const auth=require(path.join(source,'server/lib/github-auth.ts')).requireGitHubAuth
  const authenticate=token=>{let allowed=false;const res=response();auth({headers:token?{authorization:'Bearer '+token}:{},cookies:{},get(name){return this.headers[name.toLowerCase()]}},res,()=>{allowed=true});return {allowed,status:res.statusCode}}
  assert.equal(authenticate().status,401);assert.equal(authenticate('incorrect-synthetic').status,401);assert.equal(authenticate(process.env.DASHBOARD_TOKEN).allowed,true)
- const handler=p=>router.stack.find(l=>l.route?.path===p).route.stack.at(-1).handle
+ const handler=(p,method)=>router.stack.find(l=>l.route?.path===p&&(!method||l.route.methods[method])).route.stack.at(-1).handle
  if(phase==='export'){
   const chunks=[],res=new Writable({write(chunk,encoding,cb){chunks.push(Buffer.from(chunk));cb()}})
   res.setHeader=()=>{};res.removeHeader=()=>{};res.status=()=>res;res.json=v=>{throw Error('Export refused')}
@@ -21,6 +21,8 @@ async function child(){
   const zip=Buffer.concat(chunks);assert(zip.length>0);fs.writeFileSync(path.join(root,'export.zip'),zip)
   const names=JSON.parse(execFileSync('python3',['-c','import zipfile,json,sys;print(json.dumps(zipfile.ZipFile(sys.argv[1]).namelist()))',path.join(root,'export.zip')],{encoding:'utf8'}))
   assert(!names.some(n=>n.includes('OUTSIDE_HOME_SENTINEL')))
+  const zipMode=Number(execFileSync('python3',['-c',"import zipfile,sys;z=zipfile.ZipFile(sys.argv[1]);print(next((e.external_attr>>16)&511 for e in z.infolist() if e.filename.endswith('/scripts/probe.sh')))",path.join(root,'export.zip')],{encoding:'utf8'}))
+  assert.equal(zipMode,0o755,'Exporter records original executable mode')
   const cancelled=new Writable({write(chunk,encoding,cb){cb(Error('synthetic-client-cancel'))}})
   cancelled.setHeader=()=>{};cancelled.removeHeader=()=>{};cancelled.status=()=>cancelled;cancelled.json=()=>{}
   await handler('/:id/export')({params:{id:'default'}},cancelled)
@@ -34,7 +36,7 @@ async function child(){
  assert.equal(res.statusCode,200,JSON.stringify(res.value));assert.equal(res.value.ok,true)
  assert.equal(manager.loadRegistry().activeWorkspaceId,initial,'activate=false preserves selection')
  const dest=res.value.importedPath
- for(const name of ['AGENTS/reader/IDENTITY.md','ORG/GROUPS.md','SYSTEM/messages/groups/team.json','WORKFLOWS/executions/example/run.json','notes.txt','SYSTEM/workspace-dashboards.json'])assert.equal(fs.readFileSync(path.join(dest,name),'utf8'),fs.readFileSync(path.join(root,'source-workspace',name),'utf8'))
+ for(const name of ['AGENTS/reader/IDENTITY.md','ORG/GROUPS.md','SYSTEM/messages/groups/team.json','WORKFLOWS/executions/example/run.json','notes.txt','SYSTEM/workspace-dashboards.json','scripts/probe.sh'])assert.equal(fs.readFileSync(path.join(dest,name),'utf8'),fs.readFileSync(path.join(root,'source-workspace',name),'utf8'))
  for(const name of ['SYSTEM/.clawmax/secret.json','SYSTEM/integrations.secrets.json','.git/config'])assert(!fs.existsSync(path.join(dest,name)))
  delete process.env.CLAWMAX_TEST_WORKSPACE
  const messages=require(path.join(source,'server/lib/messages.ts'))
@@ -43,6 +45,9 @@ async function child(){
  const originalRead=fs.readdirSync;let inactiveScans=0
  fs.readdirSync=function(dir,...args){if(typeof dir==='string'&&path.resolve(dir).startsWith(dest+path.sep)&&path.resolve(dir).includes(path.sep+'WORKFLOWS'))inactiveScans++;return originalRead.call(this,dir,...args)}
  try{const scheduler=require(path.join(source,'server/lib/scheduler.ts'));scheduler.startScheduler({syncGatewayCron:false});scheduler.syncAllWorkflows({syncCronRegistrations:false});assert.equal(inactiveScans,0,'Public scheduler must not scan inactive imported workflows')}finally{fs.readdirSync=originalRead}
+ const importedScriptMode=fs.statSync(path.join(dest,'scripts/probe.sh')).mode&0o777
+ assert.equal(importedScriptMode,0o666&~process.umask(),'Importer uses extraction umask rather than archived executable mode')
+ assert.equal(importedScriptMode&0o111,0)
  const leaked=['.env','nested/credentials.json','.openclaw/agents/legacy/agent/openclaw-agent.sqlite'].filter(name=>fs.existsSync(path.join(dest,name)))
  assert.equal(leaked.length,3,'Characterize archive-wide inclusion, not a redaction guarantee')
  assert(!fs.existsSync(path.join(process.env.HOME,'.openclaw/agents')),'No old runtime HOME restored')
@@ -57,8 +62,16 @@ async function child(){
  const {resolveWorkspaceImportTarget}=require(path.join(source,'server/lib/workspace-import.ts'))
  assert.throws(()=>resolveWorkspaceImportTarget(path.join(root,'outside-home'),'unsafe'))
  const linked=path.join(process.env.HOME,'linked');fs.symlinkSync(root,linked,'dir');assert.throws(()=>resolveWorkspaceImportTarget(path.join(linked,'escaped'),'unsafe'))
+ const listed=response();await handler('/')({},listed);assert(listed.value.workspaces.some(w=>w.id===res.value.workspace.id))
+ const details=response();await handler('/:id','get')({params:{id:res.value.workspace.id}},details);assert.equal(details.value.workspace.id,res.value.workspace.id)
+ const save=manager.saveRegistry;manager.saveRegistry=()=>{throw Error('synthetic-registry-save-failure')}
+ const failed=response()
+ try{await handler('/import-zip')({...req,query:{targetName:'Orphan Fixture',activate:'false'}},failed)}finally{manager.saveRegistry=save}
+ assert.equal(failed.statusCode,500)
+ const orphan=manager.loadRegistry().workspaces.find(w=>w.name==='Orphan Fixture');assert(orphan&&fs.existsSync(path.join(orphan.path,'notes.txt')))
+ const durable=JSON.parse(fs.readFileSync(process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH,'utf8'));assert(!durable.workspaces.some(w=>w.name==='Orphan Fixture'))
  assert(!fs.existsSync(path.join(root,'escape.txt')))
- console.log(JSON.stringify({phase,authCases:3,roundtripFiles:6,documentedExclusions:3,unfilteredSyntheticSensitivePaths:leaked.length,archiveRefusals:refused,workspaceHistoryReadable:true,inactiveSchedulerScans:inactiveScans,inactiveImport:true,defaultActivation:true,duplicateRefused:true}))
+ console.log(JSON.stringify({phase,authCases:3,roundtripFiles:7,documentedExclusions:3,unfilteredSyntheticSensitivePaths:leaked.length,archiveRefusals:refused,workspaceHistoryReadable:true,executableModeLost:true,importedScriptMode,registryQueries:true,saveFailureLeavesOrphanAndInMemoryRegistration:true,inactiveSchedulerScans:inactiveScans,inactiveImport:true,defaultActivation:true,duplicateRefused:true}))
 }
 if(phase){child().catch(e=>{console.error(e);process.exitCode=1})}else{
  const root=fs.realpathSync(fs.mkdtempSync('/private/tmp/workspace-87-102-qualification-'))
@@ -70,12 +83,14 @@ if(phase){child().catch(e=>{console.error(e);process.exitCode=1})}else{
  'ORG/GROUPS.md':'# Groups\n\n## Groups\n\n### team\n\n- **Description:** Synthetic\n', 'SYSTEM/messages/groups/team.json':'[{"content":"synthetic history"}]',
  'WORKFLOWS/executions/example/run.json':'{"inputs":{"apiKey":"SYNTHETIC_RUN_SECRET"},"status":"completed"}',
  'SYSTEM/workspace-dashboards.json':'{"version":"1.0.0","dashboards":[{"id":"fixture","title":"Synthetic","token":"SYNTHETIC_DASHBOARD_SHARE_TOKEN"}]}',
+ 'scripts/probe.sh':'#!/bin/sh\nprintf synthetic-only\n',
  'notes.txt':'synthetic workspace bytes\n','.git/config':'synthetic git secret',
  'SYSTEM/.clawmax/secret.json':'synthetic encrypted secret','SYSTEM/integrations.secrets.json':'synthetic integration secret',
  '.env':'SYNTHETIC_ENV_SECRET=yes','nested/credentials.json':'{"key":"SYNTHETIC_FILE_SECRET"}',
  '.openclaw/agents/legacy/agent/openclaw-agent.sqlite':'synthetic runtime bytes, not a database',
  }
  for(const [name,text]of Object.entries(data))put(workspace,name,text)
+ fs.chmodSync(path.join(workspace,'scripts/probe.sh'),0o755)
  execFileSync('python3',['-c',`import zipfile,sys,stat,os
 r=sys.argv[1]
 for kind in ['traversal','symlink','duplicate','oversize','total','entries','backslash']:
