@@ -1,5 +1,42 @@
 # ClawMax Known Issues And Limitations
 
+**RC105 promotion hold:** CLI/Web report the actual MBP14 canary refused startup on two full-validation plugin policy/discovery issues. The two causes remain unidentified; recovery to RC102 is reported in progress, not independently verified. No retry or another release before diagnosis. [Source finding](planning/RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md).
+
+
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
+**Updated**: December 21, 2026
+**Stable version**: v1.9.12
+**Development track**: 2.0.0 / RC105 published; customer acceptance pending
+
+The confirmed startup defect compares core-only and plugin-aware validation
+validity as though both had the same scope. [RC104](planning/RC104_QUALIFICATION_2026-12-21.md)
+separates drift from full validation and preserves invalid-config refusal; focused
+source/full CI and native AMD64/ARM64 image acceptance pass. Publication remains
+on hold after the original publisher ARM-emulation startup timeout; immutable
+reconciliation and matching combined/mirror qualification remain pending. The actual MBP14
+validation trigger remains unconfirmed, so no safe retry or customer acceptance is
+inferred from that correction.
+
+RC104 also leaves an existing global Cognee installation implicitly enabled when
+no explicit entry exists. The owner requires default-off for this and future RCs.
+[RC105](planning/RC105_QUALIFICATION_2026-12-21.md) fixes that gap while preserving
+explicit opt-ins/outs; all required source/image/native/mirror gates pass and RC105 is published; installed-profile acceptance remains pending.
+RC104 tag/image bytes remain immutable; no old-image retry is qualified.
+
+Current limits: Cognee functionality is verified against an authorized mock, not a
+live embedding/graph backend. Customer deployment, restore/protection checks and
+owner acceptance remain separate. [RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md)
+records the passed source/publication/native gates and remaining security/owner acceptance limits. Its December 21 dependency audit has zero
+High/Critical, four production Moderate and 11 Moderate across the full graph.
+Dashboard owns Moderate review during the week of December 21; this is not a complete
+security audit. The December 20 maintenance production audit retained 14 Moderate.
+
+## Historical November 16 issue inventory
+
+The following retains its original scope and counts; it is not a current runtime or issue census.
+
 **Last Updated**: November 16, 2026
 **Stable Version**: v1.9.9
 **Development Track**: 2.0.0 on `main`

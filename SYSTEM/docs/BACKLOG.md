@@ -1,6 +1,28 @@
 # Backlog
 
-## November 20 priorities: Now, Next and Future
+**RC105 promotion hold:** CLI/Web report the actual MBP14 canary refused startup on two full-validation plugin policy/discovery issues. The two causes remain unidentified; recovery to RC102 is reported in progress, not independently verified. No retry or another release before diagnosis. [Source finding](planning/RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md).
+
+
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
+## December 21 release follow-through
+
+[RC105 publication](planning/RC105_PUBLICATION_2026-12-22.md) is complete after
+all required engineering gates. Next: CLI qualifies MBP14 first, then MBA13; Paid
+follows only after separate protection requirements. Do not infer installed-profile
+acceptance or fleet rollout. RC103/RC104 identities remain held and preserved.
+Stable1.9.12/latest remain unchanged. Carry the reviewed startup/default-off fixes
+and mandatory fixtures into every future RC source; normal main backport review
+remains separate from this immutable release.
+
+Review remaining Moderate dependencies by December 27 and respond to verified
+canary feedback. Main security/fixture PR #466 is CI-green but requires normal
+maintainer review; this docs PR depends on its main backport, while RC104 work is
+independent. Next week's soft plan is unresolved stability/acceptance follow-up
+before expanding scope. Historical inventories below retain their dated counts.
+
+## Historical November 20 priorities: Now, Next and Future
 
 [The complete priority queue](planning/ISSUE_PRIORITIES_2026-11-20.md) applies
 exactly one priority and one triage state to every open ticket. Dashboard:

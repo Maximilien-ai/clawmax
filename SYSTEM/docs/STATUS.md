@@ -1,5 +1,51 @@
 # ClawMax Status
 
+**RC105 promotion hold:** CLI/Web report the actual MBP14 canary refused startup on two full-validation plugin policy/discovery issues. The two causes remain unidentified; recovery to RC102 is reported in progress, not independently verified. No retry or another release before diagnosis. [Source finding](planning/RC105_MBP14_PLUGIN_VALIDATION_FINDING_2026-12-22.md).
+
+
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
+**Stable version**: v1.9.12
+**Development line**: 2.0.0 / RC105 published; customer acceptance pending
+**Updated**: December 21, 2026
+
+1.9.12 is published, selected as stable GitHub latest and GHCR latest, and verified
+on both architectures and both GCP mirrors. [Publication evidence](planning/COGNEE_RELEASE_2026-12-20.md)
+separates source, tests, image digests, mirrors and defaults. Customer deployment
+and owner acceptance remain unverified.
+
+RC105 source is frozen at `86f0cb2c` after independent review and normal merges.
+It retains the startup validation-scope correction and fixes an additional
+owner-policy gap: existing global Cognee without an enablement entry could load
+on RC104, despite fresh fallback defaults being off. Forty layout/choice tests
+and real SDK fixtures pass default-off discovery plus explicitly enabled mock
+functionality and authenticated per-boot plugin hooks. Full local589/589 and
+pinned-runtime CI50952371962 (448/448) pass all coverage gates. RC105 is tagged
+at86f0cb2c. Public publisher50958297131, both native platform acceptance jobs
+and actual two-region public mirrors pass. Matching combined publisher50969829135
+and final combined native acceptance51063011021 pass; both private mirror pulls
+are verified. RC105 was published as a prerelease at2026-12-22T13:08:12Z.
+[Exact publication packet](planning/RC105_PUBLICATION_2026-12-22.md).
+[RC105 evidence](planning/RC105_QUALIFICATION_2026-12-21.md).
+
+RC104's tag and uploaded architecture images remain pinned. Its original publisher
+failed ARM startup under emulation; native acceptance later passed both platforms,
+but the subsequent policy finding prevents qualification. Its prerelease stays a
+draft; no parent-index reconciliation is authorized. [RC104 history](planning/RC104_QUALIFICATION_2026-12-21.md).
+Cognee defaults off for this and future RCs; existing explicit opt-ins/outs survive.
+
+RC103 is published but unaccepted after the actual MBP14 failure. Its earlier
+587-check and image results remain historical automated evidence, not canary
+acceptance. CLI reports recovery to RC102 and cleared automatic retries; Dashboard
+did not independently inspect the customer runtime. Forward-candidate qualification on MBP14
+first, then MBA13, belongs to CLI. Paid needs separate protection gates; no fleet
+rollout is implied by publication. The actual MBP14 validation trigger is unconfirmed.
+
+## Historical November 16 checkpoint
+
+The following is retained dated history, including its then-current version and counts.
+
 **Current Version**: v1.9.9
 
 **Development Line**: 2.0.0

@@ -1,11 +1,22 @@
+- [RC105 immutable publication packet](planning/RC105_PUBLICATION_2026-12-22.md) — exact sources, images, native/mirror receipts and limits.
 # ClawMax Documentation
 
-> Last updated: November 14, 2026
+- [RC105 default-off correction and qualification](planning/RC105_QUALIFICATION_2026-12-21.md) — frozen source, tests and pending publication.
+- [RC104 startup correction and pending qualification](planning/RC104_QUALIFICATION_2026-12-21.md) — source tests, release gates and security limits.
 
-Active development: Dashboard 2.0 on OpenClaw `2026.9.7`; stable remains
-`v1.9.9`. Start with [November 16 dependency maintenance](planning/DEPENDABOT_2026-11-16.md) and the [retained RC98 gates](planning/DEPENDABOT_2026-11-14.md).
-RC98 has not been cut. Earlier RC preview/evidence files below describe their
-original source snapshots, not the current candidate or runtime state.
+**RC103 promotion hold:** the actual MBP14 canary exited before authenticated gateway readiness. Earlier generic native checks do not establish actual-profile acceptance. See the [startup source finding](planning/RC103_STARTUP_REFUSAL_2026-12-21.md). CLI owns the original failure/rollback observation; no blind retry or further promotion is qualified.
+
+
+> Last updated: December 21, 2026
+
+Stable is **v1.9.12**, published and verified as GHCR/GitHub latest with both
+architectures and both GCP mirrors. Active development is Dashboard 2.0 on
+OpenClaw `2026.9.7`; RC103 is published as a prerelease; public/combined images, both mirror regions
+and native AMD64/ARM64 persistence/startup acceptance passed. Start with [Status](STATUS.md),
+[stable publication evidence](planning/COGNEE_RELEASE_2026-12-20.md), and
+[current RC103 qualification](planning/RC103_QUALIFICATION_2026-12-21.md).
+Deployment and owner acceptance remain separate. Older dated records retain their
+original source scope and do not establish current runtime state.
 
 ## Repository working instructions
 

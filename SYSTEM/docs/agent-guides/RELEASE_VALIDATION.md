@@ -4,6 +4,11 @@ Required before tests, CI, candidate images, release claims, or release handoff.
 
 ## Validation requirements
 
+- **Standing RC policy:** Cognee is disabled by default for this and every future
+  RC unless the owner explicitly requests a different release default. Backend
+  URLs, credentials and partner selection alone are not enablement consent.
+  Preserve existing explicit user opt-ins and opt-outs during upgrades. Require
+  fresh-config image checks to verify disabled registration and inactive discovery.
 - Add or update focused tests for every behavior change, including error,
   persistence, and responsive presentation paths where applicable. Improve
   coverage with each change rather than relying only on existing tests.

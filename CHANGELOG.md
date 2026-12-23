@@ -2,9 +2,28 @@
 
 All notable changes to ClawMax are documented here.
 
+## [v1.9.12] - 2026-12-20
+
+- Fix duplicate Cognee discovery between the packaged fallback and an existing global installation without an install receipt. Preserve installed files and explicit plugin policy, configuration and memory-slot selection.
+- Validate the selected plugin with native discovery, repeated startup, HTTP ingestion, memory_search/memory_get and backend-denial checks against the owner-authorized mock backend; keep fresh installs inactive by default.
+- Patch maintenance runtime dependencies, use simple-git's supported named API and reject High/Critical production advisories before image publication.
+- Add exact-digest default promotion with both-architecture smoke tests, source/version checks and preserved 1.9.11 rollback tags.
+
 ## [Unreleased]
 
-### RC98 preparation (November 16, 2026)
+### RC104 startup correction in qualification (December 21, 2026)
+
+- Correct the demonstrated core/full validation-scope mismatch without disabling authored, environment or selection drift protection; invalid full validation remains stopped with bounded diagnostics.
+- Add actual-Cognee persisted explicit/global/managed-npm fixtures, mock ingest/recall and two authenticated gateway boots per layout. Focused checks pass; full release/image qualification remains pending.
+- Preserve RC103 tags/image bytes and its actual-canary rejection. [RC104 evidence](SYSTEM/docs/planning/RC104_QUALIFICATION_2026-12-21.md) does not imply customer acceptance or fleet rollout.
+
+### RC103 publication and subsequent actual-canary hold (December 21, 2026)
+
+- Hold further promotion after the actual MBP14 canary failed startup before authenticated readiness. A synthetic SDK reproduction demonstrates that mixed core-only/full-plugin validation can produce the selected-config-changed refusal without authored file changes; the actual profile cause remains unclassified. No retry or recovery is implied.
+- Publish immutable `v2.0.0-test-rc103` at `ce277b19` from the candidate line, with full 587/587 integration/validation/coverage, both public/combined publishers, both regional mirrors and native AMD64/ARM64 populated-persistence acceptance passing.
+- Retain exact [publication receipts](SYSTEM/docs/planning/RC103_QUALIFICATION_2026-12-21.md) and [security findings/limits](SYSTEM/docs/planning/RC103_SECURITY_2026-12-21.md). Installed acceptance and normal canary approvals remain separate; the broader candidate batch is not implied merged into main.
+
+### Historical RC98 source work (November 16, 2026)
 - Merge accepted provider-default fixes: use available OpenAI-compatible models without an OpenAI key and restore automatic OpenAI precedence when the key returns; retain explicit model choices and model-policy boundaries.
 - Recover verifiable older native chat sessions with durable exact continuation and preserve mixed-store precedence without rewriting runtime transcripts.
 - Update compatible dependencies, retain incompatible tracing pins, and reduce routine Dependabot proposals through monthly grouped maintenance while preserving security alerts/fixes.
