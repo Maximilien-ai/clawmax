@@ -114,3 +114,21 @@ inventory, skill/tool dependency availability, policy/credential reconnection,
 SDK registration adoption and separately authorized chat/workflow acceptance.
 The narrow bridge is an executable source integration input for umbrella253,
 not a complete functional restore or authority for a live/cached-image run.
+
+## Registry selector correction after source review
+
+Review of initial89331661 found its lexical HOME prefix did not reject `../` or
+symlinked intermediate directories. The selector now requires an absolute,
+normalized/resolved spelling, strict path.relative containment beneath canonical
+candidate HOME, lstat validation of every ancestor without following directory
+symlinks, regular single-link final file and canonical final-path equality.
+Binding validation/read occurs before helper-module imports and all writes.
+
+Two disposable synthetic cases cover HOME/../outside-registry and a HOME-local
+intermediate symlink to an outside fixture directory. A read trap proves neither
+outside selector is read; config/identity bytes remain unchanged, and no target
+agent directory is created. Both refuse PATH_REFUSED. The new regression fails
+initial89331661 on its traversal case and passes corrected source; full compiled
+fixture still exits0 with0 child/network attempts. No customer path/profile,
+private config, real volume or image was inspected. These source checks do not
+replace actual exclusive custody or solve races against a nonparticipating actor.

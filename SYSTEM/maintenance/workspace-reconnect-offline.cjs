@@ -26,15 +26,25 @@ exports.prepareWorkspaceAgent=async function(options,custody){
   if(fs.existsSync(path.join(home,'.openclaw/agents',id)))fail('ID_CONFLICT')
   const otherRecords=JSON.stringify(before.agents.entries),defaults=JSON.stringify(before.agents.defaults),gateway=JSON.stringify(before.gateway)
   const unrelated=c=>{const top={...c};delete top.agents;delete top.meta;const agentFields={...c.agents};delete agentFields.entries;return JSON.stringify({top,agentFields})};const protectedBefore=unrelated(before)
+  const registryPath=process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH
+  if(typeof registryPath!=='string'||!path.isAbsolute(registryPath)||path.normalize(registryPath)!==registryPath||path.resolve(registryPath)!==registryPath)fail('PATH_REFUSED')
+  const relativeRegistry=path.relative(home,registryPath)
+  if(!relativeRegistry||relativeRegistry==='..'||relativeRegistry.startsWith('..'+path.sep)||path.isAbsolute(relativeRegistry))fail('PATH_REFUSED')
+  // Validate each ancestor without following an intermediate link outside HOME.
+  let registryParent=home
+  for(const part of path.dirname(relativeRegistry).split(path.sep).filter(p=>p&&p!=='.')){
+   registryParent=path.join(registryParent,part)
+   const stat=fs.lstatSync(registryParent)
+   if(!stat.isDirectory()||stat.isSymbolicLink())fail('PATH_REFUSED')
+  }
+  regular(registryPath)
+  if(fs.realpathSync(registryPath)!==registryPath)fail('PATH_REFUSED')
+  const registry=JSON.parse(fs.readFileSync(registryPath,'utf8'))
+  if(!registry.workspaces?.some(r=>r.id===options.workspaceId&&r.path===workspace))fail('WORKSPACE_BINDING_REFUSED')
   const models=require(path.join(server,'lib/agent-model.js'))
   const configWriter=require(path.join(server,'lib/openclaw-config.js'))
   const policy=require(path.join(server,'lib/agent-model-policy.js'))
   if(digest(config)!==options.expectedConfigDigest)fail('IMPORT_SIDE_EFFECT')
-  const registryPath=process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH
-  if(!registryPath||!registryPath.startsWith(home+path.sep))fail('WORKSPACE_BINDING_REFUSED')
-  regular(registryPath)
-  const registry=JSON.parse(fs.readFileSync(registryPath,'utf8'))
-  if(!registry.workspaces?.some(r=>r.id===options.workspaceId&&r.path===workspace))fail('WORKSPACE_BINDING_REFUSED')
   const artifacts=options.skillArtifactDigests||{}
   for(const skill of p.skills){const dir=path.join(home,'.openclaw/skills',skill);directory(dir);const file=path.join(dir,'SKILL.md');regular(file);if(digest(file)!==artifacts[skill])fail('SKILL_ARTIFACT_UNAVAILABLE')}
   if(!Object.hasOwn(before.agents.defaults?.models||{},p.model)||(before.agents.defaults?.model?.fallbacks?.length||0)>0)fail('MODEL_RECONNECT_REQUIRED')

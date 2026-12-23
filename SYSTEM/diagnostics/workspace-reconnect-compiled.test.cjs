@@ -24,6 +24,23 @@ if(!process.argv[2]){
  const options={candidateHome:home,workspacePath:workspace,workspaceId:'restored',compiledServerRoot:server,expectedConfigDigest:hash(),skillArtifactDigests:{'synthetic-note':crypto.createHash('sha256').update(fs.readFileSync(path.join(home,'.openclaw/skills/synthetic-note/SKILL.md'))).digest('hex')},plan:{id:'reader',runtime:'openclaw',model,backup:'none',selection:'manual',preference:'balanced',skills:['synthetic-note']}}
  ;(async()=>{
   let custodyChecks=0;const custody={assertOwned(){custodyChecks++}}
+  const registrySelector=process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH
+  const outside=path.join(root,'outside-registry');fs.mkdirSync(outside)
+  fs.copyFileSync(registrySelector,path.join(outside,'registry.json'))
+  fs.symlinkSync(outside,path.join(home,'registry-link'),'dir')
+  const identityBefore=fs.readFileSync(path.join(workspace,'AGENTS/reader/IDENTITY.md'),'utf8')
+  let registryRefusals=0
+  for(const selector of [home+'/../outside-registry/registry.json',path.join(home,'registry-link/registry.json')]){
+   process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH=selector
+   const read=fs.readFileSync;let escapedReads=0
+   fs.readFileSync=function(file,...args){if(String(file)===selector){escapedReads++;throw Error('synthetic escaped registry read')}return read.call(this,file,...args)}
+   let refused
+   try{refused=await prepareWorkspaceAgent(options,custody)}finally{fs.readFileSync=read;process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH=registrySelector}
+   assert.equal(refused.status,'REFUSED');assert.equal(refused.code,'PATH_REFUSED');assert.equal(escapedReads,0)
+   assert.equal(hash(),options.expectedConfigDigest);assert(!fs.existsSync(path.join(home,'.openclaw/agents/reader')))
+   assert.equal(fs.readFileSync(path.join(workspace,'AGENTS/reader/IDENTITY.md'),'utf8'),identityBefore)
+   registryRefusals++
+  }
   const missing=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:undefined}},custody);assert.equal(missing.status,'RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
   const missingArtifact=await prepareWorkspaceAgent({...options,skillArtifactDigests:{}},custody);assert.equal(missingArtifact.status,'REFUSED');assert.equal(hash(),options.expectedConfigDigest)
   const blockedModel=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:'openai/not-in-catalog'}},custody);assert.equal(blockedModel.code,'MODEL_RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
@@ -34,6 +51,6 @@ if(!process.argv[2]){
   const saved=JSON.parse(fs.readFileSync(config));assert.deepEqual(saved.agents.defaults,initial.agents.defaults);assert.deepEqual(saved.agents.entries.baseline,initial.agents.entries.baseline);assert.deepEqual(saved.gateway,initial.gateway);assert.deepEqual(saved.tools,initial.tools)
   const identity=fs.readFileSync(path.join(home,'.openclaw/agents/reader/agent/IDENTITY.md'),'utf8');assert(identity.includes(model));assert(identity.includes('openclaw'))
   assert(!fs.existsSync(path.join(home,'.openclaw/agents/reader/agent/openclaw-agent.sqlite')));for(const name of ['index.js','lib/openclaw-agent-transfer.js','lib/skills.js','lib/workspace.js','lib/gateway-rpc.js'])assert(!require.cache[path.join(server,name)],'No eager high-level imports')
-  console.log(JSON.stringify({compiledHelperImported:true,appStarted:false,gatewayStarted:false,explicitModelSkills:true,existingIdRefused:true,defaultsOtherRecordsPreserved:true,oldSqliteCopied:false,workingAgents:0,operationalReady:false,blockedChildAttempts:execAttempts}))
+  console.log(JSON.stringify({compiledHelperImported:true,appStarted:false,gatewayStarted:false,explicitModelSkills:true,registryRefusals,existingIdRefused:true,defaultsOtherRecordsPreserved:true,oldSqliteCopied:false,workingAgents:0,operationalReady:false,blockedChildAttempts:execAttempts}))
  })().catch(e=>{console.error(e);process.exitCode=1})
 }
