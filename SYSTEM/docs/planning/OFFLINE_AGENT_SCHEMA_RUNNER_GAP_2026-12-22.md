@@ -138,3 +138,37 @@ write-confinement, worker cleanup and partial-resume cases above before claiming
 the requested supported procedure. No new Dashboard release is assumed by this
 source gap; an independently reviewed, version-bound maintenance artifact can
 be qualified separately.
+
+## Later source adapter checkpoint; tonight's in-place path stopped
+
+A concrete thin source adapter now exists at frozen
+`b1f12ba6ccf516583ab6816800b3d8b5ead1afdf` on
+`feat/offline-agent-schema-adapter` under `SYSTEM/maintenance/`:
+[component and exact limits](https://github.com/Maximilien-ai/clawmax/blob/b1f12ba6ccf516583ab6816800b3d8b5ead1afdf/SYSTEM/maintenance/README.md).
+This supersedes the earlier absence of source implementation, while preserving
+the missing executable/operational qualification boundary.
+
+Initial component96d731f1 passed11 tests, independently reproduced by CLI. Final
+hardening passed14/14 real-SDK integration cases (15.90s), including exact old
+shared17 DDL with genuine21/22 conversion, committed WAL, real gateway/maintenance
+lease contention, preflight metadata/alias refusal, preserved synthetic history/
+key/settings bytes and durable intent/reconciliation without remigration. Final
+source hardening awaits independent review. No live profile acceptance claimed.
+
+A full non-Vitest synthetic smoke worked locally using existing tsx with the SDK
+working directory. CLI's separately frozen four-file snapshot FAILED isolated
+cached Linux amd64 Node24.19 qualification with ESBUILD_PLATFORM_OR_LOADER,
+exit1; exact owned cleanup verified. This captured snapshot is not relabeled as
+final-hardened-byte Linux proof. The existing jiti path also refused in a local
+synthetic run; failed results remain preserved. No custom loader framework was
+retained and no new package/image/loader experiment follows tonight.
+
+**Tonight's live in-place path is STOPPED**, before the02:47UTC decision cutoff.
+No schema attempt, retry, broad Doctor, new release, deletion or cutover was
+performed or requested. The next owning source path is worker backup →
+replacement → restore, retaining originals/data/keys until restored acceptance.
+CLI separately reported both original HTTPS endpoints returned200; Dashboard did
+not probe them and this does not establish history/login/storage acceptance.
+The component remains reusable source, with Linux artifact, caller confinement,
+complete inventory/preservation, hard-kill/ledger recovery and installed acceptance
+still separate. No further task source or qualification runs tonight.
