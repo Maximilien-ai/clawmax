@@ -17,6 +17,21 @@ on:
         type: boolean
         default: false
 
+      promote_only:
+        description: Promote the already verified 1.9.12 digest to latest without rebuilding
+        required: false
+        type: boolean
+        default: false
+      expected_digest:
+        description: Exact verified 1.9.12 index digest, required for promote_only
+        required: false
+        type: string
+
+      expected_source_sha:
+        description: Exact image build source SHA, required for promote_only
+        required: false
+        type: string
+
 permissions:
   contents: read
   packages: write
@@ -30,13 +45,28 @@ concurrency:
 
 jobs:
   release-preflight:
+    if: ${{ !inputs.promote_only }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_ref }}
+      - name: Validate maintenance release input
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+        run: |
+          node - <<'JS'
+          const version = require('./SYSTEM/dashboard/package.json').version
+          if (version === '1.9.12' && process.env.RELEASE_VERSION !== version) {
+            throw new Error('Use release_version=1.9.12 so immutable publication guards cannot be bypassed')
+          }
+          JS
+      - name: Reject high and critical maintenance runtime advisories
+        if: inputs.release_version == '1.9.12'
+        working-directory: SYSTEM/dashboard
+        run: npm audit --omit=dev --audit-level=high
       - name: Check immutable maintenance release identity
-        if: inputs.release_version == '1.9.11'
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         env:
           RELEASE_VERSION: ${{ inputs.release_version }}
           PUBLISH_LATEST: ${{ inputs.publish_latest }}
@@ -45,7 +75,7 @@ jobs:
           node --test SYSTEM/release-image-identity.test.mjs
           node SYSTEM/release-image-identity.mjs preflight release-registry-baseline.json
       - uses: actions/upload-artifact@v4
-        if: inputs.release_version == '1.9.11'
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         with:
           name: release-registry-baseline
           path: release-registry-baseline.json
@@ -144,8 +174,8 @@ jobs:
             org.opencontainers.image.revision=${{ steps.source.outputs.sha }}
             org.opencontainers.image.version=${{ steps.vars.outputs.version }}
 
-      - name: Verify inactive Cognee bundle
-        if: inputs.release_version == '1.9.11'
+      - name: Verify Cognee discovery and functional contracts
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         run: docker run --rm --platform "${{ matrix.platform }}" --entrypoint node "${IMAGE_NAME}:${{ steps.vars.outputs.version }}-${{ matrix.arch_tag }}" /opt/clawmax-cognee/smoke.cjs
 
       - name: Verify packaged dashboard version in image
@@ -325,14 +355,14 @@ jobs:
           verify_image "${image}:${semver}-amd64" "linux/amd64" "${semver}" "${version}"
 
       - uses: actions/download-artifact@v4
-        if: inputs.release_version == '1.9.11'
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         with:
           name: release-registry-baseline
       - name: Verify published platforms and protected tags
-        if: inputs.release_version == '1.9.11'
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         run: node SYSTEM/release-image-identity.mjs verify release-registry-baseline.json
       - uses: actions/upload-artifact@v4
-        if: inputs.release_version == '1.9.11'
+        if: inputs.release_version == '1.9.11' || inputs.release_version == '1.9.12'
         with:
           name: release-registry-evidence
           path: release-registry-baseline-verified.json
@@ -355,3 +385,74 @@ jobs:
           path: ${{ runner.temp }}/gcp-mirror-target.json
           if-no-files-found: error
           retention-days: 7
+
+  publish-verified-default:
+    if: inputs.promote_only
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - name: Verify requested source and exact published digest
+        env:
+          RELEASE_VERSION: ${{ inputs.release_version }}
+          PUBLISH_LATEST: ${{ inputs.publish_latest }}
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test SYSTEM/release-image-identity.test.mjs
+          node SYSTEM/release-image-identity.mjs default-preflight default-promotion.json
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify both packaged architectures before changing latest
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
+        run: |
+          set -euo pipefail
+          expected_source="$EXPECTED_IMAGE_SOURCE"
+          for arch in amd64 arm64; do
+            docker run --rm --network none --platform "linux/${arch}" --entrypoint node               "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" -e               'const a=require("node:assert/strict");a.equal(require("/app/SYSTEM/dashboard/package.json").version,"1.9.12");a.equal(process.env.CLAWMAX_VERSION,"1.9.12")'
+            container_id="$(docker create --platform "linux/${arch}" --entrypoint node "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" --version)"
+            actual_source="$(docker inspect "$container_id" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')"
+            docker rm "$container_id"
+            test "$actual_source" = "$expected_source"
+            docker run --rm --network none --platform "linux/${arch}" --entrypoint node               "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}" /opt/clawmax-cognee/smoke.cjs
+          done
+      - name: Promote only the verified index and verify rollback tags
+        env:
+          EXPECTED_RELEASE_DIGEST: ${{ inputs.expected_digest }}
+          EXPECTED_IMAGE_SOURCE: ${{ inputs.expected_source_sha }}
+        run: |
+          set -euo pipefail
+          docker buildx imagetools create -t "${IMAGE_NAME}:latest" "${IMAGE_NAME}@${EXPECTED_RELEASE_DIGEST}"
+          node SYSTEM/release-image-identity.mjs default-verify default-promotion.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-default-promotion
+          path: default-promotion*.json
+          if-no-files-found: error
+
+      - name: Record exact verified GCP mirror target
+        run: |
+          node - <<'JS'
+          const fs = require('node:fs')
+          const receipt = JSON.parse(fs.readFileSync('default-promotion-verified.json', 'utf8'))
+          fs.writeFileSync('gcp-mirror-target.json', JSON.stringify({
+            image_tag: receipt.version, image_digest: receipt.indexDigest,
+            source_sha: receipt.source, run_id: process.env.GITHUB_RUN_ID,
+            workflow: 'Release Container Image',
+          }))
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gcp-mirror-target
+          path: gcp-mirror-target.json
+          if-no-files-found: error

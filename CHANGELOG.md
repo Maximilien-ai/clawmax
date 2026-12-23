@@ -1,5 +1,15 @@
 # Changelog
 
+## [v1.9.12] - 2026-12-20
+
+- Fix duplicate Cognee discovery between the packaged fallback and an existing global installation without an install receipt. Preserve installed files and explicit plugin policy, configuration and memory-slot selection.
+- Validate the selected plugin with native discovery, repeated startup, HTTP ingestion, memory_search/memory_get and backend-denial checks against the owner-authorized mock backend; keep fresh installs inactive by default.
+- Patch maintenance runtime dependencies, use simple-git's supported named API and reject High/Critical production advisories before image publication.
+- Add exact-digest default promotion with both-architecture smoke tests, source/version checks and preserved 1.9.11 rollback tags.
+
+The older development entries below retain their original scope; they are not a current release queue.
+
+
 All notable changes to ClawMax are documented here.
 
 ## [Unreleased]
