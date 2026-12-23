@@ -23,7 +23,8 @@ exports.prepareWorkspaceAgent=async function(options,custody){
   if(Object.hasOwn(before.agents.entries,id))fail('ID_CONFLICT')
   const agentPath=path.join(workspace,'AGENTS',id);directory(path.join(workspace,'AGENTS'));directory(agentPath)
   for(const name of ['IDENTITY.md','SOUL.md','TOOLS.md'])regular(path.join(agentPath,name))
-  if(fs.existsSync(path.join(home,'.openclaw/agents',id)))fail('ID_CONFLICT')
+  // Any existing directory entry is a conflict, including dangling symlinks.
+  try{fs.lstatSync(path.join(home,'.openclaw/agents',id));fail('ID_CONFLICT')}catch(e){if(e.code!=='ENOENT')throw e}
   const otherRecords=JSON.stringify(before.agents.entries),defaults=JSON.stringify(before.agents.defaults),gateway=JSON.stringify(before.gateway)
   const unrelated=c=>{const top={...c};delete top.agents;delete top.meta;const agentFields={...c.agents};delete agentFields.entries;return JSON.stringify({top,agentFields})};const protectedBefore=unrelated(before)
   const registryPath=process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH

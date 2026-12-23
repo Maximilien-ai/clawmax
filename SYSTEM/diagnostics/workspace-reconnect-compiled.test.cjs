@@ -41,6 +41,12 @@ if(!process.argv[2]){
    assert.equal(fs.readFileSync(path.join(workspace,'AGENTS/reader/IDENTITY.md'),'utf8'),identityBefore)
    registryRefusals++
   }
+  const dangling=path.join(home,'.openclaw/agents/reader');fs.mkdirSync(path.dirname(dangling),{recursive:true});fs.symlinkSync(path.join(root,'never-created-target'),dangling,'dir')
+  let danglingResult
+  try{danglingResult=await prepareWorkspaceAgent(options,custody)}finally{fs.unlinkSync(dangling)}
+  assert.equal(danglingResult.status,'REFUSED');assert.equal(danglingResult.code,'ID_CONFLICT')
+  assert.equal(hash(),options.expectedConfigDigest);assert.equal(fs.readFileSync(path.join(workspace,'AGENTS/reader/IDENTITY.md'),'utf8'),identityBefore)
+  assert(!fs.existsSync(path.join(root,'never-created-target')))
   const missing=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:undefined}},custody);assert.equal(missing.status,'RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
   const missingArtifact=await prepareWorkspaceAgent({...options,skillArtifactDigests:{}},custody);assert.equal(missingArtifact.status,'REFUSED');assert.equal(hash(),options.expectedConfigDigest)
   const blockedModel=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:'openai/not-in-catalog'}},custody);assert.equal(blockedModel.code,'MODEL_RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
@@ -51,6 +57,6 @@ if(!process.argv[2]){
   const saved=JSON.parse(fs.readFileSync(config));assert.deepEqual(saved.agents.defaults,initial.agents.defaults);assert.deepEqual(saved.agents.entries.baseline,initial.agents.entries.baseline);assert.deepEqual(saved.gateway,initial.gateway);assert.deepEqual(saved.tools,initial.tools)
   const identity=fs.readFileSync(path.join(home,'.openclaw/agents/reader/agent/IDENTITY.md'),'utf8');assert(identity.includes(model));assert(identity.includes('openclaw'))
   assert(!fs.existsSync(path.join(home,'.openclaw/agents/reader/agent/openclaw-agent.sqlite')));for(const name of ['index.js','lib/openclaw-agent-transfer.js','lib/skills.js','lib/workspace.js','lib/gateway-rpc.js'])assert(!require.cache[path.join(server,name)],'No eager high-level imports')
-  console.log(JSON.stringify({compiledHelperImported:true,appStarted:false,gatewayStarted:false,explicitModelSkills:true,registryRefusals,existingIdRefused:true,defaultsOtherRecordsPreserved:true,oldSqliteCopied:false,workingAgents:0,operationalReady:false,blockedChildAttempts:execAttempts}))
+  console.log(JSON.stringify({compiledHelperImported:true,appStarted:false,gatewayStarted:false,explicitModelSkills:true,registryRefusals,danglingIdRefusedBeforeWrite:true,existingIdRefused:true,defaultsOtherRecordsPreserved:true,oldSqliteCopied:false,workingAgents:0,operationalReady:false,blockedChildAttempts:execAttempts}))
  })().catch(e=>{console.error(e);process.exitCode=1})
 }

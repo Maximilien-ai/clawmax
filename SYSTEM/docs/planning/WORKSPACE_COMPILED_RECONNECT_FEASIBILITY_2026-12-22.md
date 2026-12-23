@@ -132,3 +132,21 @@ initial89331661 on its traversal case and passes corrected source; full compiled
 fixture still exits0 with0 child/network attempts. No customer path/profile,
 private config, real volume or image was inspected. These source checks do not
 replace actual exclusive custody or solve races against a nonparticipating actor.
+
+## Independent review and dangling target-entry refusal
+
+CLI independently approved the bounded89331661 direction using its own exact
+RC102 public source snapshot and standard195-module CJS compilation. Its plain-
+Node fixture passed with0 child/network attempts and preserved settings/conflict
+checks. This is source-equivalent library approval only, not packaged Linux,
+physical custody or operational acceptance. It does not approve later deltas.
+
+The already-pushed61715335 registry confinement correction supersedes the
+known-vulnerable893 selector and must be bundled rather than reverting to893.
+A further narrow review hardening now uses lstat on the target agent-ID entry:
+any existing entry, including a dangling symlink, refuses ID_CONFLICT before
+identity writes. The disposable dangling-link fixture proves REFUSED, unchanged
+config/identity and no creation of its nonexistent target. It then removes only
+its own synthetic link. Full synthetic fixture exits0 with0 child/network attempts.
+Registry and dangling-link deltas remain visible for independent source review;
+no live/helper/image execution or new release was performed.
