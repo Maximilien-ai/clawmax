@@ -132,7 +132,7 @@ files/dot directories. Manifest inventory/counts are not transfer attestation.
 Import copies contents (filtering every `.git` path segment), registers a new ID
 with new registry timestamps, and defaults to changing the active workspace.
 It does not call the explicit activation route's workflow-cron synchronization.
-The separate activation route syncs agent models and workflows, and the scheduler
+The separate activation route syncs workflows (not agent registration/models), and the scheduler
 can activate enabled schedules; imported workflow/agent documents are not inert
 forever. `activate=false` is essential for the initial receipt but is not an OS
 execution sandbox or a guarantee against all other background workers.
@@ -258,3 +258,13 @@ disposable fixture registration and failed its assertion; the log is retained.
 The test dispatcher now selects GET explicitly. The corrected final export/import
 phases both exit0, verify actual GET registration reads and the partial-save
 failure described above. No live/customer operation occurred in either run.
+
+
+## Functional restore boundary
+
+The [functional-agent source matrix](WORKSPACE_FUNCTIONAL_AGENT_RESTORE_2026-12-22.md)
+records missing runtime registration, skills/tool policy and credential reconnection.
+The earlier statement that workspace activation synchronizes agent models was
+overstated and is corrected above: exact RC102 activation only sets the active
+workspace and asynchronously synchronizes workflows. No working-agent/chat or
+complete restore acceptance follows from the existing ZIP/group-history tests.
