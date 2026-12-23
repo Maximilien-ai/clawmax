@@ -150,3 +150,17 @@ config/identity and no creation of its nonexistent target. It then removes only
 its own synthetic link. Full synthetic fixture exits0 with0 child/network attempts.
 Registry and dangling-link deltas remain visible for independent source review;
 no live/helper/image execution or new release was performed.
+
+## Independent confinement-delta approval
+
+Web independently approved final1d7b66e4904f9f251319ff4a6146c5d9cf0ad2a9's narrow
+confinement delta against89331661: normalized containment, ancestor lstat/canonical
+binding before imports, and dangling-ID conflict. Its separate real-filesystem
+synthetic regression found old893 attempted both outside registry reads (traversal
+and intermediate symlink, one each); corrected1d7 refused PATH_REFUSED with0 reads.
+Config and identity remained unchanged in all four cases. That refusal-ordering
+review used empty synthetic compiled-module stubs, not actual SDK/helper execution.
+The positive compiled fixture remains Dashboard's separately bounded evidence.
+Linux artifact, actual custody, durable recovery, gateway adoption and policy/
+credential qualification remain open. Complete-flow hold stays unchanged; no
+profile/image/customer action or operational approval is inferred.
