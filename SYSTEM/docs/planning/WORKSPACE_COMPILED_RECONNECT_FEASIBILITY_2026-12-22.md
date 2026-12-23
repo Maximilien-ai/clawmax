@@ -1,115 +1,116 @@
-# Plain-Node compiled RC102 helper: executable source integration and remaining gap
+# Scoped compiled-primitive workspace reconnect bridge — source qualification
 
-For umbrella CLI PR253 only. No new PR/endpoint/runtime release; no real profile,
-Pod, cached-image execution, registration or provider call. PR474/in-place remains
-frozen. Sources and original instances/data/keys remain unchanged.
+For the single umbrella CLI PR253. No new PR, endpoint, loader/framework, runtime
+release, real profile/Pod/image execution or provider call. Originals stay intact;
+PR474 and the stopped in-place/SDK-loader path remain frozen.
 
-## Concrete deliverable
+## Current executable source
 
 `SYSTEM/maintenance/workspace-reconnect-offline.cjs` exports
-`prepareWorkspaceAgent(options, custody)` for a private owning-worker integration.
-It uses ordinary Node CommonJS and existing compiled Dashboard libraries; no
-TypeScript runtime loader, resolver or compiler is used during the fixture call.
-It is not a supported installed cloud/on-prem operation and is not exposed by HTTP.
+`prepareWorkspaceAgent(options, custody)`, a private integration library with no
+CLI/HTTP exposure. It uses ordinary Node CommonJS and only these existing RC102
+compiled primitives under `/app/SYSTEM/dashboard/dist/server/lib/`:
 
-Expected immutable RC102 module:
-`/app/SYSTEM/dashboard/dist/server/lib/openclaw-agent-transfer.js`, named export
-`exportAgentToOpenClaw`. Adjacent compiled modules used for explicit settings are
-`agent-model.js`, `skills.js`, and `workspace-manager.js`. Public source pin is
-953e4b92011156e685be1485f27f12e60a803d2b, under
-`SYSTEM/dashboard/server/lib/`. The actual immutable image's module bytes/import
-closure still require the separately reviewed artifact/envelope qualification.
-No claim of exact packaged-image execution is made by local source compilation.
+- `openclaw-config.js:writeDashboardManagedOpenClawConfig` (direct filesystem IO).
+- `agent-model.js` pure identity model/backup/runtime/selection/preference helpers.
+- `agent-model-policy.js:assertAgentModelPolicy` (read-only policy evaluation).
 
-The bridge requires the worker's real `custody.assertOwned` capability, a candidate
-HOME, private expected config digest, imported workspace binding, compiled-module
-root and an explicit private plan. This callback is an integration interface,
-**not proof of whole-volume ownership**. It checks HOME/state/config alignment,
-canonical directories/regular files, valid existing keyed config without includes,
-exact unchanged config bytes and absent global agent ID/agent directory before
-loading helper code or writing. Existing IDs refuse; there is no rename/upsert
-fallback. The caller must exclude all other config/volume/lifecycle writers.
+Source pin:953e4b92011156e685be1485f27f12e60a803d2b. The NEW scoped bridge, not an
+existing endpoint, supplies create-only admission and bounded Markdown copying.
+It deliberately does **not** import the high-level transfer, skills, workspace,
+gateway or app/index modules and does not run their status/repair paths.
 
-Supported source subset is deliberate: OpenClaw runtime, known primary model,
-explicit no-backup, known skill IDs, explicit selection/preference, existing valid
-workspace identity/soul/tools documents and artifact availability. Other/missing
-choices return reconnect-required without constructing defaults. Nonempty backup,
-other runtimes or unknown choices are not silently simplified.
+The owning worker must supply actual whole-fresh-candidate offline custody,
+`custody.assertOwned`, canonical HOME/workspace/compiled roots, a bound private
+registry entry and expected config digest, explicit settings and skill-artifact
+digests. This callback/interface is **not proof or a grant of custody**. The
+worker must exclude services/sidecars/restarts/other attached writers and supply
+filesystem/network/process confinement before any operational use.
 
-Inside the held workspace context, it writes explicit identity metadata, invokes
-the existing transfer helper to copy Markdown/register fresh paths, applies the
-explicit model through the compiled config helper and the known skills through
-the existing skill helper. It verifies model, paths, skills and unchanged unrelated
-config/agent fields, defaults, other agent records and gateway configuration.
-It never reports working chat: success is `PREPARED_RECONNECT_REQUIRED`, with
-`workingAgents:0`, unresolved tool policy and owner-reconnect credentials. The
-helper-created transfer metadata is not a durable operation receipt or complete
-settings manifest; it precedes later skill assignment and is not authoritative
-for a future restore. Native worker must own durable intent/reconciliation.
+The bridge checks HOME/state/config alignment; canonical directories and regular
+bounded files; valid keyed config without includes/legacy list; exact unchanged
+config; absent global ID and agentDir; registry/workspace binding; existing skill
+artifact hashes and a pre-approved model/catalog/policy. It refuses collisions,
+unknown settings, missing artifacts and unsupported model choices before mutation.
+It does not rename, upsert existing IDs, widen model policy or invent defaults.
 
-Any failure after mutation begins is `PARTIAL_HELD`; there is no automatic rollback,
-replay or activation. No gateway/app/index startup or scheduling is called. This
-library does not itself provide an OS filesystem/network/child-process sandbox,
-artifact attestation or complete transaction; it cannot be deployed based solely
-on these source assertions. Raw library logs can contain private local paths and
-must remain inside the reviewed private execution envelope.
+Supported subset: OpenClaw, explicit primary, explicit no-backup with no existing
+default fallbacks, known managed-home skill IDs, explicit selection/preference,
+existing identity/soul/tools documents. Other/unknown choices remain reconnect-
+required. Skill dependencies, execution requirements and arbitrary tool-policy
+restoration are not proven by a SKILL.md hash. No secret values are accepted.
 
-## Actual disposable fixture result
+Under held custody it updates the approved identity metadata, copies at most64
+regular Markdown files (each≤4MiB) into fresh agentDir, creates exactly one new
+config entry with explicit model/skills via the existing writer, and checks paths,
+settings and unchanged unrelated config/agent fields, defaults, other records and
+gateway. Metadata normalization by the existing writer remains a declared effect.
+No membership rebuilding, transfer-metadata generation, general skills setter,
+model-catalog widening, session reset, SDK CLI or runtime process is needed.
 
-`SYSTEM/diagnostics/workspace-reconnect-compiled.test.cjs` launches a bounded child
-with a newly generated synthetic HOME/config/registry/workspace, no inherited
-credentials and explicit synthetic data. Test source uses the existing standard
-TypeScript compiler to prepare a local CJS tree from the exact RC102 public server
-snapshot (195 production modules); no new dependency/framework or runtime loader.
-This is source-equivalent developer compilation, **not full tsc type qualification
-or immutable image-byte attestation**. Existing task-owned dependencies differ
-from a fresh install of the RC102 lockfile. One nonportable archived schema symlink
-was not followed or copied; fixture schemas come from the exact public SYSTEM/
-schemas tree. No private implementation or private symlink target was read.
+Success is only `PREPARED_RECONNECT_REQUIRED`, prepared1/workingAgents0, tool policy
+unresolved and credentials owner-reconnect. It is neither gateway adoption nor
+working chat. Failure after mutation starts is `PARTIAL_HELD`; there is no blind
+retry, rollback, activation, scheduling or whole-transaction receipt. Native
+worker owns durable intent/reconciliation and must verify effective runtime
+settings and fresh policies/credentials before starting services or accepting.
 
-Final characterization exits0 and proves:
+## Actual plain-Node disposable evidence
 
-- Missing model/explicit settings return reconnect-required with unchanged config.
-- Actual compiled helper imports and prepares a fresh ID; copied fresh agent
-  identity includes the explicit model/runtime, and config contains the known
-  primary and a nonempty synthetic skill assignment.
-- A second invocation on that ID refuses before mutation and leaves config bytes
-  unchanged. Existing defaults, another agent record, gateway auth fixture and
-  unrelated tool deny policy remain unchanged after preparation.
-- No old agent SQLite is created/copied by this bridge and the app's `index.js`
-  is absent from require.cache. Policy/credentials remain explicitly unresolved.
-- Direct network-module attempts are0. **Thirteen child-command attempts are
-  intercepted and denied**, never executed. The final test is a characterization
-  of this gap and reports `operationalReady:false`; it is not a zero-probe pass.
+`SYSTEM/diagnostics/workspace-reconnect-compiled.test.cjs` runs a bounded child
+with a new synthetic HOME/config/registry/workspace and constructed environment.
+No inherited credentials, runtime/home data or old SQLite are used. The child
+intercepts and denies every child-process and network entry used by the fixture;
+the **current bridge attempts0 child calls and0 network calls**. Guards remain
+strict; the test fails on an attempt. It verifies the app/index, transfer, skills,
+workspace and gateway modules are absent from require.cache.
 
-The initial strict zero-child-attempt assertion FAILED and its logs are retained.
-Subsequent characterization preserved the denial guard and asserted the actual
-attempts rather than claiming they disappeared. No child-process/network guard
-was relaxed and no app/gateway/probe process was allowed to execute.
+The fixture exits0 and checks:
 
-## Precise eager side-effect gap
+- Missing explicit model/settings leave config bytes unchanged/reconnect-required.
+- Missing skill-artifact digest and model outside fresh catalog refuse unchanged.
+- Synthetic custody loss before mutation refuses unchanged.
+- Explicit primary, nonempty known skill assignment and model/runtime identity
+  metadata appear in the fresh config/copied Markdown.
+- Existing defaults, another agent record, gateway fixture and unrelated tool
+  deny policy remain unchanged. Reusing the ID refuses without changing bytes.
+- No old agent SQLite is copied/created, no app/gateway starts, and the fixed
+  result retains policy/credential gaps and `operationalReady:false`.
 
-`openclaw-agent-transfer.ts:exportAgentToOpenClaw` always calls
-`buildTransferMetadata`, even with `includeMemberships:false`. That computes
-`getWorkspaceMembership`, which calls workspace agent enumeration/status logic.
-`workspace.ts` status discovery constructs `lsof` and `curl .../healthz` commands
-and checks candidate gateway ports. Thus a successful import of the compiled
-module is not a pure no-probe invocation. Disabling the output membership fields
-does not suppress this work. Additional configuration/skill helpers may perform
-fresh-session reset/file effects and emit warnings rather than fail a whole
-restore; candidate-only postconditions and effect auditing are still necessary.
+This uses a **local source-equivalent compilation**, not image-byte attestation:
+existing standard TypeScript transpileModule emitted195 production CJS modules
+from the exact public RC102 server snapshot, with existing task-owned dependencies.
+It is not a full tsc typecheck or a fresh RC102 lockfile/image/Linux test. One
+nonportable archived schema symlink was not followed/copied; fixture schemas came
+from the exact public SYSTEM/schemas tree. No private implementation/target read.
+No custom runtime loader/compiler is used by the executable fixture itself.
 
-The bridge's fixed result does not attest that these nested effects were absent;
-the owning envelope must deny and account for them. The synthetic interception
-is evidence of the requirement, not an OS enforcement implementation. To qualify
-immutable RC102 usage, the reviewed offline candidate envelope must demonstrate
-its actual child/network/write restrictions, all expected or denied effects,
-exact artifact/dependencies, preservation and partial-outcome cleanup. Otherwise
-hold this path. A new runtime release is not assumed or implemented to hide the
-gap, and no broader Doctor/config repair is used as a fallback.
+## Preserved failed high-level helper evidence
 
-The source bridge and fixture are a concrete integration input for the single
-umbrella, not a complete restoration/acceptance capability. Exact packaged Linux
-helper/import behavior, physical exclusive custody, durable unknown-outcome
-handling, policy/credential reconnection and actual registration adoption/chat
-remain unqualified. No real/cached image test or customer mount may be inferred.
+Initial source b82725cc33271e3209206b7f3b2ec57e8057ffbc called
+`openclaw-agent-transfer.js:exportAgentToOpenClaw`. That module imported successfully
+and prepared model/skills, but the strict zero-child-attempt test FAILED with13
+intercepted/denied subprocess attempts and0 direct network attempts. The helper
+always builds transfer metadata even with includeMemberships:false, leading
+through getWorkspaceMembership/listAgents into lsof/curl gateway-health probes.
+A characterization run retained the gap as operationalReady:false. No attempted
+child process or network probe was allowed to execute. Those failures/logs remain;
+the old helper has not been altered or called pure. The new scoped bridge removes
+that eager path rather than monkeypatching SDK/helper code or relaxing guards.
+
+## Remaining qualification and use boundary
+
+The actual immutable image's compiled module exports/import closure, exact Node/
+dependency artifact and candidate physical envelope still require independently
+reviewed packaged tests. Do not label the local compiled tree as published RC102
+bytes or infer source test custody proves real volume/lifecycle ownership.
+The bridge reads private expected-state/reference inputs; their provenance and
+secret-free classification are the owning worker's responsibility, not this
+library or a caller-supplied boolean. No public serialization of filled plans.
+
+Also unqualified: end-to-end native worker/operation integration, atomic durable
+multi-effect receipts and failure recovery, hard-kill cleanup, complete target
+inventory, skill/tool dependency availability, policy/credential reconnection,
+SDK registration adoption and separately authorized chat/workflow acceptance.
+The narrow bridge is an executable source integration input for umbrella253,
+not a complete functional restore or authority for a live/cached-image run.

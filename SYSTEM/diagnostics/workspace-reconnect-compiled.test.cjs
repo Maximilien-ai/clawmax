@@ -21,16 +21,19 @@ if(!process.argv[2]){
  fs.mkdirSync(path.join(root,'SYSTEM/schemas'),{recursive:true});for(const name of fs.readdirSync(path.resolve(server,'../../../schemas'))){const from=path.join(path.resolve(server,'../../../schemas'),name);if(name.endsWith('.json')&&fs.lstatSync(from).isFile())fs.copyFileSync(from,path.join(root,'SYSTEM/schemas',name))}
  const {prepareWorkspaceAgent}=require('../maintenance/workspace-reconnect-offline.cjs')
  const hash=()=>crypto.createHash('sha256').update(fs.readFileSync(config)).digest('hex')
- const options={candidateHome:home,workspacePath:workspace,workspaceId:'restored',compiledServerRoot:server,expectedConfigDigest:hash(),plan:{id:'reader',runtime:'openclaw',model,backup:'none',selection:'manual',preference:'balanced',skills:['synthetic-note']}}
+ const options={candidateHome:home,workspacePath:workspace,workspaceId:'restored',compiledServerRoot:server,expectedConfigDigest:hash(),skillArtifactDigests:{'synthetic-note':crypto.createHash('sha256').update(fs.readFileSync(path.join(home,'.openclaw/skills/synthetic-note/SKILL.md'))).digest('hex')},plan:{id:'reader',runtime:'openclaw',model,backup:'none',selection:'manual',preference:'balanced',skills:['synthetic-note']}}
  ;(async()=>{
   let custodyChecks=0;const custody={assertOwned(){custodyChecks++}}
   const missing=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:undefined}},custody);assert.equal(missing.status,'RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
+  const missingArtifact=await prepareWorkspaceAgent({...options,skillArtifactDigests:{}},custody);assert.equal(missingArtifact.status,'REFUSED');assert.equal(hash(),options.expectedConfigDigest)
+  const blockedModel=await prepareWorkspaceAgent({...options,plan:{...options.plan,model:'openai/not-in-catalog'}},custody);assert.equal(blockedModel.code,'MODEL_RECONNECT_REQUIRED');assert.equal(hash(),options.expectedConfigDigest)
+  let ownershipCalls=0;const lost=await prepareWorkspaceAgent(options,{assertOwned(){if(++ownershipCalls>1)throw Error('synthetic custody lost')}});assert.equal(lost.status,'REFUSED');assert.equal(hash(),options.expectedConfigDigest)
   const result=await prepareWorkspaceAgent(options,custody);console.log(JSON.stringify({result,execAttempts,commandKinds:[...commandKinds],networkAttempts,custodyChecks}))
-  assert.equal(result.status,'PREPARED_RECONNECT_REQUIRED');assert.equal(result.workingAgents,0);assert(execAttempts>0,'Characterize eager status-probe blocker; no child was allowed to execute');assert.equal(networkAttempts,0)
+  assert.equal(result.status,'PREPARED_RECONNECT_REQUIRED');assert.equal(result.workingAgents,0);assert.equal(execAttempts,0,'Pure compiled primitives must attempt no subprocess');assert.equal(networkAttempts,0)
   const before=hash();const collision=await prepareWorkspaceAgent({...options,expectedConfigDigest:before},custody);assert.equal(collision.code,'ID_CONFLICT');assert.equal(hash(),before)
   const saved=JSON.parse(fs.readFileSync(config));assert.deepEqual(saved.agents.defaults,initial.agents.defaults);assert.deepEqual(saved.agents.entries.baseline,initial.agents.entries.baseline);assert.deepEqual(saved.gateway,initial.gateway);assert.deepEqual(saved.tools,initial.tools)
   const identity=fs.readFileSync(path.join(home,'.openclaw/agents/reader/agent/IDENTITY.md'),'utf8');assert(identity.includes(model));assert(identity.includes('openclaw'))
-  assert(!fs.existsSync(path.join(home,'.openclaw/agents/reader/agent/openclaw-agent.sqlite')));assert(!require.cache[path.join(server,'index.js')])
+  assert(!fs.existsSync(path.join(home,'.openclaw/agents/reader/agent/openclaw-agent.sqlite')));for(const name of ['index.js','lib/openclaw-agent-transfer.js','lib/skills.js','lib/workspace.js','lib/gateway-rpc.js'])assert(!require.cache[path.join(server,name)],'No eager high-level imports')
   console.log(JSON.stringify({compiledHelperImported:true,appStarted:false,gatewayStarted:false,explicitModelSkills:true,existingIdRefused:true,defaultsOtherRecordsPreserved:true,oldSqliteCopied:false,workingAgents:0,operationalReady:false,blockedChildAttempts:execAttempts}))
  })().catch(e=>{console.error(e);process.exitCode=1})
 }

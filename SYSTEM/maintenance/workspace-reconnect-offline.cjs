@@ -19,38 +19,53 @@ exports.prepareWorkspaceAgent=async function(options,custody){
   const config=path.join(home,'.openclaw/openclaw.json');regular(config)
   if(digest(config)!==options.expectedConfigDigest)fail('CONFIG_CHANGED')
   const before=JSON.parse(fs.readFileSync(config,'utf8'))
-  if(!before||typeof before!=='object'||before.$include||!before.agents?.entries||before.agents.list)fail('CONFIG_SHAPE_REFUSED')
+  if(!before||typeof before!=='object'||Array.isArray(before)||before.$include||!before.agents?.entries||typeof before.agents.entries!=='object'||Array.isArray(before.agents.entries)||before.agents.list)fail('CONFIG_SHAPE_REFUSED')
   if(Object.hasOwn(before.agents.entries,id))fail('ID_CONFLICT')
   const agentPath=path.join(workspace,'AGENTS',id);directory(path.join(workspace,'AGENTS'));directory(agentPath)
   for(const name of ['IDENTITY.md','SOUL.md','TOOLS.md'])regular(path.join(agentPath,name))
   if(fs.existsSync(path.join(home,'.openclaw/agents',id)))fail('ID_CONFLICT')
   const otherRecords=JSON.stringify(before.agents.entries),defaults=JSON.stringify(before.agents.defaults),gateway=JSON.stringify(before.gateway)
   const unrelated=c=>{const top={...c};delete top.agents;delete top.meta;const agentFields={...c.agents};delete agentFields.entries;return JSON.stringify({top,agentFields})};const protectedBefore=unrelated(before)
-  const transfer=require(path.join(server,'lib/openclaw-agent-transfer.js')),models=require(path.join(server,'lib/agent-model.js')),skills=require(path.join(server,'lib/skills.js'))
-  const manager=require(path.join(server,'lib/workspace-manager.js')).getWorkspaceManager()
-  const record=manager.getWorkspace(options.workspaceId)
-  if(!record||record.path!==workspace)fail('WORKSPACE_BINDING_REFUSED')
+  const models=require(path.join(server,'lib/agent-model.js'))
+  const configWriter=require(path.join(server,'lib/openclaw-config.js'))
+  const policy=require(path.join(server,'lib/agent-model-policy.js'))
   if(digest(config)!==options.expectedConfigDigest)fail('IMPORT_SIDE_EFFECT')
-  return await manager.withWorkspace(options.workspaceId,async()=>{
-   custody.assertOwned()
-   const current=JSON.parse(fs.readFileSync(config,'utf8'));if(Object.hasOwn(current.agents?.entries||{},id))fail('ID_CONFLICT')
-   if(!skills.validateSkills(p.skills).valid)fail('SKILL_ARTIFACT_UNAVAILABLE')
-   if(digest(config)!==options.expectedConfigDigest)fail('CONFIG_CHANGED')
-   attempted=true
+  const registryPath=process.env.CLAWMAX_WORKSPACE_REGISTRY_PATH
+  if(!registryPath||!registryPath.startsWith(home+path.sep))fail('WORKSPACE_BINDING_REFUSED')
+  regular(registryPath)
+  const registry=JSON.parse(fs.readFileSync(registryPath,'utf8'))
+  if(!registry.workspaces?.some(r=>r.id===options.workspaceId&&r.path===workspace))fail('WORKSPACE_BINDING_REFUSED')
+  const artifacts=options.skillArtifactDigests||{}
+  for(const skill of p.skills){const dir=path.join(home,'.openclaw/skills',skill);directory(dir);const file=path.join(dir,'SKILL.md');regular(file);if(digest(file)!==artifacts[skill])fail('SKILL_ARTIFACT_UNAVAILABLE')}
+  if(!Object.hasOwn(before.agents.defaults?.models||{},p.model)||(before.agents.defaults?.model?.fallbacks?.length||0)>0)fail('MODEL_RECONNECT_REQUIRED')
+  const targetDir=path.join(home,'.openclaw/agents',id,'agent')
+  const entry={name:id,workspace:agentPath,agentDir:targetDir,model:p.model,skills:[...p.skills]}
+  try{policy.assertAgentModelPolicy(before,entry,[p.model])}catch{fail('MODEL_POLICY_REFUSED')}
+  const markdown=fs.readdirSync(agentPath).filter(n=>n.endsWith('.md'))
+  if(markdown.length>64)fail('FILE_REFUSED')
+  for(const name of markdown)regular(path.join(agentPath,name))
+  const parent=path.join(home,'.openclaw/agents')
+  try{fs.lstatSync(parent);directory(parent)}catch(e){if(e.code!=='ENOENT')throw e}
+  custody.assertOwned()
+  if(digest(config)!==options.expectedConfigDigest)fail('CONFIG_CHANGED')
+  attempted=true
    let identity=fs.readFileSync(path.join(agentPath,'IDENTITY.md'),'utf8')
    identity=models.upsertAgentModelInIdentityContent(identity,p.model)
    identity=models.upsertAgentBackupModelInIdentityContent(identity,undefined)
    identity=models.upsertAgentModelFitInIdentityContent(identity,{selectionMode:p.selection,preference:p.preference})
    identity=models.upsertAgentRuntimeInIdentityContent(identity,p.runtime)
    fs.writeFileSync(path.join(agentPath,'IDENTITY.md'),identity)
-   custody.assertOwned();transfer.exportAgentToOpenClaw(id,undefined,{includeSkills:false,includeMemberships:false});custody.assertOwned()
-   if(!models.updateAgentModelInConfigFile(config,id,p.model,{workspacePath:agentPath,authorizePolicy:false}).ok)fail('MODEL_RECONNECT_REQUIRED')
-   custody.assertOwned();skills.setAgentSkills(id,p.skills);custody.assertOwned()
+   custody.assertOwned();fs.mkdirSync(targetDir,{recursive:true,mode:0o700})
+   for(const name of markdown)fs.copyFileSync(path.join(agentPath,name),path.join(targetDir,name),fs.constants.COPYFILE_EXCL)
+   custody.assertOwned()
+   if(digest(config)!==options.expectedConfigDigest)fail('CONFIG_CHANGED')
+   const next=JSON.parse(JSON.stringify(before));next.agents.entries[id]=entry
+   configWriter.writeDashboardManagedOpenClawConfig(config,next,'offline workspace reconnect')
+   custody.assertOwned()
    const after=JSON.parse(fs.readFileSync(config,'utf8')),registered=after.agents?.entries?.[id]
-   if(!registered||registered.workspace!==agentPath||registered.agentDir!==path.join(home,'.openclaw/agents',id,'agent')||registered.model!==p.model||JSON.stringify(registered.skills)!==JSON.stringify(p.skills))fail('POSTCONDITION_FAILED')
+   if(!registered||registered.workspace!==agentPath||registered.agentDir!==targetDir||registered.model!==p.model||JSON.stringify(registered.skills)!==JSON.stringify(p.skills))fail('POSTCONDITION_FAILED')
    const rest={...after.agents.entries};delete rest[id]
    if(unrelated(after)!==protectedBefore||JSON.stringify(rest)!==otherRecords||JSON.stringify(after.agents.defaults)!==defaults||JSON.stringify(after.gateway)!==gateway)fail('UNRELATED_CONFIG_CHANGED')
    return {status:'PREPARED_RECONNECT_REQUIRED',code:'POLICY_AND_CREDENTIALS_UNRESOLVED',prepared:1,workingAgents:0,policy:'unresolved',credentials:'owner_reconnect'}
-  })
  }catch(e){return {status:attempted?'PARTIAL_HELD':'REFUSED',code:e.fixedCode||'HELPER_OR_IO_REFUSAL',prepared:0,workingAgents:0}}
 }
