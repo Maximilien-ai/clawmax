@@ -2,7 +2,6 @@
 // writers, deny networking and confine filesystem writes. No CLI dispatch.
 import fs from 'node:fs'
 import path from 'node:path'
-import os from 'node:os'
 import { createHash } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 export const SDK_SOURCE = 'c074824a27c96d3983043f9eeb33823cd1772d8c'
@@ -26,19 +25,25 @@ function rootPath(root) {
 const identity = s => `${s.dev}:${s.ino}`
 function storeFiles(file) { return [file,`${file}-wal`,`${file}-shm`,`${file}-journal`] }
 function fileProof(file) {
-  const entries=[]
+  const entries=[];let totalBytes=0
   for(const f of storeFiles(file)) {
     const s=checked(f,'file',f!==file)
     if(!s)continue
-    if(s.size>256*1024*1024)refuse('INPUT_BOUND')
-    const bytes=fs.readFileSync(f)
-    const end=checked(f,'file')
-    if(identity(s)!==identity(end)||s.size!==end.size||s.mtimeMs!==end.mtimeMs)refuse('INPUT_CHANGED')
-    entries.push([path.basename(f),identity(s),hash(bytes)])
+    totalBytes+=s.size
+    if(totalBytes>256*1024*1024)refuse('INPUT_BOUND')
+    const fd=fs.openSync(f,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW),digest=createHash('sha256'),chunk=Buffer.alloc(65536)
+    try{
+      if(identity(fs.fstatSync(fd))!==identity(s))refuse('INPUT_CHANGED')
+      let n;while((n=fs.readSync(fd,chunk,0,chunk.length,null))>0)digest.update(chunk.subarray(0,n))
+      const end=fs.fstatSync(fd)
+      if(identity(s)!==identity(end)||s.size!==end.size||s.mtimeMs!==end.mtimeMs)refuse('INPUT_CHANGED')
+    }finally{fs.closeSync(fd)}
+    if(identity(checked(f,'file'))!==identity(s))refuse('INPUT_CHANGED')
+    entries.push([path.basename(f),identity(s),digest.digest('hex')])
   }
   return { id:identity(checked(file,'file')), bytes:hash(JSON.stringify(entries)) }
 }
-function inspect(file,scratch) {
+function inspect(file,scratch,validate) {
   const before=fileProof(file)
   const dir=fs.mkdtempSync(path.join(scratch,'read-'))
   try {
@@ -55,6 +60,7 @@ function inspect(file,scratch) {
       if(!meta||meta.schema_version!==version)refuse('METADATA_REFUSED')
       const integrity=db.prepare('PRAGMA quick_check').all()
       if(integrity.length!==1||integrity[0].quick_check!=='ok')refuse('INTEGRITY_REFUSED')
+      if(meta.role==='agent'&&[21,22].includes(version)&&validate){try{validate(db,version)}catch{refuse('HISTORICAL_SCHEMA_REFUSED')}}
       const counts={}
       if(meta.role==='agent')for(const table of tables)counts[table]=db.prepare(`SELECT count(*) AS n FROM ${table}`).get().n
       return {...before,version,owner:meta.agent_id,role:meta.role,counts}
@@ -114,7 +120,7 @@ export async function migrateConventionalAgentSchemas(options,backend) {
     const sharedBefore=inspect(shared,scratch)
     if(sharedBefore.role!=='global'||![17,19].includes(sharedBefore.version))refuse('SHARED_SCHEMA_REFUSED')
     sharedVersion=sharedBefore.version
-    const before=stores.map(s=>inspect(s.file,scratch))
+    const before=stores.map(s=>inspect(s.file,scratch,backend.validateHistorical))
     for(let i=0;i<total;i++) {
       const b=before[i],prior=ledger?.stores[i]
       if(b.role!=='agent'||b.owner!==stores[i].id)refuse('METADATA_REFUSED')
@@ -158,5 +164,5 @@ export async function migrateConventionalAgentSchemas(options,backend) {
     return {status:'COMPLETE',code:'SCHEMA24_VERIFIED',total,attempted,completed,remaining:total-completed,sharedVersion}
   }catch(error){
     return {status:attempted||completed?'PARTIAL':'REFUSED',code:error instanceof Refusal?error.code:'SDK_OR_IO_REFUSAL',total,attempted,completed,remaining:total-completed}
-  }finally{if(scratch)fs.rmSync(scratch,{recursive:true,force:true})}
+  }finally{if(scratch){try{fs.rmSync(scratch,{recursive:true,force:true})}catch{return {status:'REFUSED',code:'CLEANUP_UNCONFIRMED',total,attempted,completed,remaining:total-completed}}}}
 }

@@ -85,7 +85,7 @@ describe('real c074 maintenance on explicit conventional synthetic inventory',()
  it('stops after unsupported historical shape and never attempts later stores',async()=>{
   const f=fixture([22,21]);sql(f.file(),d=>d.exec('ALTER TABLE session_transcript_fts_rows ADD COLUMN unowned TEXT'))
   const before=digest(f.file(1)),r=await migrateConventionalAgentSchemas(f.options,await backend())
-  expect(r.status).not.toBe('COMPLETE');expect(r.attempted).toBeLessThanOrEqual(1)
+  expect(r.status).not.toBe('COMPLETE');expect(r.attempted).toBe(0);expect(r.code).toBe('HISTORICAL_SCHEMA_REFUSED')
   expect(digest(f.file(1))).toBe(before);assertSentinels(f)
  })
  for(const shape of ['symlink','hardlink','wal-link','incomplete-inventory'])it(`refuses ${shape} before SDK mutation`,async()=>{
@@ -102,4 +102,27 @@ describe('real c074 maintenance on explicit conventional synthetic inventory',()
   expect(JSON.stringify(r)).not.toContain(f.root);expect(JSON.stringify(r)).not.toContain(f.inventory[0])
   expect(Object.keys(r).sort()).toEqual(['attempted','code','completed','remaining','status','total'])
  })
+ it('includes committed WAL data and preserves its rows during conversion',async()=>{
+  const f=fixture([21]),d=new DatabaseSync(f.file())
+  try{
+   d.exec("PRAGMA journal_mode=WAL; INSERT INTO transcript_events(rowid,session_id,seq,event_json,created_at) VALUES(42,'hot',8,'{\"wal\":true}',12)")
+   expect(fs.existsSync(f.file()+'-wal')).toBe(true)
+   expect(await migrateConventionalAgentSchemas(f.options,await backend())).toMatchObject({status:'COMPLETE',completed:1})
+   expect(sql(f.file(),q=>q.prepare('SELECT count(*) AS n FROM transcript_events').get().n)).toBe(2)
+  }finally{d.close()}
+ })
+ it('refuses a genuine live gateway owner without mutating stores',async()=>{
+  const f=fixture([21]);const {acquireGatewayLock}=await load('src/infra/gateway-lock.ts')
+  const lock=await acquireGatewayLock({env:process.env,allowInTests:true,role:'gateway'})
+  expect(lock).toBeTruthy();const before=[f.shared,f.file()].map(digest)
+  try{expect(await migrateConventionalAgentSchemas(f.options,await backend())).toMatchObject({status:'REFUSED',attempted:0});expect([f.shared,f.file()].map(digest)).toEqual(before)}finally{await lock.release()}
+ })
+ it('does not steal a genuine concurrently held maintenance lease',async()=>{
+  const f=fixture([21]);const {withAgentDatabaseMaintenanceLease}=await load('src/state/openclaw-agent-db-maintenance-lease.ts')
+  let ready,release;const entered=new Promise(r=>{ready=r}),done=new Promise(r=>{release=r})
+  const holding=withAgentDatabaseMaintenanceLease({env:process.env,schemaPolicy:'existing',processBound:true},async owner=>{ready();await done;owner.assertOwned()})
+  await entered;const before=digest(f.file())
+  try{expect(await migrateConventionalAgentSchemas(f.options,await backend())).toMatchObject({status:'REFUSED',attempted:0});expect(digest(f.file())).toBe(before)}finally{release();await holding}
+ })
+
 })
