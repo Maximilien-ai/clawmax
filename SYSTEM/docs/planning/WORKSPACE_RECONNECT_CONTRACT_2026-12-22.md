@@ -113,9 +113,9 @@ reviewed acceptance steps, after safe registration and fresh setup. Do not execu
 arbitrary imported workflows as a verification shortcut.
 
 Pure synthetic schema checks pass: two structural positive cases (unresolved and
-explicit known-empty/none), eleven negative cases (secret/path/unknown fields,
+explicit known-empty/none), thirteen negative cases (secret/path/unknown fields,
 missing known value, unresolved-with-value, rename/upsert, duplicate ID, unverified
-credential claim, embedded permission grant and URL-like model value). The test
+credential claim, embedded permission grant and URL-like model values/skill traversal). The test
 adds the required unique-ID semantic predicate; JSON Schema alone does not enforce
 uniqueness by one object property. Tests read only this schema, not customer data
 or SDK/runtime APIs. No functional reconstruction/integration is claimed.
